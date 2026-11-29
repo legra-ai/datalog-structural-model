@@ -90,8 +90,9 @@ impl Aggregator {
 /// - `group_by` and `input_var` MUST be bound by some positive atom or `BIND`
 ///   inside `inner_body`.
 /// - `result_var` MUST be fresh relative to outer positive-atom variables,
-///   outer `BIND` outputs, and earlier aggregate exports. It may appear in the
-///   head and in literals that consume the aggregate result.
+///   outer `BIND` outputs, earlier aggregate exports, and this aggregate's
+///   grouping keys. It may appear in the head and in literals that consume the
+///   aggregate result. Inner-only variable names may be reused for the result.
 ///
 /// # Inner-body literal kinds
 ///

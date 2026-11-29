@@ -178,7 +178,7 @@ impl Rule {
     ///
     /// 1. `input_var` and every `group_by` key are bound by the inner body.
     /// 2. `result_var` is fresh relative to positive body atoms, `BIND`
-    ///    outputs, and previous aggregate exports.
+    ///    outputs, previous aggregate exports, and this aggregate's group keys.
     /// 3. Inner-body literals satisfy the outer per-kind safety rules.
     ///
     /// Nested aggregates are reported separately by
@@ -205,7 +205,7 @@ impl Rule {
                     errors.insert(key.clone());
                 }
             }
-            if already_bound.contains(&agg.result_var) {
+            if already_bound.contains(&agg.result_var) || agg.group_by.contains(&agg.result_var) {
                 errors.insert(agg.result_var.clone());
             }
             errors.extend(unsafe_inner_body_variables(agg, &inner_bound));
