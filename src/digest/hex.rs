@@ -40,7 +40,10 @@ impl fmt::Display for DigestParseError {
 impl std::error::Error for DigestParseError {}
 
 /// Raw digest bytes with hex text conversion.
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(
+    Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
+)]
+#[serde(transparent)]
 pub(super) struct DigestBytes(pub(super) [u8; DIGEST_LEN]);
 
 impl DigestBytes {

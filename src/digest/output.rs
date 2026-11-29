@@ -7,7 +7,8 @@ use super::hex::{DigestBytes, DigestParseError};
 macro_rules! digest_newtype {
     ($(#[$meta:meta])* $name:ident) => {
         $(#[$meta])*
-        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize)]
+        #[serde(transparent)]
         pub struct $name(DigestBytes);
 
         impl $name {
@@ -52,4 +53,13 @@ digest_newtype!(
     /// Identity of a [`crate::Program`] checked under one
     /// [`crate::ValidationContract`]: equality mode, limits and termination law.
     ContractDigest
+);
+
+digest_newtype!(
+    /// Canonical content identity of an exact [`crate::GroundTerm`].
+    ///
+    /// Covers constant text, structural kinds, predicates, argument counts,
+    /// argument order and nesting. Displays as lowercase hex. Serde transports
+    /// the fixed 32-byte output independently of its canonical hash preimage.
+    GroundTermDigest
 );
