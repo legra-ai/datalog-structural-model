@@ -23,8 +23,12 @@ impl PreimageSink {
 
     /// Writes a fixed-width unsigned count or number.
     pub(super) fn count(&mut self, value: usize) {
-        // usize is at most 64 bits on every supported target.
-        let value = u64::try_from(value).unwrap_or(u64::MAX);
+        let value = u64::try_from(value).expect("canonical count exceeds u64");
+        self.word64(value);
+    }
+
+    /// Writes a fixed-width 64-bit number, independent of pointer width.
+    pub(super) fn word64(&mut self, value: u64) {
         self.hasher.update(&value.to_le_bytes());
     }
 

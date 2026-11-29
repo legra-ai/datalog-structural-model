@@ -118,11 +118,16 @@ jobs:
           toolchain: 1.99.1
           components: clippy
           rustflags: -D warnings
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.13.1'
+      - run: rustup target add wasm32-wasip1 --toolchain 1.99.1
       - run: ./scripts/fmt.sh --check
       - run: cargo test --locked --all-targets
       - run: cargo test --locked --doc
       - run: python3 scripts/test-package-toolchain.py
       - run: python3 scripts/test-package.py
+      - run: python3 scripts/test-portable-digests.py
       - run: python3 scripts/test-commit-policy.py
       - run: python3 scripts/test_dependabot_policy.py
       - run: cargo clippy --all-targets --all-features -- -D warnings

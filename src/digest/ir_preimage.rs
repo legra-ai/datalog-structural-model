@@ -14,7 +14,7 @@ use crate::{
 /// predicate's text length, which can never be `u64::MAX`, so this prefix
 /// keeps atomic-head preimages byte-identical to the original encoding while
 /// staying unambiguous.
-const NON_ATOMIC_HEAD: usize = usize::MAX;
+const NON_ATOMIC_HEAD: u64 = u64::MAX;
 
 impl DomainDigest for Program {
     const DOMAIN: &'static str = "datalog-structural-model/program-digest/v1";
@@ -40,7 +40,7 @@ impl CanonicalPreimage for RuleHead {
             atom.write_preimage(sink);
             return;
         }
-        sink.count(NON_ATOMIC_HEAD);
+        sink.word64(NON_ATOMIC_HEAD);
         match self {
             Self::Atom(_) => unreachable!("atomic heads were written above"),
             Self::Conjunction(conjunction) => {
