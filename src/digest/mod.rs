@@ -2,6 +2,7 @@
 
 mod contract;
 mod domain;
+mod ground_preimage;
 mod hex;
 mod ir_preimage;
 mod logic_preimage;
@@ -10,4 +11,4 @@ mod sink;
 
 pub use contract::ValidationContract;
 pub use hex::DigestParseError;
-pub use output::{ContractDigest, ProgramDigest};
+pub use output::{ContractDigest, GroundTermDigest, ProgramDigest};

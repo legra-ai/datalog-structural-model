@@ -344,6 +344,38 @@ assert_ne!(contract.digest_for(&program).as_bytes(), digest.as_bytes());
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
+## Grounded value digests
+
+`GroundTerm::digest` returns a typed `GroundTermDigest` over the exact grounded
+value. Constant text is not normalized. Constants and structured values remain
+distinct, including when their display text is identical. Predicates, argument
+counts, argument order and nested structure participate in the identity.
+
+The preimage uses the same length-framed BLAKE3 pipeline as program identities,
+under `datalog-structural-model/ground-term-digest/v1`. A constant writes tag `0`
+and its length-prefixed text. A structured value writes tag `1`, its
+length-prefixed predicate, its argument count, then the grounded arguments in
+order. Text lengths and counts are `u64` little-endian values. Embedded delimiter
+bytes cannot merge argument boundaries. Identity does not select structural
+admission limits; use the checked constructors or structural validation for that.
+
+All three digest types support format-neutral Serde as fixed 32-byte arrays,
+including inside nested JSON and binary values. This transport is separate from
+the canonical hash preimage and from the lowercase hexadecimal display/parse
+API. Grounded v1 identities are frozen in `tests/ground_digest.rs`; changing their
+encoding requires a new domain version.
+
+```rust
+use datalog_structural_model::{ConstantSymbol, GroundAtom, GroundTerm, PredicateSymbol};
+
+let value = GroundTerm::try_triple_term(GroundAtom {
+    predicate: PredicateSymbol::new("related"),
+    args: vec![GroundTerm::constant(ConstantSymbol::new("alice"))],
+})?;
+assert_eq!(value.digest(), value.clone().digest());
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
 ## Triple-term adapter conventions
 
 `Term::TripleTerm` contains a generic structured `Atom`. The RDF reasoning
