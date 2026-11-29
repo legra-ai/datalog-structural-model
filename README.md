@@ -344,6 +344,13 @@ assert_ne!(contract.digest_for(&program).as_bytes(), digest.as_bytes());
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
+The required test job also executes fixed head and grounded-value digest vectors
+on `wasm32-wasip1`, using Node 26.13.1's WASI runtime, from both the checkout and
+packaged archive. This checks the same identities on a real 32-bit target;
+native Linux and Windows checks cover 64-bit targets. From a checkout with the
+pinned compiler, that target and Node installed, run
+`python3 scripts/test-portable-digests.py`.
+
 ## Grounded value digests
 
 `GroundTerm::digest` returns a typed `GroundTermDigest` over the exact grounded
