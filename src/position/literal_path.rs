@@ -6,14 +6,28 @@ use super::index::LiteralIndex;
 
 /// Path from a rule body to one literal: the outer body position, then one
 /// inner-body position per enclosing aggregate.
+/// Deserialization rejects an empty path, which has no outer body position.
 #[derive(
     Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
 #[serde(transparent)]
 pub struct LiteralPath(
     // bounded: one step per authored aggregate nesting level.
-    Vec<LiteralIndex>,
+    #[serde(deserialize_with = "deserialize_steps")] Vec<LiteralIndex>,
 );
+
+fn deserialize_steps<'de, D>(deserializer: D) -> Result<Vec<LiteralIndex>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let steps = <Vec<LiteralIndex> as serde::Deserialize>::deserialize(deserializer)?;
+    if steps.is_empty() {
+        return Err(serde::de::Error::custom(
+            "literal path must contain at least one literal index",
+        ));
+    }
+    Ok(steps)
+}
 
 impl LiteralPath {
     /// Path to a literal directly in the rule body.
