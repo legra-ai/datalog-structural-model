@@ -119,7 +119,7 @@ dependencies = [
 
 [[package]]
 name = "datalog-structural-model"
-version = "3.2.4"
+version = "3.2.5"
 dependencies = [
  "blake3",
  "postcard",
