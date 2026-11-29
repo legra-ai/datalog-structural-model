@@ -91,6 +91,20 @@ impl PositionGraph {
                 let mut existential = false;
                 term.visit_variables(&mut |variable| {
                     existential |= head.head.is_existential(variable);
+                    if let Some(kind) = sources.clock_invention(variable) {
+                        // A clock may produce a fresh value at each firing,
+                        // even without data arguments. Every positive body
+                        // atom controls whether this firing occurs.
+                        for body in &sources.atoms {
+                            for slot in 0..body.atom.arity() {
+                                self.edge(
+                                    &body.position(head.rule, slot),
+                                    &to,
+                                    Some(wrapper.unwrap_or(kind)),
+                                );
+                            }
+                        }
+                    }
                     for source in sources.of(variable) {
                         self.edge(&source.position, &to, wrapper.or(source.invention));
                     }
@@ -234,7 +248,9 @@ impl Program {
     /// Nodes are argument slots of atom occurrences. Inside a rule, a head
     /// variable copied directly from a body slot adds an ordinary edge; a
     /// head value built by a Skolem term, a triple term, a `BIND` or an
-    /// aggregate adds a special edge from each body slot feeding it. A head
+    /// aggregate adds a special edge from each body slot feeding it. A
+    /// clock-dependent value also receives special edges from every positive
+    /// body slot controlling its firing, including later body atoms. A head
     /// slot holding an existential variable is treated like a Skolem term over
     /// the frontier: a special edge arrives from every body slot binding a
     /// non-existential head variable. Every atom of a conjunctive,

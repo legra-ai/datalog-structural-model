@@ -55,7 +55,7 @@ impl TerminationCriterion {
     #[must_use]
     pub const fn law_version(self) -> LawVersion {
         match self {
-            Self::WeaklyAcyclic => LawVersion::new(1),
+            Self::WeaklyAcyclic => LawVersion::new(2),
         }
     }
 }

@@ -250,12 +250,19 @@ keep patterns apart also break cycles. The analysis reads only the program,
 reuses the stratifier's Tarjan traversal, and is bounded by program size, never
 by data.
 
+Clock-derived head values need control edges even when the expression has no
+variable inputs. `NOW()` is stable within one firing, but different firings may
+observe different instants. Such values receive special edges from every positive
+body slot of the rule, including atoms after the binding. Clock dependence survives
+nested expressions, binding aliases and aggregate exports. Constant assignments
+remain finite and do not acquire these control edges.
+
 A program is weakly acyclic when no special edge lies on a strongly connected
 component. The certificate reports `skolem_depth()`, the most special edges on
 any path. A violation carries the first cyclic `SpecialEdge` in canonical
 order, its sorted component, and the stable code `not-weakly-acyclic`. The
 criterion is a versioned `#[non_exhaustive]` `TerminationCriterion`
-(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 1). It is
+(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 2). It is
 sufficient, not necessary: a violation is not a proof of divergence.
 
 ```rust

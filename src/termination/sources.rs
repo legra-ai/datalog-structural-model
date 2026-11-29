@@ -4,8 +4,19 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::edge::{ArgumentPosition, InventionKind};
-use crate::ir::{AggregateBody, Atom, Literal, VariableSymbol};
+use crate::ir::walk::Visitor;
+use crate::ir::{AggregateBody, Atom, BindExpr, Literal, VariableSymbol};
 use crate::position::{AtomSlot, LiteralIndex, LiteralPath, RuleIndex, RuleSite};
+
+/// Discover the clock through the existing exhaustive expression traversal.
+#[derive(Default)]
+struct ClockUse(bool);
+
+impl Visitor for ClockUse {
+    fn binding(&mut self, expr: &BindExpr) {
+        self.0 |= matches!(expr, BindExpr::Now);
+    }
+}
 
 /// One origin of a variable's value.
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -45,6 +56,7 @@ impl BodyAtom<'_> {
 pub(super) struct VariableSources<'a> {
     rule: RuleIndex,
     origins: BTreeMap<&'a VariableSymbol, BTreeSet<Source>>,
+    clocked: BTreeMap<&'a VariableSymbol, InventionKind>,
     pub(super) atoms: Vec<BodyAtom<'a>>,
 }
 
@@ -54,6 +66,7 @@ impl<'a> VariableSources<'a> {
         let mut sources = Self {
             rule,
             origins: BTreeMap::new(),
+            clocked: BTreeMap::new(),
             atoms: Vec::new(),
         };
         sources.add_body(body, None);
@@ -63,6 +76,13 @@ impl<'a> VariableSources<'a> {
     /// Origins of `variable`; empty when nothing binds it.
     pub(super) fn of(&self, variable: &VariableSymbol) -> impl Iterator<Item = &Source> {
         self.origins.get(variable).into_iter().flatten()
+    }
+
+    /// Clock dependence survives aliases and aggregate exports. Control
+    /// edges are attached after the whole body is known, including guards
+    /// authored after the clock expression.
+    pub(super) fn clock_invention(&self, variable: &VariableSymbol) -> Option<InventionKind> {
+        self.clocked.get(variable).copied()
     }
 
     fn add_body(&mut self, body: &'a [Literal], parent: Option<&LiteralPath>) {
@@ -78,7 +98,17 @@ impl<'a> VariableSources<'a> {
             Literal::Positive(atom) => self.add_atom(atom, path),
             Literal::Negative(_) | Literal::Filter(_) => {}
             Literal::Bind { var, expr } => {
-                let invented = self.invented_from(&expr.variables(), InventionKind::Bind);
+                let variables = expr.variables();
+                let mut clock = ClockUse::default();
+                expr.walk(&mut clock);
+                if clock.0
+                    || variables
+                        .iter()
+                        .any(|variable| self.clocked.contains_key(variable))
+                {
+                    self.clocked.insert(var, InventionKind::Bind);
+                }
+                let invented = self.invented_from(&variables, InventionKind::Bind);
                 self.origins.entry(var).or_default().extend(invented);
             }
             Literal::Aggregate(aggregate) => self.add_aggregate(aggregate, &path),
@@ -105,12 +135,20 @@ impl<'a> VariableSources<'a> {
         let mut inner = Self {
             rule: self.rule,
             origins: BTreeMap::new(),
+            clocked: BTreeMap::new(),
             atoms: Vec::new(),
         };
         inner.add_body(&aggregate.inner_body, Some(path));
         for key in &aggregate.group_by {
+            if let Some(kind) = inner.clock_invention(key) {
+                self.clocked.insert(key, kind);
+            }
             let copied: Vec<Source> = inner.of(key).cloned().collect();
             self.origins.entry(key).or_default().extend(copied);
+        }
+        if inner.clock_invention(&aggregate.input_var).is_some() {
+            self.clocked
+                .insert(&aggregate.result_var, InventionKind::Aggregate);
         }
         let folded: Vec<Source> = inner
             .of(&aggregate.input_var)
