@@ -1,12 +1,14 @@
 //! [`WeakAcyclicity`] — the certificate returned for a weakly acyclic program.
 
-use super::criterion::TerminationCriterion;
+use super::criterion::{LawVersion, TerminationCriterion};
 use super::edge::ArgumentPosition;
 
 /// Evidence that a program satisfies [`TerminationCriterion::WeaklyAcyclic`].
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WeakAcyclicity {
+    #[serde(deserialize_with = "super::criterion::deserialize_current_law")]
+    pub(super) law_version: LawVersion,
     pub(super) positions: usize,
     pub(super) special_edges: usize,
     pub(super) skolem_depth: usize,
@@ -14,6 +16,12 @@ pub struct WeakAcyclicity {
 }
 
 impl WeakAcyclicity {
+    /// The law that produced this certificate. Decoding requires the current law.
+    #[must_use]
+    pub fn law_version(&self) -> LawVersion {
+        self.law_version
+    }
+
     /// The criterion this evidence proves.
     #[must_use]
     pub fn criterion(&self) -> TerminationCriterion {

@@ -203,13 +203,13 @@ pub enum BindExpr {
     /// designators, and the empty string when the input has no
     /// timezone.
     Tz(Box<BindExpr>),
-    /// `NOW()` — current `xsd:dateTime` (UTC). The literal
-    /// returned is fixed at evaluation time; SPARQL guarantees
-    /// it stays constant across one query, but this Datalog
-    /// `BIND` evaluates the expression once per candidate
-    /// binding, which is consistent with SPARQL's stability
-    /// requirement (every reference under one rule firing sees
-    /// the same instant).
+    /// `NOW()` — current `xsd:dateTime` (UTC). Every reference within
+    /// one rule firing observes the same instant. Different firings may
+    /// observe different instants; the program supplies no finite range
+    /// of clock values. Termination analysis therefore treats clock-derived
+    /// head values as invention controlled by the positive body atoms.
+    /// SPARQL query adapters additionally keep the instant fixed throughout
+    /// the entire query execution.
     Now,
     /// `LANG(?lit)` — extract the language tag from a
     /// language-tagged literal. Returns a plain `xsd:string`
