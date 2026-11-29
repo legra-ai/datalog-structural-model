@@ -33,8 +33,8 @@ fn body(predicate: &str, slot: usize, rule: usize, literal: usize) -> ArgumentPo
 fn criterion_is_labelled_and_versioned() {
     let criterion = TerminationCriterion::WeaklyAcyclic;
     assert_eq!(criterion.label(), "weakly-acyclic");
-    assert_eq!(criterion.law_version(), LawVersion::new(1));
-    assert_eq!(criterion.to_string(), "weakly-acyclic v1");
+    assert_eq!(criterion.law_version(), LawVersion::new(2));
+    assert_eq!(criterion.to_string(), "weakly-acyclic v2");
 }
 
 #[test]

@@ -2,6 +2,8 @@
 //! identity: if one of these assertions fails, the identity changed. Never
 //! update a constant to make it pass; a deliberate encoding change takes a new
 //! versioned domain tag and a new set of constants.
+//! Termination law versions are inputs: a new law preserves the historical
+//! vectors and adds new ones under the unchanged encoding domain.
 mod support;
 
 use std::path::PathBuf;
@@ -44,6 +46,11 @@ const OPERATORS: &str = "91f141e35f80ec2fa2f309dc6be2c414478f1dd4ef525810ec96514
 const CONTRACT_STANDARD: &str = "0c7c332d28d37eaaeb510a188380423890e8b0036695bef65b55cce9554463ee";
 const CONTRACT_SAME_AS_TIGHT: &str =
     "589248efe60c57c4ca0c47530551a2691293b803c64213578ac81158a1ef7cbb";
+
+const CONTRACT_STANDARD_LAW2: &str =
+    "0329654dff2dad45bed94b42a6da36706868a76a003e2358aafdca386e5a9c45";
+const CONTRACT_SAME_AS_TIGHT_LAW2: &str =
+    "25138cb246fa3f671a2b6b58b4e2691e2bbe37b49dfde326d6eda408e6f655fd";
 
 fn golden_program(name: &str) -> Program {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -140,15 +147,36 @@ fn contract_digests_are_frozen() {
         ValidationLimits::standard().with_rules(8),
         TerminationCriterion::WeaklyAcyclic,
     );
+    // Freeze complete law-1 inputs independently of the current criterion.
     assert_frozen(
-        "contract-standard",
-        standard.digest_for(&program),
+        "contract-standard-law1",
+        support::contract_preimage::digest(
+            &program,
+            EqualityMode::Default,
+            ValidationLimits::standard(),
+            1,
+        ),
         CONTRACT_STANDARD,
     );
     assert_frozen(
-        "contract-same-as-tight",
-        tight.digest_for(&program),
+        "contract-same-as-tight-law1",
+        support::contract_preimage::digest(
+            &program,
+            EqualityMode::SameAs,
+            ValidationLimits::standard().with_rules(8),
+            1,
+        ),
         CONTRACT_SAME_AS_TIGHT,
+    );
+    assert_frozen(
+        "contract-standard-law2",
+        standard.digest_for(&program),
+        CONTRACT_STANDARD_LAW2,
+    );
+    assert_frozen(
+        "contract-same-as-tight-law2",
+        tight.digest_for(&program),
+        CONTRACT_SAME_AS_TIGHT_LAW2,
     );
 }
 
