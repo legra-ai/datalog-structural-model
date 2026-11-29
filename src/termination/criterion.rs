@@ -65,3 +65,18 @@ impl fmt::Display for TerminationCriterion {
         write!(f, "{} {}", self.label(), self.law_version())
     }
 }
+
+/// Evidence is meaningful only under the law this implementation checks.
+pub(super) fn deserialize_current_law<'de, D>(deserializer: D) -> Result<LawVersion, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let version = <LawVersion as serde::Deserialize>::deserialize(deserializer)?;
+    let current = TerminationCriterion::WeaklyAcyclic.law_version();
+    if version != current {
+        return Err(serde::de::Error::custom(format_args!(
+            "unsupported weak-acyclicity law {version}; expected {current}"
+        )));
+    }
+    Ok(version)
+}

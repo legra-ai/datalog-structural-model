@@ -265,6 +265,11 @@ criterion is a versioned `#[non_exhaustive]` `TerminationCriterion`
 (`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 2). It is
 sufficient, not necessary: a violation is not a proof of divergence.
 
+Certificates and violations carry their producing `law_version`, including in
+nested JSON and Postcard reports. Decoding rejects missing or unsupported law
+versions instead of relabelling old evidence under the current law. Re-run the
+analysis on the authored program to obtain current evidence.
+
 ```rust
 use datalog_structural_model::{
     Atom, ConstantSymbol, InventionKind, PredicateSymbol, Program, Rule, Term, VariableSymbol,

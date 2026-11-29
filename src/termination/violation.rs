@@ -2,7 +2,7 @@
 
 use std::{error::Error, fmt};
 
-use super::criterion::TerminationCriterion;
+use super::criterion::{LawVersion, TerminationCriterion};
 use super::edge::{ArgumentPosition, SpecialEdge};
 use crate::error_code::ErrorCode;
 
@@ -13,6 +13,8 @@ use crate::error_code::ErrorCode;
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TerminationViolation {
+    #[serde(deserialize_with = "super::criterion::deserialize_current_law")]
+    law_version: LawVersion,
     criterion: TerminationCriterion,
     edge: Box<SpecialEdge>,
     // bounded: positions of one component of the finite program.
@@ -27,10 +29,17 @@ impl TerminationViolation {
     ) -> Self {
         component.sort();
         Self {
+            law_version: criterion.law_version(),
             criterion,
             edge: Box::new(edge),
             component,
         }
+    }
+
+    /// The law that produced this violation. Decoding requires the current law.
+    #[must_use]
+    pub fn law_version(&self) -> LawVersion {
+        self.law_version
     }
 
     /// The criterion that was not met.
@@ -67,9 +76,10 @@ impl fmt::Display for TerminationViolation {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "[{}] {} is not met: {} lies on a cycle through positions ",
+            "[{}] {} {} is not met: {} lies on a cycle through positions ",
             self.code(),
-            self.criterion,
+            self.criterion.label(),
+            self.law_version,
             self.edge
         )?;
         for (index, position) in self.component.iter().enumerate() {

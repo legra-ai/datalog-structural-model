@@ -194,6 +194,7 @@ impl PositionGraph {
             })
             .flatten();
         WeakAcyclicity {
+            law_version: TerminationCriterion::WeaklyAcyclic.law_version(),
             positions: self.positions.len(),
             special_edges: self.special.len(),
             skolem_depth,
