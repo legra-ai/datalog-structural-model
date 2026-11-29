@@ -15,7 +15,9 @@ mod scc;
 mod stratify;
 mod termination;
 
-pub use digest::{ContractDigest, DigestParseError, ProgramDigest, ValidationContract};
+pub use digest::{
+    ContractDigest, DigestParseError, GroundTermDigest, ProgramDigest, ValidationContract,
+};
 pub use error_code::ErrorCode;
 pub use ir::{
     AggregateBody, Aggregator, Atom, BindExpr, BuiltinFilter, ConstantSymbol, EmptyHeadCollection,
