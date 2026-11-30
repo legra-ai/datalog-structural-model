@@ -171,7 +171,7 @@ impl Program {
             }));
         }
         let certificate = self
-            .check_weak_acyclicity()
+            .check_weak_acyclicity_with_equality_mode(profile.equality_mode)
             .map_err(ProfileCheckError::TerminationUncertified)?;
         let limit = profile.limits.skolem_depth();
         match certificate.deepest() {

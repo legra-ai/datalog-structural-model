@@ -52,6 +52,11 @@ const CONTRACT_STANDARD_LAW2: &str =
 const CONTRACT_SAME_AS_TIGHT_LAW2: &str =
     "25138cb246fa3f671a2b6b58b4e2691e2bbe37b49dfde326d6eda408e6f655fd";
 
+const CONTRACT_STANDARD_LAW3: &str =
+    "e49c7bd72ca4b4ce5b07588e29d8863e8ea52cac144d3e538c41de860a837288";
+const CONTRACT_SAME_AS_TIGHT_LAW3: &str =
+    "2968a11b9699c769e4bed3810879c912534271fef8cf31a7533278c82413db63";
+
 fn golden_program(name: &str) -> Program {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
@@ -170,13 +175,33 @@ fn contract_digests_are_frozen() {
     );
     assert_frozen(
         "contract-standard-law2",
-        standard.digest_for(&program),
+        support::contract_preimage::digest(
+            &program,
+            EqualityMode::Default,
+            ValidationLimits::standard(),
+            2,
+        ),
         CONTRACT_STANDARD_LAW2,
     );
     assert_frozen(
         "contract-same-as-tight-law2",
-        tight.digest_for(&program),
+        support::contract_preimage::digest(
+            &program,
+            EqualityMode::SameAs,
+            ValidationLimits::standard().with_rules(8),
+            2,
+        ),
         CONTRACT_SAME_AS_TIGHT_LAW2,
+    );
+    assert_frozen(
+        "contract-standard-law3",
+        standard.digest_for(&program),
+        CONTRACT_STANDARD_LAW3,
+    );
+    assert_frozen(
+        "contract-same-as-tight-law3",
+        tight.digest_for(&program),
+        CONTRACT_SAME_AS_TIGHT_LAW3,
     );
 }
 
