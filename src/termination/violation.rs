@@ -4,6 +4,7 @@ use std::{error::Error, fmt};
 
 use super::criterion::{LawVersion, TerminationCriterion};
 use super::edge::{ArgumentPosition, SpecialEdge};
+use crate::EqualityMode;
 use crate::error_code::ErrorCode;
 
 /// A value-inventing edge whose endpoints share a strongly connected
@@ -15,6 +16,7 @@ use crate::error_code::ErrorCode;
 pub struct TerminationViolation {
     #[serde(deserialize_with = "super::criterion::deserialize_current_law")]
     law_version: LawVersion,
+    equality_mode: EqualityMode,
     criterion: TerminationCriterion,
     edge: Box<SpecialEdge>,
     // bounded: positions of one component of the finite program.
@@ -24,16 +26,24 @@ pub struct TerminationViolation {
 impl TerminationViolation {
     pub(super) fn new(
         criterion: TerminationCriterion,
+        equality_mode: EqualityMode,
         edge: SpecialEdge,
         mut component: Vec<ArgumentPosition>,
     ) -> Self {
         component.sort();
         Self {
             law_version: criterion.law_version(),
+            equality_mode,
             criterion,
             edge: Box::new(edge),
             component,
         }
+    }
+
+    /// The equality regime under which this violation was produced.
+    #[must_use]
+    pub fn equality_mode(&self) -> EqualityMode {
+        self.equality_mode
     }
 
     /// The law that produced this violation. Decoding requires the current law.
@@ -76,10 +86,11 @@ impl fmt::Display for TerminationViolation {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "[{}] {} {} is not met: {} lies on a cycle through positions ",
+            "[{}] {} {} ({:?} equality) is not met: {} lies on a cycle through positions ",
             self.code(),
             self.criterion.label(),
             self.law_version,
+            self.equality_mode,
             self.edge
         )?;
         for (index, position) in self.component.iter().enumerate() {

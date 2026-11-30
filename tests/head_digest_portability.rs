@@ -62,7 +62,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
         ValidationLimits::standard(),
         TerminationCriterion::WeaklyAcyclic,
     );
-    // Law 1 remains a frozen historical input; law 2 is a different contract.
+    // Historical laws remain frozen inputs; law 3 is a different contract.
     assert_eq!(
         support::contract_preimage::digest(
             &program,
@@ -73,8 +73,17 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
         "40cb1585e7b44c1c37080439afbcd313ab6c7ba726c0f5d3bc0f23510affccc5"
     );
     assert_eq!(
+        support::contract_preimage::digest(
+            &program,
+            EqualityMode::Default,
+            ValidationLimits::standard(),
+            2
+        ),
+        "c4e8405341b1bcde624e90978912cc4038c12af2a103f2273f1ff2e4f7e497e6"
+    );
+    assert_eq!(
         contract.digest_for(&program).to_string(),
-        "c4e8405341b1bcde624e90978912cc4038c12af2a103f2273f1ff2e4f7e497e6",
+        "ce0d9fcd68d5cdfbcb1a57db972c2e55bff81cec75e1914f5d7aa70fc4fbac3d",
         "contract on {}-bit target",
         usize::BITS,
     );

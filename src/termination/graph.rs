@@ -7,6 +7,7 @@ use super::edge::{ArgumentPosition, InventionKind, SpecialEdge};
 use super::sources::VariableSources;
 use super::verdict::WeakAcyclicity;
 use super::violation::TerminationViolation;
+use crate::EqualityMode;
 use crate::ir::{Atom, Program, RuleHead, Term, VariableSymbol};
 use crate::position::{AtomSlot, HeadAtomPath, RuleIndex, RuleSite};
 use crate::scc::SuccessorGraph;
@@ -16,6 +17,7 @@ use crate::stratify::overlaps;
 /// position to a head position, specially when the head invents a value.
 #[derive(Debug, Default)]
 struct PositionGraph {
+    equality_mode: EqualityMode,
     // bounded: one node per distinct position of the finite program.
     ids: BTreeMap<ArgumentPosition, usize>,
     positions: Vec<ArgumentPosition>,
@@ -25,8 +27,11 @@ struct PositionGraph {
 }
 
 impl PositionGraph {
-    fn build(program: &Program) -> Self {
-        let mut graph = Self::default();
+    fn build(program: &Program, equality_mode: EqualityMode) -> Self {
+        let mut graph = Self {
+            equality_mode,
+            ..Self::default()
+        };
         // bounded: one scope per rule of the finite program.
         let scopes: Vec<_> = program
             .rules
@@ -123,9 +128,15 @@ impl PositionGraph {
     /// Ordinary edges from a head slot to the same slot of every positive
     /// body atom, in any rule, whose pattern can match the head's facts.
     fn add_flows(&mut self, head: &HeadOccurrences<'_>, scopes: &[VariableSources<'_>]) {
+        let mode = self.equality_mode;
         for (path, atom) in head.head.atoms() {
             for (consumer, scope) in scopes.iter().enumerate() {
-                for body in scope.atoms.iter().filter(|body| overlaps(atom, body.atom)) {
+                for body in scope.atoms.iter().filter(|body| match mode {
+                    EqualityMode::Default => overlaps(atom, body.atom),
+                    EqualityMode::SameAs => {
+                        atom.predicate == body.atom.predicate && atom.arity() == body.atom.arity()
+                    }
+                }) {
                     for slot in 0..atom.arity() {
                         let from = head.position(path, atom, slot);
                         let to = body.position(RuleIndex::new(consumer), slot);
@@ -164,6 +175,7 @@ impl PositionGraph {
             .collect();
         Some(TerminationViolation::new(
             TerminationCriterion::WeaklyAcyclic,
+            self.equality_mode,
             edge.clone(),
             positions,
         ))
@@ -195,6 +207,7 @@ impl PositionGraph {
             .flatten();
         WeakAcyclicity {
             law_version: TerminationCriterion::WeaklyAcyclic.law_version(),
+            equality_mode: self.equality_mode,
             positions: self.positions.len(),
             special_edges: self.special.len(),
             skolem_depth,
@@ -271,7 +284,26 @@ impl Program {
     /// Returns the first cyclic special edge in canonical order, with the
     /// positions of its component.
     pub fn check_weak_acyclicity(&self) -> Result<WeakAcyclicity, TerminationViolation> {
-        let graph = PositionGraph::build(self);
+        self.check_weak_acyclicity_with_equality_mode(EqualityMode::Default)
+    }
+
+    /// Check termination under the selected term-equality regime.
+    ///
+    /// Default matching retains complete-pattern unification. Under
+    /// [`EqualityMode::SameAs`], any argument terms may become equal, so
+    /// flows connect every occurrence of the same relation and arity.
+    /// Relation symbols remain distinct from the terms equality rewrites.
+    /// Evidence records the equality mode. Structural safety and equality
+    /// compatibility are checked by [`Self::validate_with_equality_mode`].
+    ///
+    /// # Errors
+    ///
+    /// Returns the first cyclic special edge under this equality mode.
+    pub fn check_weak_acyclicity_with_equality_mode(
+        &self,
+        equality_mode: EqualityMode,
+    ) -> Result<WeakAcyclicity, TerminationViolation> {
+        let graph = PositionGraph::build(self, equality_mode);
         let sccs = graph.strongly_connected_components();
         let component = graph.component_of(&sccs);
         match graph.violation(&sccs, &component) {

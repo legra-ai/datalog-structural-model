@@ -2,6 +2,7 @@
 
 use super::criterion::{LawVersion, TerminationCriterion};
 use super::edge::ArgumentPosition;
+use crate::EqualityMode;
 
 /// Evidence that a program satisfies [`TerminationCriterion::WeaklyAcyclic`].
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -9,6 +10,7 @@ use super::edge::ArgumentPosition;
 pub struct WeakAcyclicity {
     #[serde(deserialize_with = "super::criterion::deserialize_current_law")]
     pub(super) law_version: LawVersion,
+    pub(super) equality_mode: EqualityMode,
     pub(super) positions: usize,
     pub(super) special_edges: usize,
     pub(super) skolem_depth: usize,
@@ -16,6 +18,12 @@ pub struct WeakAcyclicity {
 }
 
 impl WeakAcyclicity {
+    /// The equality regime under which this certificate was produced.
+    #[must_use]
+    pub fn equality_mode(&self) -> EqualityMode {
+        self.equality_mode
+    }
+
     /// The law that produced this certificate. Decoding requires the current law.
     #[must_use]
     pub fn law_version(&self) -> LawVersion {

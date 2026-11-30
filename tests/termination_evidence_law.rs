@@ -83,11 +83,11 @@ fn current_evidence_round_trips_inside_a_typed_report() {
     };
     assert_eq!(
         report.certificate.as_ref().unwrap().law_version(),
-        LawVersion::new(2)
+        LawVersion::new(3)
     );
     assert_eq!(
         report.violation.as_ref().unwrap().law_version(),
-        LawVersion::new(2)
+        LawVersion::new(3)
     );
     let text = serde_json::to_string(&report).unwrap();
     assert_eq!(serde_json::from_str::<Report>(&text).unwrap(), report);
@@ -120,7 +120,7 @@ struct VersionedReport {
 
 #[test]
 fn unsupported_laws_are_rejected_inside_json_and_postcard() {
-    for version in [0, 1, 3, u32::MAX] {
+    for version in [0, 1, 2, 4, u32::MAX] {
         for certificate in [true, false] {
             let old = old_report(certificate);
             let report = VersionedReport {
@@ -149,5 +149,29 @@ fn unsupported_laws_are_rejected_inside_json_and_postcard() {
                 "Postcard law {version}"
             );
         }
+    }
+}
+
+#[test]
+fn current_law_requires_an_explicit_equality_mode() {
+    for certificate in [true, false] {
+        let old = old_report(certificate);
+        let report = VersionedReport {
+            certificate: old.certificate.map(|value| VersionedCertificate {
+                law_version: 3,
+                positions: value.positions,
+                special_edges: value.special_edges,
+                skolem_depth: value.skolem_depth,
+                deepest: value.deepest,
+            }),
+            violation: old.violation.map(|value| VersionedViolation {
+                law_version: 3,
+                criterion: value.criterion,
+                edge: value.edge,
+                component: value.component,
+            }),
+        };
+        assert!(serde_json::from_str::<Report>(&serde_json::to_string(&report).unwrap()).is_err());
+        assert!(postcard::from_bytes::<Report>(&postcard::to_allocvec(&report).unwrap()).is_err());
     }
 }

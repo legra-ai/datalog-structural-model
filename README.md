@@ -262,8 +262,16 @@ component. The certificate reports `skolem_depth()`, the most special edges on
 any path. A violation carries the first cyclic `SpecialEdge` in canonical
 order, its sorted component, and the stable code `not-weakly-acyclic`. The
 criterion is a versioned `#[non_exhaustive]` `TerminationCriterion`
-(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 2). It is
+(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 3). It is
 sufficient, not necessary: a violation is not a proof of divergence.
+
+`check_weak_acyclicity()` uses default term identity. The explicit
+`check_weak_acyclicity_with_equality_mode(mode)` additionally supports equality
+rewriting: it connects all occurrences of the same relation and arity because
+argument terms may become equal. Default matching retains constant-pattern
+separation. `validate_for` selects the profile's equality mode for this analysis.
+Certificates and violations retain that mode through their `equality_mode()`
+getter and serialized `equality_mode` field.
 
 Certificates and violations carry their producing `law_version`, including in
 nested JSON and Postcard reports. Decoding rejects missing or unsupported law
