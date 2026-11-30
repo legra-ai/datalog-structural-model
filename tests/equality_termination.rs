@@ -187,3 +187,16 @@ fn unknown_equality_modes_fail_in_both_evidence_formats() {
         );
     }
 }
+
+#[test]
+fn term_equality_does_not_change_relation_arity() {
+    let program = Program {
+        rules: vec![Rule::positive(
+            atom("p", vec![skolem("next", vec![var("x")])]),
+            vec![atom("p", vec![var("x"), constant("urn:tag")])],
+        )],
+    };
+    program
+        .validate_for(&skolem_profile(EqualityMode::SameAs))
+        .unwrap();
+}
