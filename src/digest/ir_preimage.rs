@@ -150,11 +150,16 @@ impl CanonicalPreimage for Literal {
 impl CanonicalPreimage for Aggregator {
     fn write_preimage(&self, sink: &mut PreimageSink) {
         sink.tag(match self {
-            Self::Count => 0,
-            Self::Sum => 1,
-            Self::Min => 2,
-            Self::Max => 3,
-            Self::Avg => 4,
+            Self::CountDistinct => 0,
+            Self::SumAll => 1,
+            Self::MinAll => 2,
+            Self::MaxAll => 3,
+            Self::AvgAll => 4,
+            Self::CountAll => 5,
+            Self::SumDistinct => 6,
+            Self::MinDistinct => 7,
+            Self::MaxDistinct => 8,
+            Self::AvgDistinct => 9,
         });
     }
 }

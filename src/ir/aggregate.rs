@@ -26,45 +26,139 @@ use std::collections::BTreeSet;
 use super::literal::Literal;
 use super::symbols::VariableSymbol;
 
-/// SQL/SPARQL aggregator vocabulary supported in rule bodies.
+/// Input multiplicity of an aggregate operation.
+#[derive(
+    Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
+)]
+pub enum AggregateMultiplicity {
+    /// Retain each input value for every matching inner binding.
+    All,
+    /// Eliminate duplicate input values before folding the group.
+    Distinct,
+}
+
+/// The aggregate function, independent of input multiplicity.
+#[derive(
+    Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
+)]
+pub enum AggregateFunction {
+    /// Number of input values.
+    Count,
+    /// Numeric sum of input values.
+    Sum,
+    /// Minimum input value.
+    Min,
+    /// Maximum input value.
+    Max,
+    /// Arithmetic mean of input values.
+    Avg,
+}
+
+/// An exact aggregate operation, including input multiplicity.
 ///
-/// Mirrors the subset called out in the extension deliverable
-/// (the rule validation specification):
-/// MIN, MAX, SUM, COUNT, AVG. SPARQL's `SAMPLE` and
-/// `GROUP_CONCAT` are not in scope for extension — they map onto
-/// SPARQL's `Group` operator rather than a Datalog rule body.
+/// The first five variants retain the Postcard tags and canonical digest
+/// meanings of the original vocabulary. JSON names are explicit; unqualified
+/// legacy names are rejected. This vocabulary declares no evaluator support.
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
 #[serde(deny_unknown_fields)]
 pub enum Aggregator {
-    /// `COUNT(?expr)` — number of distinct `?expr` values that
-    /// appear in the inner result set.
-    Count,
-    /// `SUM(?expr)` — numeric sum of `?expr` values.
-    Sum,
-    /// `MIN(?expr)` — minimum `?expr` value under SPARQL's
-    /// ordering (numeric / lexicographic per term kind).
-    Min,
-    /// `MAX(?expr)` — maximum `?expr` value under the same
-    /// ordering as [`Self::Min`].
-    Max,
-    /// `AVG(?expr)` — numeric mean of `?expr` values. Undefined
-    /// for an empty input.
-    Avg,
+    /// Count distinct input values.
+    CountDistinct,
+    /// Sum all input values, retaining duplicates.
+    SumAll,
+    /// Minimum over all input values.
+    MinAll,
+    /// Maximum over all input values.
+    MaxAll,
+    /// Arithmetic mean over all input values.
+    AvgAll,
+    /// Count every input value, retaining duplicates.
+    CountAll,
+    /// Sum distinct input values.
+    SumDistinct,
+    /// Minimum over distinct input values.
+    MinDistinct,
+    /// Maximum over distinct input values.
+    MaxDistinct,
+    /// Arithmetic mean over distinct input values.
+    AvgDistinct,
 }
 
 impl Aggregator {
-    /// Render the aggregator as its canonical uppercase name.
-    /// Used by diagnostics and rule-name maps.
+    /// Every exact operation, in declaration order.
+    pub const ALL: &'static [Self] = &[
+        Self::CountDistinct,
+        Self::SumAll,
+        Self::MinAll,
+        Self::MaxAll,
+        Self::AvgAll,
+        Self::CountAll,
+        Self::SumDistinct,
+        Self::MinDistinct,
+        Self::MaxDistinct,
+        Self::AvgDistinct,
+    ];
+
+    /// Select an exact function and multiplicity combination.
     #[must_use]
-    pub fn name(self) -> &'static str {
+    pub const fn new(function: AggregateFunction, multiplicity: AggregateMultiplicity) -> Self {
+        match (function, multiplicity) {
+            (AggregateFunction::Count, AggregateMultiplicity::All) => Self::CountAll,
+            (AggregateFunction::Count, AggregateMultiplicity::Distinct) => Self::CountDistinct,
+            (AggregateFunction::Sum, AggregateMultiplicity::All) => Self::SumAll,
+            (AggregateFunction::Sum, AggregateMultiplicity::Distinct) => Self::SumDistinct,
+            (AggregateFunction::Min, AggregateMultiplicity::All) => Self::MinAll,
+            (AggregateFunction::Min, AggregateMultiplicity::Distinct) => Self::MinDistinct,
+            (AggregateFunction::Max, AggregateMultiplicity::All) => Self::MaxAll,
+            (AggregateFunction::Max, AggregateMultiplicity::Distinct) => Self::MaxDistinct,
+            (AggregateFunction::Avg, AggregateMultiplicity::All) => Self::AvgAll,
+            (AggregateFunction::Avg, AggregateMultiplicity::Distinct) => Self::AvgDistinct,
+        }
+    }
+
+    /// The function selected by this operation.
+    #[must_use]
+    pub const fn function(self) -> AggregateFunction {
         match self {
-            Self::Count => "COUNT",
-            Self::Sum => "SUM",
-            Self::Min => "MIN",
-            Self::Max => "MAX",
-            Self::Avg => "AVG",
+            Self::CountAll | Self::CountDistinct => AggregateFunction::Count,
+            Self::SumAll | Self::SumDistinct => AggregateFunction::Sum,
+            Self::MinAll | Self::MinDistinct => AggregateFunction::Min,
+            Self::MaxAll | Self::MaxDistinct => AggregateFunction::Max,
+            Self::AvgAll | Self::AvgDistinct => AggregateFunction::Avg,
+        }
+    }
+
+    /// Whether this operation retains or eliminates duplicate input values.
+    #[must_use]
+    pub const fn multiplicity(self) -> AggregateMultiplicity {
+        match self {
+            Self::CountAll | Self::SumAll | Self::MinAll | Self::MaxAll | Self::AvgAll => {
+                AggregateMultiplicity::All
+            }
+            Self::CountDistinct
+            | Self::SumDistinct
+            | Self::MinDistinct
+            | Self::MaxDistinct
+            | Self::AvgDistinct => AggregateMultiplicity::Distinct,
+        }
+    }
+
+    /// Canonical uppercase diagnostic name, including a DISTINCT qualifier.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::CountAll => "COUNT",
+            Self::CountDistinct => "COUNT DISTINCT",
+            Self::SumAll => "SUM",
+            Self::SumDistinct => "SUM DISTINCT",
+            Self::MinAll => "MIN",
+            Self::MinDistinct => "MIN DISTINCT",
+            Self::MaxAll => "MAX",
+            Self::MaxDistinct => "MAX DISTINCT",
+            Self::AvgAll => "AVG",
+            Self::AvgDistinct => "AVG DISTINCT",
         }
     }
 }

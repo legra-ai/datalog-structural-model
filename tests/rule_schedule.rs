@@ -87,7 +87,7 @@ fn aggregate_waits_for_each_matching_tuple_producer() {
             tuple("result", variable("count")),
             vec![Literal::Aggregate(AggregateBody {
                 result_var: VariableSymbol::new("count"),
-                aggregator: Aggregator::Count,
+                aggregator: Aggregator::CountDistinct,
                 input_var: VariableSymbol::new("value"),
                 group_by: vec![],
                 inner_body: vec![Literal::Positive(tuple("input", variable("value")))],

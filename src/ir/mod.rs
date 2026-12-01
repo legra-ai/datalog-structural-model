@@ -22,7 +22,7 @@ pub(crate) mod walk;
 #[cfg(test)]
 mod tests;
 
-pub use aggregate::{AggregateBody, Aggregator};
+pub use aggregate::{AggregateBody, AggregateFunction, AggregateMultiplicity, Aggregator};
 pub use atom::Atom;
 pub use bind::BindExpr;
 pub use equality_mode::EqualityMode;

@@ -22,7 +22,7 @@ fn atom(predicate: &str, names: &[&str]) -> Atom {
 fn aggregate() -> Literal {
     Literal::Aggregate(AggregateBody {
         result_var: variable("total"),
-        aggregator: Aggregator::Sum,
+        aggregator: Aggregator::SumAll,
         input_var: variable("value"),
         group_by: vec![variable("group")],
         inner_body: vec![Literal::Positive(atom("input", &["group", "value"]))],

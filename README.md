@@ -232,6 +232,35 @@ concrete syntaxes. Callers own decoding resource budgets; this crate owns struct
 program-safety validation. Structural ceilings are typed `ValidationLimits`
 (see below).
 
+## Aggregate multiplicity
+
+Aggregate operations explicitly select whether to retain repeated input values:
+`CountAll` counts every value, while `CountDistinct` counts unique values.
+`SumAll`, `MinAll`, `MaxAll`, and `AvgAll` have corresponding `Distinct`
+variants. `AggregateMultiplicity::All` retains one input value per matching
+inner binding; `Distinct` removes duplicate input values before folding.
+This does not add duplicate facts to a Datalog relation.
+
+```rust
+use datalog_structural_model::{AggregateFunction, AggregateMultiplicity, Aggregator};
+let count = Aggregator::new(AggregateFunction::Count, AggregateMultiplicity::All);
+assert_eq!(count, Aggregator::CountAll);
+assert_eq!(count.multiplicity(), AggregateMultiplicity::All);
+```
+
+`DatalogFeature::Aggregate` selects an exact operation: declaring `SumAll` and
+`CountDistinct` does not admit `SumDistinct` or `CountAll`. A profile advertises
+only operations its evaluator implements. This crate models and validates the
+operations; it does not execute a fold.
+
+Migration is explicit: the former `Count` operation becomes `CountDistinct`;
+`Sum`, `Min`, `Max`, and `Avg` become their `All` variants. Unqualified JSON
+operator names are rejected. The five existing Postcard tags and program digest
+meanings remain unchanged; new multiplicities use new tags. Update source
+constructors, exhaustive evaluator matches, and JSON documents before adopting
+this model version. Support for `COUNT(*)`, tuple-valued counts and empty groups
+remains outside this aggregate input-variable contract.
+
 ## Termination: weak acyclicity
 
 Skolem terms, head triple terms, `BIND` and aggregates invent values, so a

@@ -20,10 +20,11 @@ pub use digest::{
 };
 pub use error_code::ErrorCode;
 pub use ir::{
-    AggregateBody, Aggregator, Atom, BindExpr, BuiltinFilter, ConstantSymbol, EmptyHeadCollection,
-    EqualityMode, ExistentialVariables, GroundAtom, GroundTerm, HeadCollectionKind,
-    HeadConjunction, HeadDisjunction, HeadForm, Literal, PredicateSymbol, Program,
-    ProgramValidationError, Rule, RuleHead, Term, TermShapeError, VariableSymbol,
+    AggregateBody, AggregateFunction, AggregateMultiplicity, Aggregator, Atom, BindExpr,
+    BuiltinFilter, ConstantSymbol, EmptyHeadCollection, EqualityMode, ExistentialVariables,
+    GroundAtom, GroundTerm, HeadCollectionKind, HeadConjunction, HeadDisjunction, HeadForm,
+    Literal, PredicateSymbol, Program, ProgramValidationError, Rule, RuleHead, Term,
+    TermShapeError, VariableSymbol,
 };
 pub use limits::ValidationLimits;
 pub use position::{

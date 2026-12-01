@@ -148,7 +148,7 @@ fn aggregation_cycle_names_the_inner_literal() {
             atom("total", vec![var("n")]),
             vec![Literal::Aggregate(AggregateBody {
                 result_var: VariableSymbol::new("n"),
-                aggregator: Aggregator::Count,
+                aggregator: Aggregator::CountDistinct,
                 input_var: VariableSymbol::new("x"),
                 group_by: vec![],
                 inner_body: vec![Literal::Positive(atom("total", vec![var("x")]))],
