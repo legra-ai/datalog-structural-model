@@ -153,13 +153,7 @@ fn every_filter_round_trips_and_requires_its_exact_capability() {
 }
 #[test]
 fn every_aggregate_round_trips_with_nested_requirements() {
-    for aggregator in [
-        Aggregator::Count,
-        Aggregator::Sum,
-        Aggregator::Min,
-        Aggregator::Max,
-        Aggregator::Avg,
-    ] {
+    for &aggregator in Aggregator::ALL {
         let aggregate = AggregateBody {
             result_var: VariableSymbol::new("count"),
             aggregator,

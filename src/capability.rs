@@ -73,13 +73,7 @@ impl DatalogCapabilities {
         for kind in BindingKind::ALL {
             result.0.insert(DatalogFeature::Binding(*kind));
         }
-        for kind in [
-            Aggregator::Count,
-            Aggregator::Sum,
-            Aggregator::Min,
-            Aggregator::Max,
-            Aggregator::Avg,
-        ] {
+        for &kind in Aggregator::ALL {
             result.0.insert(DatalogFeature::Aggregate(kind));
         }
         result

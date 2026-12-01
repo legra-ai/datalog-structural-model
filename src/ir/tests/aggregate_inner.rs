@@ -17,7 +17,7 @@ fn safe_aggregate_inner_negation_passes_validation() {
             atom("total_unflagged", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(agg_body_with_inner(
                 "total",
-                Aggregator::Sum,
+                Aggregator::SumAll,
                 "sal",
                 vec!["dept"],
                 vec![
@@ -41,7 +41,7 @@ fn unsafe_aggregate_inner_negation_unbound_var_fails_validation() {
             atom("h", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(agg_body_with_inner(
                 "total",
-                Aggregator::Sum,
+                Aggregator::SumAll,
                 "sal",
                 vec!["dept"],
                 vec![
@@ -75,7 +75,7 @@ fn safe_aggregate_inner_bind_feeds_input_var() {
             atom("total_bonus", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(agg_body_with_inner(
                 "total",
-                Aggregator::Sum,
+                Aggregator::SumAll,
                 "bonus",
                 vec!["dept"],
                 vec![
@@ -104,7 +104,7 @@ fn safe_aggregate_inner_filter_passes_validation() {
             atom("high_total", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(agg_body_with_inner(
                 "total",
-                Aggregator::Sum,
+                Aggregator::SumAll,
                 "sal",
                 vec!["dept"],
                 vec![
@@ -124,7 +124,7 @@ fn safe_aggregate_inner_filter_passes_validation() {
 fn nested_aggregate_in_inner_body_is_rejected() {
     let inner_agg = AggregateBody {
         result_var: VariableSymbol::new("inner_total"),
-        aggregator: Aggregator::Sum,
+        aggregator: Aggregator::SumAll,
         input_var: VariableSymbol::new("sal"),
         group_by: vec![VariableSymbol::new("dept")],
         inner_body: vec![Literal::Positive(atom(
@@ -134,7 +134,7 @@ fn nested_aggregate_in_inner_body_is_rejected() {
     };
     let outer_agg = AggregateBody {
         result_var: VariableSymbol::new("outer_total"),
-        aggregator: Aggregator::Sum,
+        aggregator: Aggregator::SumAll,
         input_var: VariableSymbol::new("inner_total"),
         group_by: vec![],
         inner_body: vec![Literal::Aggregate(inner_agg)],
@@ -159,11 +159,11 @@ fn nested_aggregate_in_inner_body_is_rejected() {
 /// rendering for every operator.
 #[test]
 fn aggregator_name_renders_canonical_strings() {
-    assert_eq!(Aggregator::Count.name(), "COUNT");
-    assert_eq!(Aggregator::Sum.name(), "SUM");
-    assert_eq!(Aggregator::Min.name(), "MIN");
-    assert_eq!(Aggregator::Max.name(), "MAX");
-    assert_eq!(Aggregator::Avg.name(), "AVG");
+    assert_eq!(Aggregator::CountDistinct.name(), "COUNT DISTINCT");
+    assert_eq!(Aggregator::SumAll.name(), "SUM");
+    assert_eq!(Aggregator::MinAll.name(), "MIN");
+    assert_eq!(Aggregator::MaxAll.name(), "MAX");
+    assert_eq!(Aggregator::AvgAll.name(), "AVG");
 }
 
 /// extension — `AggregateBody::exported_variables` exposes
@@ -173,7 +173,7 @@ fn aggregator_name_renders_canonical_strings() {
 fn aggregate_exported_variables_match_outer_scope() {
     let agg = agg_body(
         "t",
-        Aggregator::Sum,
+        Aggregator::SumAll,
         "sal", // inner-only
         vec!["dept"],
         vec![atom("salary", vec![var("e"), var("dept"), var("sal")])],

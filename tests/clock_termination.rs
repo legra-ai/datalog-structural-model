@@ -143,7 +143,7 @@ fn clock_inputs_flow_into_aggregate_results() {
 
 fn aggregate_clock(group_key: bool) -> Program {
     let aggregate = AggregateBody {
-        aggregator: Aggregator::Count,
+        aggregator: Aggregator::CountDistinct,
         input_var: VariableSymbol::new(if group_key { "x" } else { "instant" }),
         group_by: if group_key {
             vec![VariableSymbol::new("instant")]

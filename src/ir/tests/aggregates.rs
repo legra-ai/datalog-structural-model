@@ -14,7 +14,7 @@ fn safe_aggregate_passes_validation() {
             atom("total", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(agg_body(
                 "total",
-                Aggregator::Sum,
+                Aggregator::SumAll,
                 "sal",
                 vec!["dept"],
                 vec![atom("salary", vec![var("e"), var("dept"), var("sal")])],
@@ -33,7 +33,7 @@ fn unsafe_aggregate_unbound_input_fails_validation() {
             atom("total", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(agg_body(
                 "total",
-                Aggregator::Sum,
+                Aggregator::SumAll,
                 "missing_sal", // <-- not in inner body
                 vec!["dept"],
                 vec![atom("salary", vec![var("e"), var("dept"), var("sal")])],
@@ -66,7 +66,7 @@ fn unsafe_aggregate_unbound_group_key_fails_validation() {
             atom("total", vec![var("region"), var("total")]),
             vec![Literal::Aggregate(agg_body(
                 "total",
-                Aggregator::Sum,
+                Aggregator::SumAll,
                 "sal",
                 vec!["region"], // <-- not in inner body
                 vec![atom("salary", vec![var("e"), var("dept"), var("sal")])],
@@ -94,7 +94,7 @@ fn unsafe_aggregate_result_var_collides_fails_validation() {
                 Literal::Positive(atom("anchor", vec![var("total")])),
                 Literal::Aggregate(agg_body(
                     "total", // <-- collides with anchor's binding
-                    Aggregator::Sum,
+                    Aggregator::SumAll,
                     "sal",
                     vec!["dept"],
                     vec![atom("salary", vec![var("e"), var("dept"), var("sal")])],
@@ -123,7 +123,7 @@ fn aggregate_exports_satisfy_head_safety() {
             atom("total", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(agg_body(
                 "total",
-                Aggregator::Count,
+                Aggregator::CountDistinct,
                 "sal",
                 vec!["dept"],
                 vec![atom("salary", vec![var("e"), var("dept"), var("sal")])],
@@ -143,7 +143,7 @@ fn aggregate_inner_only_variable_does_not_leak_to_head() {
             atom("h", vec![var("e"), var("total")]),
             vec![Literal::Aggregate(agg_body(
                 "total",
-                Aggregator::Count,
+                Aggregator::CountDistinct,
                 "sal",
                 vec!["dept"],
                 vec![atom("salary", vec![var("e"), var("dept"), var("sal")])],
@@ -172,7 +172,7 @@ fn recursion_through_aggregate_is_rejected() {
             atom("r", vec![var("d"), var("t")]),
             vec![Literal::Aggregate(agg_body(
                 "t",
-                Aggregator::Count,
+                Aggregator::CountDistinct,
                 "sal",
                 vec!["d"],
                 vec![atom("r", vec![var("d"), var("sal")])],

@@ -60,7 +60,7 @@ fn equality_mode_sameas_rejects_aggregation() {
             atom("total", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(AggregateBody {
                 result_var: VariableSymbol::new("total"),
-                aggregator: Aggregator::Sum,
+                aggregator: Aggregator::SumAll,
                 input_var: VariableSymbol::new("sal"),
                 group_by: vec![VariableSymbol::new("dept")],
                 inner_body: vec![Literal::Positive(atom(
@@ -103,7 +103,7 @@ fn equality_mode_default_permits_negation_and_aggregation() {
                 atom("b", vec![var("dept"), var("c")]),
                 vec![Literal::Aggregate(AggregateBody {
                     result_var: VariableSymbol::new("c"),
-                    aggregator: Aggregator::Count,
+                    aggregator: Aggregator::CountDistinct,
                     input_var: VariableSymbol::new("e"),
                     group_by: vec![VariableSymbol::new("dept")],
                     inner_body: vec![Literal::Positive(atom(
@@ -143,7 +143,7 @@ fn equality_mode_sameas_reports_first_offending_rule() {
                 atom("worse", vec![var("dept"), var("c")]),
                 vec![Literal::Aggregate(AggregateBody {
                     result_var: VariableSymbol::new("c"),
-                    aggregator: Aggregator::Count,
+                    aggregator: Aggregator::CountDistinct,
                     input_var: VariableSymbol::new("e"),
                     group_by: vec![VariableSymbol::new("dept")],
                     inner_body: vec![Literal::Positive(atom(

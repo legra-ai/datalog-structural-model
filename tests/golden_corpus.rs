@@ -70,7 +70,7 @@ fn aggregate() -> Program {
         atom("payroll", vec![var("dept"), var("total")]),
         vec![Literal::Aggregate(AggregateBody {
             result_var: VariableSymbol::new("total"),
-            aggregator: Aggregator::Sum,
+            aggregator: Aggregator::SumAll,
             input_var: VariableSymbol::new("sal"),
             group_by: vec![VariableSymbol::new("dept")],
             inner_body: vec![Literal::Positive(atom(

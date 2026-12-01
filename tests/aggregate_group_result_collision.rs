@@ -19,7 +19,7 @@ fn program(result: &str) -> Program {
             },
             vec![Literal::Aggregate(AggregateBody {
                 result_var: VariableSymbol::new(result),
-                aggregator: Aggregator::Count,
+                aggregator: Aggregator::CountDistinct,
                 input_var: VariableSymbol::new("amount"),
                 group_by: vec![VariableSymbol::new("dept")],
                 inner_body: vec![Literal::Positive(Atom {

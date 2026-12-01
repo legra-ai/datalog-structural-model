@@ -152,7 +152,7 @@ fn skolem_in_aggregate_inner_body_is_rejected() {
             atom("total", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(AggregateBody {
                 result_var: VariableSymbol::new("total"),
-                aggregator: Aggregator::Sum,
+                aggregator: Aggregator::SumAll,
                 input_var: VariableSymbol::new("dept"),
                 group_by: vec![VariableSymbol::new("dept")],
                 inner_body: vec![Literal::Positive(inner)],
