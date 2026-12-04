@@ -61,7 +61,7 @@ pub(super) struct VariableSources<'a> {
 }
 
 impl<'a> VariableSources<'a> {
-    /// Origins of every variable bound by the body of `rule`, in body order.
+    /// Positive atoms bind the whole scope; BIND and aggregate exports follow body order.
     pub(super) fn of_body(rule: RuleIndex, body: &'a [Literal]) -> Self {
         let mut sources = Self {
             rule,
@@ -86,17 +86,28 @@ impl<'a> VariableSources<'a> {
     }
 
     fn add_body(&mut self, body: &'a [Literal], parent: Option<&LiteralPath>) {
+        // Safety makes every positive atom visible to all BIND expressions in
+        // this scope, even when its literal occurs after the expression.
         for (index, literal) in body.iter().enumerate() {
-            let index = LiteralIndex::new(index);
-            let path = parent.map_or_else(|| LiteralPath::top(index), |path| path.inner(index));
-            self.add_literal(literal, path);
+            if let Literal::Positive(atom) = literal {
+                self.add_atom(atom, Self::path(parent, index));
+            }
         }
+        // Derived bindings still see only earlier BIND/aggregate exports.
+        for (index, literal) in body.iter().enumerate() {
+            self.add_literal(literal, Self::path(parent, index));
+        }
+    }
+
+    fn path(parent: Option<&LiteralPath>, index: usize) -> LiteralPath {
+        let index = LiteralIndex::new(index);
+        parent.map_or_else(|| LiteralPath::top(index), |path| path.inner(index))
     }
 
     fn add_literal(&mut self, literal: &'a Literal, path: LiteralPath) {
         match literal {
-            Literal::Positive(atom) => self.add_atom(atom, path),
-            Literal::Negative(_) | Literal::Filter(_) => {}
+            // Positive atoms were seeded for this scope before derived bindings.
+            Literal::Positive(_) | Literal::Negative(_) | Literal::Filter(_) => {}
             Literal::Bind { var, expr } => {
                 let variables = expr.variables();
                 let mut clock = ClockUse::default();

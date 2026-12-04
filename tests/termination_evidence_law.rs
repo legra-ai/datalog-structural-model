@@ -83,11 +83,11 @@ fn current_evidence_round_trips_inside_a_typed_report() {
     };
     assert_eq!(
         report.certificate.as_ref().unwrap().law_version(),
-        LawVersion::new(3)
+        LawVersion::new(4)
     );
     assert_eq!(
         report.violation.as_ref().unwrap().law_version(),
-        LawVersion::new(3)
+        LawVersion::new(4)
     );
     let text = serde_json::to_string(&report).unwrap();
     assert_eq!(serde_json::from_str::<Report>(&text).unwrap(), report);
@@ -120,7 +120,7 @@ struct VersionedReport {
 
 #[test]
 fn unsupported_laws_are_rejected_inside_json_and_postcard() {
-    for version in [0, 1, 2, 4, u32::MAX] {
+    for version in [0, 1, 2, 3, 5, u32::MAX] {
         for certificate in [true, false] {
             let old = old_report(certificate);
             let report = VersionedReport {
@@ -158,14 +158,14 @@ fn current_law_requires_an_explicit_equality_mode() {
         let old = old_report(certificate);
         let report = VersionedReport {
             certificate: old.certificate.map(|value| VersionedCertificate {
-                law_version: 3,
+                law_version: 4,
                 positions: value.positions,
                 special_edges: value.special_edges,
                 skolem_depth: value.skolem_depth,
                 deepest: value.deepest,
             }),
             violation: old.violation.map(|value| VersionedViolation {
-                law_version: 3,
+                law_version: 4,
                 criterion: value.criterion,
                 edge: value.edge,
                 component: value.component,
@@ -173,5 +173,77 @@ fn current_law_requires_an_explicit_equality_mode() {
         };
         assert!(serde_json::from_str::<Report>(&serde_json::to_string(&report).unwrap()).is_err());
         assert!(postcard::from_bytes::<Report>(&postcard::to_allocvec(&report).unwrap()).is_err());
+    }
+}
+
+#[derive(serde::Serialize)]
+struct ProducedCertificate<'a> {
+    law_version: u32,
+    equality_mode: datalog_structural_model::EqualityMode,
+    positions: usize,
+    special_edges: usize,
+    skolem_depth: usize,
+    deepest: Option<&'a ArgumentPosition>,
+}
+
+#[derive(serde::Serialize)]
+struct ProducedViolation<'a> {
+    law_version: u32,
+    equality_mode: datalog_structural_model::EqualityMode,
+    criterion: TerminationCriterion,
+    edge: &'a SpecialEdge,
+    component: &'a [ArgumentPosition],
+}
+
+#[test]
+fn law_three_evidence_with_valid_modes_is_not_current_evidence() {
+    let certificate = Program { rules: vec![] }.check_weak_acyclicity().unwrap();
+    let violation = support::errors::termination_violation();
+    for version in [3, 4] {
+        let certificate = ProducedCertificate {
+            law_version: version,
+            equality_mode: certificate.equality_mode(),
+            positions: certificate.positions(),
+            special_edges: certificate.special_edges(),
+            skolem_depth: certificate.skolem_depth(),
+            deepest: certificate.deepest(),
+        };
+        let violation = ProducedViolation {
+            law_version: version,
+            equality_mode: violation.equality_mode(),
+            criterion: violation.criterion(),
+            edge: violation.edge(),
+            component: violation.component(),
+        };
+        let certificates = vec![vec![certificate]];
+        let violations = vec![vec![violation]];
+        assert_eq!(
+            serde_json::from_str::<Vec<Vec<WeakAcyclicity>>>(
+                &serde_json::to_string(&certificates).unwrap()
+            )
+            .is_ok(),
+            version == 4
+        );
+        assert_eq!(
+            postcard::from_bytes::<Vec<Vec<WeakAcyclicity>>>(
+                &postcard::to_allocvec(&certificates).unwrap()
+            )
+            .is_ok(),
+            version == 4
+        );
+        assert_eq!(
+            serde_json::from_str::<Vec<Vec<TerminationViolation>>>(
+                &serde_json::to_string(&violations).unwrap()
+            )
+            .is_ok(),
+            version == 4
+        );
+        assert_eq!(
+            postcard::from_bytes::<Vec<Vec<TerminationViolation>>>(
+                &postcard::to_allocvec(&violations).unwrap()
+            )
+            .is_ok(),
+            version == 4
+        );
     }
 }
