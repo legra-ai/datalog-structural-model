@@ -279,6 +279,13 @@ keep patterns apart also break cycles. The analysis reads only the program,
 reuses the stratifier's Tarjan traversal, and is bounded by program size, never
 by data.
 
+Positive atom origins are available throughout their body scope, matching safety
+validation: a `BIND` before its positive source still carries that source's
+invention edges. Derived `BIND` and aggregate exports remain ordered; aggregate
+inner bodies retain their independent scope. Law 4 corrects certificates that
+previously lost sources occurring after a binding. Recompute cached contracts;
+program digests are unchanged and contract digests include the new law.
+
 Clock-derived head values need control edges even when the expression has no
 variable inputs. `NOW()` is stable within one firing, but different firings may
 observe different instants. Such values receive special edges from every positive
@@ -291,7 +298,7 @@ component. The certificate reports `skolem_depth()`, the most special edges on
 any path. A violation carries the first cyclic `SpecialEdge` in canonical
 order, its sorted component, and the stable code `not-weakly-acyclic`. The
 criterion is a versioned `#[non_exhaustive]` `TerminationCriterion`
-(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 3). It is
+(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 4). It is
 sufficient, not necessary: a violation is not a proof of divergence.
 
 `check_weak_acyclicity()` uses default term identity. The explicit
