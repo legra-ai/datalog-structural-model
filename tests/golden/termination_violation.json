@@ -1,5 +1,5 @@
 {
-  "law_version": 4,
+  "law_version": 5,
   "equality_mode": "Default",
   "criterion": "WeaklyAcyclic",
   "edge": {

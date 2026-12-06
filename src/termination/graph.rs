@@ -100,27 +100,51 @@ impl PositionGraph {
                         // A clock may produce a fresh value at each firing,
                         // even without data arguments. Every positive body
                         // atom controls whether this firing occurs.
-                        for body in &sources.atoms {
-                            for slot in 0..body.atom.arity() {
-                                self.edge(
-                                    &body.position(head.rule, slot),
-                                    &to,
-                                    Some(wrapper.unwrap_or(kind)),
-                                );
-                            }
-                        }
+                        self.add_clock_control_edges(
+                            head.rule,
+                            &to,
+                            sources,
+                            wrapper.unwrap_or(kind),
+                        );
                     }
                     for source in sources.of(variable) {
                         self.edge(&source.position, &to, wrapper.or(source.invention));
                     }
                 });
                 if existential {
+                    if head
+                        .frontier()
+                        .any(|variable| sources.clock_invention(&variable).is_some())
+                    {
+                        self.add_clock_control_edges(
+                            head.rule,
+                            &to,
+                            sources,
+                            InventionKind::Existential,
+                        );
+                    }
                     for variable in head.frontier() {
                         for source in sources.of(&variable) {
                             self.edge(&source.position, &to, Some(InventionKind::Existential));
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /// A clock-derived value has no finite range even without data arguments.
+    /// Every positive body slot controls whether this rule firing occurs.
+    fn add_clock_control_edges(
+        &mut self,
+        rule: RuleIndex,
+        to: &ArgumentPosition,
+        sources: &VariableSources<'_>,
+        kind: InventionKind,
+    ) {
+        for body in &sources.atoms {
+            for slot in 0..body.atom.arity() {
+                self.edge(&body.position(rule, slot), to, Some(kind));
             }
         }
     }

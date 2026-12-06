@@ -286,6 +286,12 @@ inner bodies retain their independent scope. Law 4 corrects certificates that
 previously lost sources occurring after a binding. Recompute cached contracts;
 program digests are unchanged and contract digests include the new law.
 
+Law 5 also carries clock dependence through existential witnesses: a witness
+has special control edges when any frontier variable is clock-derived, even
+when that variable occurs in a different head atom. The equivalent explicit
+Skolem construction and existential head must both reject the recursive case.
+A fixed frontier still has a finite witness set.
+
 Clock-derived head values need control edges even when the expression has no
 variable inputs. `NOW()` is stable within one firing, but different firings may
 observe different instants. Such values receive special edges from every positive
@@ -298,7 +304,7 @@ component. The certificate reports `skolem_depth()`, the most special edges on
 any path. A violation carries the first cyclic `SpecialEdge` in canonical
 order, its sorted component, and the stable code `not-weakly-acyclic`. The
 criterion is a versioned `#[non_exhaustive]` `TerminationCriterion`
-(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 4). It is
+(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 5). It is
 sufficient, not necessary: a violation is not a proof of divergence.
 
 `check_weak_acyclicity()` uses default term identity. The explicit
