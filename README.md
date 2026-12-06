@@ -460,6 +460,21 @@ the explicit `TripleTerms` capability. These checks do not implement term
 construction or unification, validate RDF term domains/scope, or certify an
 entailment regime. Adapters own those contracts. Display text is not identity.
 
+## Ordered error-selecting expressions
+
+`BindExpr::Coalesce` represents an ordered list of expressions. An evaluator
+implementing it selects the first successfully evaluated operand and skips the
+remaining operands. If no operand succeeds, including an empty list, the
+expression is undefined. It requires the exact `BindingKind::Coalesce`
+capability. Representation does not declare executor support.
+
+Variable safety, capability discovery, structural limits, and termination
+analysis inspect every operand conservatively, including operands that might
+be skipped during execution. Existing bound-variable requirements still apply;
+this operation does not admit otherwise unbound variables. JSON and Postcard
+retain operand order, and the canonical program digest distinguishes it from
+concatenation and from reordered operands.
+
 ## Explicit Datalog language profiles
 
 `DatalogProfile::positive()` describes positive flat Datalog without extension

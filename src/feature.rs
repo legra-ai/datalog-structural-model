@@ -89,6 +89,8 @@ pub enum BindingKind {
     Iri,
     /// The `BNode` operation.
     BNode,
+    /// The ordered `Coalesce` operation.
+    Coalesce,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -135,6 +137,7 @@ impl BindingKind {
         Self::Lang,
         Self::Iri,
         Self::BNode,
+        Self::Coalesce,
     ];
 }
 impl BindExpr {
@@ -184,6 +187,7 @@ impl BindExpr {
             Self::Lang(..) => BindingKind::Lang,
             Self::Iri(..) => BindingKind::Iri,
             Self::BNode(..) => BindingKind::BNode,
+            Self::Coalesce(..) => BindingKind::Coalesce,
         }
     }
 }

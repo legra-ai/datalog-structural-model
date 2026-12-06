@@ -105,7 +105,7 @@ impl BindExpr {
             Self::LCase(a0) => {
                 a0.walk(visitor);
             }
-            Self::Concat(a0) => {
+            Self::Concat(a0) | Self::Coalesce(a0) => {
                 for item in a0 {
                     item.walk(visitor);
                 }

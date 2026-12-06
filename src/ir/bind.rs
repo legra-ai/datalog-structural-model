@@ -220,6 +220,14 @@ pub enum BindExpr {
     /// non-deterministic and stay out of `BindExpr` (they require
     /// the extension skolemization track).
     BNode(Box<BindExpr>),
+    /// Ordered `COALESCE` operands. Evaluation selects the first operand that
+    /// succeeds and does not evaluate later operands. If every operand is
+    /// undefined (including an empty list), the result is undefined.
+    ///
+    /// All referenced variables still obey this model's binding safety rules.
+    /// Static analysis conservatively visits every operand; representing this
+    /// operation declares no evaluator support.
+    Coalesce(Vec<BindExpr>),
 }
 
 impl BindExpr {
@@ -275,7 +283,7 @@ impl BindExpr {
             | Self::Iri(inner)
             | Self::BNode(inner) => inner.collect_variables(out),
             Self::Now => {}
-            Self::Concat(parts) => {
+            Self::Concat(parts) | Self::Coalesce(parts) => {
                 for part in parts {
                     part.collect_variables(out);
                 }
