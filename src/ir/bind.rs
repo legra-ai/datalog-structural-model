@@ -8,29 +8,15 @@ use super::term::Term;
 /// Expression carried by a
 /// [`Literal::Bind`](super::literal::Literal::Bind) body literal.
 ///
-/// `BindExpr` covers identity assignment plus integer arithmetic
-/// over [`ConstantSymbol`](super::symbols::ConstantSymbol)s whose
-/// lexical form parses as an `i64`. Operands may be
-/// [`Term::Variable`]s (resolved against the current candidate
-/// binding) or [`Term::Constant`]s.
+/// Represents identity assignment, arithmetic, strings, casts, and date/time
+/// operations over terms and nested expressions. Variables are resolved by
+/// the evaluator against its current binding.
 ///
-/// **Numeric semantics**: arithmetic operands must parse as
-/// base-10 `i64`; otherwise the expression is undefined for the
-/// current binding and the evaluator drops the candidate. SPARQL
-/// numeric promotion (integer → decimal → float → double),
-/// `xsd:decimal` arithmetic, and the remaining SPARQL string /
-/// date / IRI builtins inside `BIND` are tracked as extension
-/// follow-ups under
-/// the rule validation specification.
-///
-/// **String semantics**: `Str`, `StrLen`, `UCase`, `LCase`, and
-/// `Concat` operate on the lexical form of literals (when the
-/// operand classifies as a literal under the evaluator’s RDF term classification)
-/// or on the constant string itself otherwise. The result of
-/// `Str` / `UCase` / `LCase` / `Concat` is encoded as a plain
-/// literal (empty datatype IRI); the result of `StrLen` is an
-/// `xsd:integer` literal so subsequent arithmetic can consume it
-/// without re-parsing.
+/// This model validates variable scope and records exact operation
+/// requirements. It does not parse constant payloads or evaluate expressions.
+/// The selected evaluator owns supported datatypes, numeric promotion,
+/// literal encoding, and undefined-result handling. Representing an operation
+/// does not certify that an evaluator implements it.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum BindExpr {
@@ -50,12 +36,12 @@ pub enum BindExpr {
     /// `xsd:dateTime - xsd:dateTime → xsd:dayTimeDuration` (the
     /// duration between two instants).
     Sub(Box<BindExpr>, Box<BindExpr>),
-    /// Integer multiplication over `i64`.
+    /// Numeric multiplication; datatype support and promotion belong to the evaluator.
     Mul(Box<BindExpr>, Box<BindExpr>),
-    /// Integer division (truncated) over `i64`. Division by zero
-    /// is undefined and drops the candidate binding.
+    /// Numeric division; the evaluator determines the result datatype and
+    /// handling of undefined operations such as division by zero.
     Div(Box<BindExpr>, Box<BindExpr>),
-    /// Integer negation over `i64`.
+    /// Numeric negation; the evaluator determines the supported value domain.
     Neg(Box<BindExpr>),
     /// `ABS(numeric)` — absolute value, preserving the input's SPARQL
     /// numeric datatype (integer → integer, decimal → decimal,

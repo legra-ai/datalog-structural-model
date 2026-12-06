@@ -16,18 +16,11 @@ use super::term::Term;
 /// regex pattern, or evaluate to anything other than `true` are
 /// dropped from the frontier.
 ///
-/// **Comparison semantics**: `Lt`, `Le`, `Gt`, `Ge` compare two
-/// [`ConstantSymbol`](super::symbols::ConstantSymbol)s
-/// lexicographically over the underlying string representation.
-/// SPARQL value-typed numeric or `xsd:dateTime` ordering is
-/// *not yet* implemented at this layer.
-///
-/// **String tests**: `StrStarts`, `StrEnds`, `Contains`, and
-/// `RegexMatch` operate on the raw constant string. SPARQL
-/// language-tag and datatype-aware semantics — `LANGMATCHES`,
-/// language-aware `REGEX` evaluation against `xsd:string`-only
-/// arguments, etc. — track as further extension follow-ups; see
-/// the rule validation specification.
+/// This model validates variable scope and records exact filter requirements.
+/// It does not compare values or classify RDF terms. The selected evaluator
+/// owns term identity, datatype-aware ordering, lexical extraction, regular
+/// expressions, and undefined-result handling. Representing a filter does not
+/// certify that an evaluator implements it.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum BuiltinFilter {
@@ -35,13 +28,13 @@ pub enum BuiltinFilter {
     Eq(Term, Term),
     /// `lhs != rhs` — inequality of constants.
     Ne(Term, Term),
-    /// `lhs < rhs` — lexicographic less-than over constants.
+    /// `lhs < rhs` — less-than under the evaluator's value ordering.
     Lt(Term, Term),
-    /// `lhs <= rhs` — lexicographic less-than-or-equal.
+    /// `lhs <= rhs` — less-than-or-equal under the evaluator's value ordering.
     Le(Term, Term),
-    /// `lhs > rhs` — lexicographic greater-than.
+    /// `lhs > rhs` — greater-than under the evaluator's value ordering.
     Gt(Term, Term),
-    /// `lhs >= rhs` — lexicographic greater-than-or-equal.
+    /// `lhs >= rhs` — greater-than-or-equal under the evaluator's value ordering.
     Ge(Term, Term),
     /// `STRSTARTS(haystack, needle)` — `haystack` begins with
     /// `needle` over the **lexical form** of each argument. Plain
@@ -98,15 +91,8 @@ pub enum BuiltinFilter {
     /// initial subtags (split on `-`) match the range's subtags
     /// case-insensitively.
     ///
-    /// Both arguments are resolved through the `lexical_form`
-    /// helper, so callers may supply either a plain string
-    /// constant or an encoded literal (typically the result of a
-    /// future `BindExpr::Lang(?lit)` extraction). The full
-    /// pipeline integration that wires `LANG(?lit)` through to
-    /// language-tagged literal storage is tracked under R12-21
-    /// follow-up — this slice lands the rule and the basic-range
-    /// matcher; existing tests construct the language tag as a
-    /// plain literal manually.
+    /// Arguments may include a variable bound by [`crate::BindExpr::Lang`].
+    /// The evaluator owns lexical extraction from its term representation.
     LangMatches(Term, Term),
     /// `lhs && rhs` — logical conjunction of two filters.
     And(Box<BuiltinFilter>, Box<BuiltinFilter>),
