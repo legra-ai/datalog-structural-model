@@ -83,11 +83,11 @@ fn current_evidence_round_trips_inside_a_typed_report() {
     };
     assert_eq!(
         report.certificate.as_ref().unwrap().law_version(),
-        LawVersion::new(4)
+        LawVersion::new(5)
     );
     assert_eq!(
         report.violation.as_ref().unwrap().law_version(),
-        LawVersion::new(4)
+        LawVersion::new(5)
     );
     let text = serde_json::to_string(&report).unwrap();
     assert_eq!(serde_json::from_str::<Report>(&text).unwrap(), report);
@@ -120,7 +120,7 @@ struct VersionedReport {
 
 #[test]
 fn unsupported_laws_are_rejected_inside_json_and_postcard() {
-    for version in [0, 1, 2, 3, 5, u32::MAX] {
+    for version in [0, 1, 2, 3, 4, 6, u32::MAX] {
         for certificate in [true, false] {
             let old = old_report(certificate);
             let report = VersionedReport {
@@ -158,14 +158,14 @@ fn current_law_requires_an_explicit_equality_mode() {
         let old = old_report(certificate);
         let report = VersionedReport {
             certificate: old.certificate.map(|value| VersionedCertificate {
-                law_version: 4,
+                law_version: 5,
                 positions: value.positions,
                 special_edges: value.special_edges,
                 skolem_depth: value.skolem_depth,
                 deepest: value.deepest,
             }),
             violation: old.violation.map(|value| VersionedViolation {
-                law_version: 4,
+                law_version: 5,
                 criterion: value.criterion,
                 edge: value.edge,
                 component: value.component,
@@ -196,10 +196,10 @@ struct ProducedViolation<'a> {
 }
 
 #[test]
-fn law_three_evidence_with_valid_modes_is_not_current_evidence() {
+fn older_evidence_with_valid_modes_is_not_current_evidence() {
     let certificate = Program { rules: vec![] }.check_weak_acyclicity().unwrap();
     let violation = support::errors::termination_violation();
-    for version in [3, 4] {
+    for version in [3, 4, 5] {
         let certificate = ProducedCertificate {
             law_version: version,
             equality_mode: certificate.equality_mode(),
@@ -222,28 +222,28 @@ fn law_three_evidence_with_valid_modes_is_not_current_evidence() {
                 &serde_json::to_string(&certificates).unwrap()
             )
             .is_ok(),
-            version == 4
+            version == 5
         );
         assert_eq!(
             postcard::from_bytes::<Vec<Vec<WeakAcyclicity>>>(
                 &postcard::to_allocvec(&certificates).unwrap()
             )
             .is_ok(),
-            version == 4
+            version == 5
         );
         assert_eq!(
             serde_json::from_str::<Vec<Vec<TerminationViolation>>>(
                 &serde_json::to_string(&violations).unwrap()
             )
             .is_ok(),
-            version == 4
+            version == 5
         );
         assert_eq!(
             postcard::from_bytes::<Vec<Vec<TerminationViolation>>>(
                 &postcard::to_allocvec(&violations).unwrap()
             )
             .is_ok(),
-            version == 4
+            version == 5
         );
     }
 }
