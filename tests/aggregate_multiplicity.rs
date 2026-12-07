@@ -26,7 +26,7 @@ fn feature(operator: &str) -> DatalogFeature {
 
 #[test]
 fn every_function_has_explicit_all_and_distinct_transport() {
-    for function in ["Count", "Sum", "Min", "Max", "Avg"] {
+    for function in ["Count", "Sum", "Min", "Max", "Avg", "Product"] {
         for mode in ["All", "Distinct"] {
             let operator = format!("{function}{mode}");
             let body: AggregateBody =
@@ -43,7 +43,7 @@ fn every_function_has_explicit_all_and_distinct_transport() {
 
 #[test]
 fn unqualified_json_operator_names_are_rejected() {
-    for operator in ["Count", "Sum", "Min", "Max", "Avg"] {
+    for operator in ["Count", "Sum", "Min", "Max", "Avg", "Product"] {
         assert!(
             serde_json::from_value::<AggregateBody>(aggregate(operator)).is_err(),
             "{operator} does not specify input multiplicity"
@@ -53,7 +53,7 @@ fn unqualified_json_operator_names_are_rejected() {
 
 #[test]
 fn all_and_distinct_programs_have_different_identities() {
-    for function in ["Count", "Sum", "Min", "Max", "Avg"] {
+    for function in ["Count", "Sum", "Min", "Max", "Avg", "Product"] {
         let all = program(&format!("{function}All"));
         let distinct = program(&format!("{function}Distinct"));
         assert_ne!(
@@ -86,7 +86,7 @@ fn exact_aggregate_capabilities_do_not_imply_other_modes() {
 #[test]
 fn model_feature_catalogue_contains_every_exact_aggregate_mode() {
     let capabilities = DatalogCapabilities::all_model_features();
-    for function in ["Count", "Sum", "Min", "Max", "Avg"] {
+    for function in ["Count", "Sum", "Min", "Max", "Avg", "Product"] {
         for mode in ["All", "Distinct"] {
             assert!(capabilities.contains(&feature(&format!("{function}{mode}"))));
         }
@@ -109,6 +109,8 @@ fn historical_postcard_tags_keep_their_original_multiplicity() {
         (7, F::Min, M::Distinct),
         (8, F::Max, M::Distinct),
         (9, F::Avg, M::Distinct),
+        (10, F::Product, M::All),
+        (11, F::Product, M::Distinct),
     ] {
         let operator = Aggregator::new(function, mode);
         assert_eq!(operator.function(), function);
@@ -119,8 +121,8 @@ fn historical_postcard_tags_keep_their_original_multiplicity() {
             operator
         );
     }
-    assert_eq!(Aggregator::ALL.len(), 10);
-    assert!(postcard::from_bytes::<Aggregator>(&[10]).is_err());
+    assert_eq!(Aggregator::ALL.len(), 12);
+    assert!(postcard::from_bytes::<Aggregator>(&[12]).is_err());
     assert!(serde_json::from_str::<Aggregator>("\"CountRelaxed\"").is_err());
 }
 
@@ -169,7 +171,61 @@ fn exact_aggregate_digest_meanings_are_frozen() {
             "AvgDistinct",
             "a042b5e8c6bcaed9de5a74668c29981023b3e88ebba75335c055cd9d39fa836b",
         ),
+        (
+            "ProductAll",
+            "3c77235a88b5212b3a9579a9c489f6f50bc3318156008daf66217534789fd36b",
+        ),
+        (
+            "ProductDistinct",
+            "8de6a0e99cc7b6f54d6a6c71a277294520d097d31b14e2bbde27301029fcf3e9",
+        ),
     ] {
         assert_eq!(program(operator).digest().to_string(), digest);
+    }
+}
+
+#[test]
+fn product_capabilities_require_the_exact_multiplicity() {
+    for (supported, unsupported, diagnostic) in [
+        ("ProductAll", "ProductDistinct", "PRODUCT"),
+        ("ProductDistinct", "ProductAll", "PRODUCT DISTINCT"),
+    ] {
+        let DatalogFeature::Aggregate(operator) = feature(supported) else {
+            panic!("expected an aggregate capability");
+        };
+        assert_eq!(operator.name(), diagnostic);
+        let profile = DatalogProfile::new(
+            DatalogCapabilities::positive().with(feature(supported)),
+            EqualityMode::Default,
+        );
+        program(supported).validate_for(&profile).unwrap();
+        match program(unsupported).validate_for(&profile) {
+            Err(ProfileCheckError::Unsupported(missing)) => {
+                assert_eq!(
+                    missing.missing(),
+                    &DatalogCapabilities::positive().with(feature(unsupported))
+                );
+            }
+            other => panic!("unadvertised product mode must fail admission: {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn product_does_not_bypass_aggregate_scope_validation() {
+    for operator in ["ProductAll", "ProductDistinct"] {
+        let mut input = serde_json::to_value(program(operator)).unwrap();
+        input["rules"][0]["body"][0]["Aggregate"]["input_var"] =
+            Value::String("unbound".to_owned());
+        assert!(serde_json::from_value::<Program>(input).is_err());
+
+        let mut collision = serde_json::to_value(program(operator)).unwrap();
+        collision["rules"][0]["body"][0]["Aggregate"]["group_by"] =
+            serde_json::to_value(["row"]).unwrap();
+        collision["rules"][0]["body"][0]["Aggregate"]["result_var"] =
+            Value::String("row".to_owned());
+        collision["rules"][0]["head"]["Atom"]["terms"][0]["Variable"] =
+            Value::String("row".to_owned());
+        assert!(serde_json::from_value::<Program>(collision).is_err());
     }
 }

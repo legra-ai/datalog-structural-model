@@ -236,8 +236,8 @@ program-safety validation. Structural ceilings are typed `ValidationLimits`
 
 Aggregate operations explicitly select whether to retain repeated input values:
 `CountAll` counts every value, while `CountDistinct` counts unique values.
-`SumAll`, `MinAll`, `MaxAll`, and `AvgAll` have corresponding `Distinct`
-variants. `AggregateMultiplicity::All` retains one input value per matching
+`SumAll`, `MinAll`, `MaxAll`, `AvgAll`, and `ProductAll` have corresponding
+`Distinct` variants. `AggregateMultiplicity::All` retains one input value per matching
 inner binding; `Distinct` removes duplicate input values before folding.
 This does not add duplicate facts to a Datalog relation.
 
@@ -253,9 +253,17 @@ assert_eq!(count.multiplicity(), AggregateMultiplicity::All);
 only operations its evaluator implements. This crate models and validates the
 operations; it does not execute a fold.
 
+`AggregateFunction::Product` selects numeric product. Its exact operations are
+`ProductAll` and `ProductDistinct`, with diagnostic names `PRODUCT` and
+`PRODUCT DISTINCT`. Evaluators own the numeric domain, promotion, distinct-value
+identity, arithmetic ordering, and undefined-result handling. These operation
+identities make no claim about an evaluator's support or an empty-group result.
+New exhaustive enum variants require explicit consumer handling; a capability
+for an existing aggregate does not imply product support.
+
 Migration is explicit: the former `Count` operation becomes `CountDistinct`;
 `Sum`, `Min`, `Max`, and `Avg` become their `All` variants. Unqualified JSON
-operator names are rejected. The five existing Postcard tags and program digest
+operator names are rejected. Existing Postcard tags and program digest
 meanings remain unchanged; new multiplicities use new tags. Update source
 constructors, exhaustive evaluator matches, and JSON documents before adopting
 this model version. Support for `COUNT(*)`, tuple-valued counts and empty groups
