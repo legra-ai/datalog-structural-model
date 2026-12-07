@@ -186,10 +186,14 @@ fn exact_aggregate_digest_meanings_are_frozen() {
 
 #[test]
 fn product_capabilities_require_the_exact_multiplicity() {
-    for (supported, unsupported) in [
-        ("ProductAll", "ProductDistinct"),
-        ("ProductDistinct", "ProductAll"),
+    for (supported, unsupported, diagnostic) in [
+        ("ProductAll", "ProductDistinct", "PRODUCT"),
+        ("ProductDistinct", "ProductAll", "PRODUCT DISTINCT"),
     ] {
+        let DatalogFeature::Aggregate(operator) = feature(supported) else {
+            panic!("expected an aggregate capability");
+        };
+        assert_eq!(operator.name(), diagnostic);
         let profile = DatalogProfile::new(
             DatalogCapabilities::positive().with(feature(supported)),
             EqualityMode::Default,
