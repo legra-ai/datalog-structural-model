@@ -160,6 +160,8 @@ impl CanonicalPreimage for Aggregator {
             Self::MinDistinct => 7,
             Self::MaxDistinct => 8,
             Self::AvgDistinct => 9,
+            Self::ProductAll => 10,
+            Self::ProductDistinct => 11,
         });
     }
 }

@@ -7,7 +7,7 @@
 //! that downstream body literals (and the rule head) can consume.
 //!
 //! This module defines the IR data types only:
-//! [`Aggregator`] (the SQL/SPARQL aggregator vocabulary) and
+//! [`Aggregator`] (the exact aggregate vocabulary) and
 //! [`AggregateBody`] (an aggregation sub-query). The
 //! corresponding body-literal variant is
 //! [`Literal::Aggregate`],
@@ -52,6 +52,8 @@ pub enum AggregateFunction {
     Max,
     /// Arithmetic mean of input values.
     Avg,
+    /// Numeric product of input values.
+    Product,
 }
 
 /// An exact aggregate operation, including input multiplicity.
@@ -84,6 +86,12 @@ pub enum Aggregator {
     MaxDistinct,
     /// Arithmetic mean over distinct input values.
     AvgDistinct,
+    /// Numeric product of all input values, retaining duplicates.
+    /// Numeric types and undefined-result handling belong to the evaluator.
+    ProductAll,
+    /// Numeric product after eliminating duplicate input values.
+    /// Distinctness follows the evaluator's input-value identity contract.
+    ProductDistinct,
 }
 
 impl Aggregator {
@@ -99,6 +107,8 @@ impl Aggregator {
         Self::MinDistinct,
         Self::MaxDistinct,
         Self::AvgDistinct,
+        Self::ProductAll,
+        Self::ProductDistinct,
     ];
 
     /// Select an exact function and multiplicity combination.
@@ -115,6 +125,8 @@ impl Aggregator {
             (AggregateFunction::Max, AggregateMultiplicity::Distinct) => Self::MaxDistinct,
             (AggregateFunction::Avg, AggregateMultiplicity::All) => Self::AvgAll,
             (AggregateFunction::Avg, AggregateMultiplicity::Distinct) => Self::AvgDistinct,
+            (AggregateFunction::Product, AggregateMultiplicity::All) => Self::ProductAll,
+            (AggregateFunction::Product, AggregateMultiplicity::Distinct) => Self::ProductDistinct,
         }
     }
 
@@ -127,6 +139,7 @@ impl Aggregator {
             Self::MinAll | Self::MinDistinct => AggregateFunction::Min,
             Self::MaxAll | Self::MaxDistinct => AggregateFunction::Max,
             Self::AvgAll | Self::AvgDistinct => AggregateFunction::Avg,
+            Self::ProductAll | Self::ProductDistinct => AggregateFunction::Product,
         }
     }
 
@@ -134,14 +147,18 @@ impl Aggregator {
     #[must_use]
     pub const fn multiplicity(self) -> AggregateMultiplicity {
         match self {
-            Self::CountAll | Self::SumAll | Self::MinAll | Self::MaxAll | Self::AvgAll => {
-                AggregateMultiplicity::All
-            }
+            Self::CountAll
+            | Self::SumAll
+            | Self::MinAll
+            | Self::MaxAll
+            | Self::AvgAll
+            | Self::ProductAll => AggregateMultiplicity::All,
             Self::CountDistinct
             | Self::SumDistinct
             | Self::MinDistinct
             | Self::MaxDistinct
-            | Self::AvgDistinct => AggregateMultiplicity::Distinct,
+            | Self::AvgDistinct
+            | Self::ProductDistinct => AggregateMultiplicity::Distinct,
         }
     }
 
@@ -159,6 +176,8 @@ impl Aggregator {
             Self::MaxDistinct => "MAX DISTINCT",
             Self::AvgAll => "AVG",
             Self::AvgDistinct => "AVG DISTINCT",
+            Self::ProductAll => "PRODUCT",
+            Self::ProductDistinct => "PRODUCT DISTINCT",
         }
     }
 }
