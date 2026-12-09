@@ -237,8 +237,9 @@ pub enum BindExpr {
     /// semantics, including three-valued Boolean composition. This operation
     /// does not select only successful candidates as a body filter does.
     /// All nested filter requirements and variables remain visible to static
-    /// analysis. Operand terms can reference earlier computed bindings.
-    Boolean(Box<BuiltinFilter>),
+    /// analysis. Scalar operands stay inside this predicate tree so fallible
+    /// operations retain their Boolean and error-selection evaluation context.
+    Boolean(Box<BuiltinFilter<BindExpr>>),
 }
 
 impl BindExpr {
@@ -294,7 +295,9 @@ impl BindExpr {
             | Self::Iri(inner)
             | Self::BNode(inner) => inner.collect_variables(out),
             Self::Now => {}
-            Self::Boolean(filter) => out.extend(filter.variables()),
+            Self::Boolean(filter) => {
+                filter.visit_operands(&mut |operand| operand.collect_variables(out));
+            }
             Self::Concat(parts) | Self::Coalesce(parts) => {
                 for part in parts {
                     part.collect_variables(out);

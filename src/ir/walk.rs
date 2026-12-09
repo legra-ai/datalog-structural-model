@@ -1,11 +1,12 @@
 //! Internal exhaustive traversal shared by validation and capability inspection.
 use super::{Atom, BindExpr, BuiltinFilter, Literal, Rule, Term};
+use crate::FilterKind;
 
 pub(crate) trait Visitor {
     fn term(&mut self, _term: &Term) {}
     fn leave_term(&mut self, _term: &Term) {}
     fn binding(&mut self, _expr: &BindExpr) {}
-    fn filter(&mut self, _filter: &BuiltinFilter) {}
+    fn filter(&mut self, _filter: FilterKind) {}
     fn literal(&mut self, _literal: &Literal) {}
 }
 impl Rule {
@@ -209,72 +210,88 @@ impl BindExpr {
         }
     }
 }
-impl BuiltinFilter {
-    pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
-        visitor.filter(self);
+pub(crate) trait FilterOperand {
+    fn walk_operand(&self, visitor: &mut impl Visitor);
+}
+impl FilterOperand for Term {
+    fn walk_operand(&self, visitor: &mut impl Visitor) {
+        self.walk(visitor);
+    }
+}
+impl FilterOperand for BindExpr {
+    fn walk_operand(&self, visitor: &mut impl Visitor) {
+        self.walk(visitor);
+    }
+}
+impl<Operand> BuiltinFilter<Operand> {
+    pub(crate) fn walk(&self, visitor: &mut impl Visitor)
+    where
+        Operand: FilterOperand,
+    {
+        visitor.filter(self.kind());
         match self {
             Self::Eq(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::Ne(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::Lt(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::Le(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::Gt(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::Ge(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::StrStarts(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::StrEnds(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::Contains(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::RegexMatch {
                 value,
                 pattern,
                 flags,
             } => {
-                value.walk(visitor);
-                pattern.walk(visitor);
+                value.walk_operand(visitor);
+                pattern.walk_operand(visitor);
                 if let Some(item) = flags {
-                    item.walk(visitor);
+                    item.walk_operand(visitor);
                 }
             }
             Self::IsIri(a0) => {
-                a0.walk(visitor);
+                a0.walk_operand(visitor);
             }
             Self::IsLiteral(a0) => {
-                a0.walk(visitor);
+                a0.walk_operand(visitor);
             }
             Self::IsBlank(a0) => {
-                a0.walk(visitor);
+                a0.walk_operand(visitor);
             }
             Self::IsNumeric(a0) => {
-                a0.walk(visitor);
+                a0.walk_operand(visitor);
             }
             Self::LangMatches(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+                a0.walk_operand(visitor);
+                a1.walk_operand(visitor);
             }
             Self::And(a0, a1) => {
                 a0.walk(visitor);

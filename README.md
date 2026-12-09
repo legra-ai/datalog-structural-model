@@ -485,19 +485,21 @@ concatenation and from reordered operands.
 
 ## Boolean predicate results in bindings
 
-`BindExpr::Boolean(Box<BuiltinFilter>)` represents a predicate result as a
+`BindExpr::Boolean(Box<BuiltinFilter<BindExpr>>)` represents a predicate result as a
 value inside a binding expression, including a `Coalesce` operand. Both defined
 true and false results produce Boolean values; an undefined result remains
 undefined. This differs from a body filter, which retains only true candidates.
 Evaluators own the Boolean term encoding, typed comparisons and three-valued
 composition rules. Model support does not implement evaluation.
 
-Profiles must declare `BindingKind::Boolean` and every nested `FilterKind`.
-Variable safety and structural limits inspect the embedded filter and its
-terms. Filter operands remain terms. Earlier computed bindings can supply operands
-when that evaluation preserves the original error and lazy-evaluation behavior.
-This form does not represent arbitrary nested scalar operands inside predicates;
-hoisting a fallible operand out of a lazy expression is not generally valid.
+Profiles must declare `BindingKind::Boolean`, every nested `FilterKind` and
+every scalar binding operation. Variable safety and structural limits inspect
+all predicate operands recursively. `BuiltinFilter` defaults to term operands
+for body filters; Boolean binding predicates select `BindExpr` operands instead.
+Fallible scalar computations stay inside their Boolean or `Coalesce` evaluation
+context, without hoisting them into earlier bindings. Logical composition keeps
+its predicate tree and evaluation errors remain subject to the evaluator's
+three-valued rules.
 The existing conservative BIND invention analysis
 continues to apply; this addition does not introduce finite-range proof analysis.
 JSON/Postcard and canonical digests retain the predicate operation and operand

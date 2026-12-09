@@ -260,7 +260,7 @@ impl FilterKind {
         Self::Not,
     ];
 }
-impl BuiltinFilter {
+impl<Operand> BuiltinFilter<Operand> {
     /// Return this expression’s operation identity.
     #[must_use]
     pub fn kind(&self) -> FilterKind {

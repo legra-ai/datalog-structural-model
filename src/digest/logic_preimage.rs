@@ -1,7 +1,7 @@
 //! Canonical preimages of builtin filters and binding expressions.
 
 use super::{domain::CanonicalPreimage, sink::PreimageSink};
-use crate::{BindExpr, BuiltinFilter, Term};
+use crate::{BindExpr, BuiltinFilter};
 
 /// Writes an optional child: tag 0 for absent, tag 1 then the value.
 fn write_optional<T: CanonicalPreimage>(value: Option<&T>, sink: &mut PreimageSink) {
@@ -20,20 +20,26 @@ impl<T: CanonicalPreimage> CanonicalPreimage for Box<T> {
     }
 }
 
-impl BuiltinFilter {
-    fn write_pair(tag: u8, left: &Term, right: &Term, sink: &mut PreimageSink) {
+impl<Operand> BuiltinFilter<Operand> {
+    fn write_pair(tag: u8, left: &Operand, right: &Operand, sink: &mut PreimageSink)
+    where
+        Operand: CanonicalPreimage,
+    {
         sink.tag(tag);
         left.write_preimage(sink);
         right.write_preimage(sink);
     }
 
-    fn write_unary(tag: u8, term: &Term, sink: &mut PreimageSink) {
+    fn write_unary(tag: u8, term: &Operand, sink: &mut PreimageSink)
+    where
+        Operand: CanonicalPreimage,
+    {
         sink.tag(tag);
         term.write_preimage(sink);
     }
 }
 
-impl CanonicalPreimage for BuiltinFilter {
+impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
     fn write_preimage(&self, sink: &mut PreimageSink) {
         match self {
             Self::Eq(a, b) => Self::write_pair(0, a, b, sink),

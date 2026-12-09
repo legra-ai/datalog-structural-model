@@ -1,6 +1,6 @@
 //! Exhaustive nested feature discovery, independent of evaluation.
 use crate::ir::walk::Visitor;
-use crate::{BindExpr, BuiltinFilter, DatalogCapabilities, DatalogFeature, Literal, Program, Term};
+use crate::{BindExpr, DatalogCapabilities, DatalogFeature, FilterKind, Literal, Program, Term};
 #[derive(Default)]
 struct Requirements(DatalogCapabilities);
 impl Visitor for Requirements {
@@ -14,8 +14,8 @@ impl Visitor for Requirements {
     fn binding(&mut self, expr: &BindExpr) {
         self.0.insert(DatalogFeature::Binding(expr.kind()));
     }
-    fn filter(&mut self, expr: &BuiltinFilter) {
-        self.0.insert(DatalogFeature::Filter(expr.kind()));
+    fn filter(&mut self, kind: FilterKind) {
+        self.0.insert(DatalogFeature::Filter(kind));
     }
     fn literal(&mut self, literal: &Literal) {
         match literal {

@@ -1,15 +1,15 @@
 //! Predicate results can be represented as values without evaluator claims.
 use datalog_structural_model::{
-    Atom, BindExpr, BindingKind, BuiltinFilter, DatalogCapabilities, DatalogFeature,
-    DatalogProfile, EqualityMode, FilterKind, Literal, PredicateSymbol, ProfileCheckError, Program,
-    Rule, Term, ValidationLimits, VariableSymbol,
+    Atom, BindExpr, BindingKind, BuiltinFilter, ConstantSymbol, DatalogCapabilities,
+    DatalogFeature, DatalogProfile, EqualityMode, FilterKind, Literal, PredicateSymbol,
+    ProfileCheckError, Program, Rule, Term, ValidationLimits, VariableSymbol,
 };
 
 fn expression(name: &str) -> BindExpr {
-    serde_json::from_str(&format!(
-        r#"{{"Boolean":{{"Eq":[{{"Variable":"{name}"}},{{"Constant":"zero"}}]}}}}"#
-    ))
-    .expect("Boolean predicate results must be representable in BIND")
+    BindExpr::Boolean(Box::new(BuiltinFilter::Eq(
+        BindExpr::Term(Term::Variable(VariableSymbol::new(name))),
+        BindExpr::Term(Term::Constant(ConstantSymbol::new("zero"))),
+    )))
 }
 
 fn program(expr: BindExpr) -> Program {
@@ -34,7 +34,8 @@ fn program(expr: BindExpr) -> Program {
 
 #[test]
 fn boolean_binding_round_trips_nested_predicates_and_order() {
-    let json = r#"{"Boolean":{"Not":{"Lt":[{"Variable":"x"},{"Constant":"zero"}]}}}"#;
+    let json =
+        r#"{"Boolean":{"Not":{"Lt":[{"Term":{"Variable":"x"}},{"Term":{"Constant":"zero"}}]}}}"#;
     let expr: BindExpr = serde_json::from_str(json).unwrap();
     assert_eq!(serde_json::to_string(&expr).unwrap(), json);
     let bytes = postcard::to_allocvec(&expr).unwrap();
@@ -83,7 +84,7 @@ fn boolean_results_compose_inside_coalesce_without_erasing_predicate_identity() 
     let p = program(BindExpr::Coalesce(vec![expression("x")]));
     let q = program(
         serde_json::from_str(
-            r#"{"Coalesce":[{"Boolean":{"Ne":[{"Variable":"x"},{"Constant":"zero"}]}}]}"#,
+            r#"{"Coalesce":[{"Boolean":{"Ne":[{"Term":{"Variable":"x"}},{"Term":{"Constant":"zero"}}]}}]}"#,
         )
         .unwrap(),
     );
@@ -103,7 +104,9 @@ fn each_missing_operation_is_rejected_independently() {
     let equality = DatalogFeature::Filter(FilterKind::Eq);
     for (supported, missing) in [(boolean, equality), (equality, boolean)] {
         let profile = DatalogProfile::new(
-            DatalogCapabilities::positive().with(supported),
+            DatalogCapabilities::positive()
+                .with(supported)
+                .with(DatalogFeature::Binding(BindingKind::Term)),
             EqualityMode::Default,
         );
         match p.validate_for(&profile) {
@@ -126,7 +129,7 @@ fn embedded_predicate_terms_still_obey_structural_limits() {
     };
     let nested = quoted(quoted(Term::Variable(VariableSymbol::new("x"))));
     let p = program(BindExpr::Boolean(Box::new(BuiltinFilter::IsLiteral(
-        nested,
+        BindExpr::Term(nested),
     ))));
     assert!(
         p.required_capabilities()
@@ -172,20 +175,20 @@ fn independent_fixed_width_boolean_digest_vectors_are_frozen() {
     // before encoding Boolean tag 43, predicate tags and u64 text lengths.
     let cases = [
         (
-            r#"{"Eq":[{"Constant":"alpha"},{"Constant":"beta"}]}"#,
-            "0775407ea2825fe49e07acf84c5a00748e42cc1c7ec9422f40f3d072f6669437",
+            r#"{"Eq":[{"Term":{"Constant":"alpha"}},{"Term":{"Constant":"beta"}}]}"#,
+            "dfeb09b1bf3c99317f54cfcc9e5af01f4eb88a2ade95de5c6e96b5c94e9a10a0",
         ),
         (
-            r#"{"Ne":[{"Constant":"alpha"},{"Constant":"beta"}]}"#,
-            "c19b5c31f2290fffb9bb79f82018f2e868716259f230c80a7e635b39dbca95e9",
+            r#"{"Ne":[{"Term":{"Constant":"alpha"}},{"Term":{"Constant":"beta"}}]}"#,
+            "edae8c64d411fd2eaf62e281d2eba5f0afae3c958215bebb3a98de90daffea08",
         ),
         (
-            r#"{"Eq":[{"Constant":"beta"},{"Constant":"alpha"}]}"#,
-            "ff62fe4389d7e5d78c52f8bea568519cef94ef362203b2c97b63e91b97d8fe7e",
+            r#"{"Eq":[{"Term":{"Constant":"beta"}},{"Term":{"Constant":"alpha"}}]}"#,
+            "488fbb06c4e995ea50f4ec5968ddbb581bc6e98e3e0fa281b80f68b302f8dd02",
         ),
         (
-            r#"{"Not":{"Eq":[{"Constant":"alpha"},{"Constant":"beta"}]}}"#,
-            "841872b6a687f182280613354bb0e1e13dd72fc3c517aafd12f8b2af5506c8e7",
+            r#"{"Not":{"Eq":[{"Term":{"Constant":"alpha"}},{"Term":{"Constant":"beta"}}]}}"#,
+            "95e4dae3c49c887e9981042c4a6cf6de3d58cf41873d741bfb7a2abbaed668f1",
         ),
     ];
     for (predicate, expected) in cases {
