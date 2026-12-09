@@ -494,8 +494,11 @@ composition rules. Model support does not implement evaluation.
 
 Profiles must declare `BindingKind::Boolean` and every nested `FilterKind`.
 Variable safety and structural limits inspect the embedded filter and its
-terms. Filter operands remain terms: compute scalar operands in earlier bindings
-before referring to them. The existing conservative BIND invention analysis
+terms. Filter operands remain terms. Earlier computed bindings can supply operands
+when that evaluation preserves the original error and lazy-evaluation behavior.
+This form does not represent arbitrary nested scalar operands inside predicates;
+hoisting a fallible operand out of a lazy expression is not generally valid.
+The existing conservative BIND invention analysis
 continues to apply; this addition does not introduce finite-range proof analysis.
 JSON/Postcard and canonical digests retain the predicate operation and operand
 order. Exhaustive consumers of `BindExpr` and `BindingKind` must handle the new
