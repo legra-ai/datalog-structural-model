@@ -165,3 +165,38 @@ fn comparisons_cannot_hide_earlier_clock_dependent_bindings_from_termination() {
         assert!(p.check_weak_acyclicity_with_equality_mode(mode).is_err());
     }
 }
+
+#[test]
+fn independent_fixed_width_boolean_digest_vectors_are_frozen() {
+    // Independent byte encoder reproduced the existing concatenation control
+    // before encoding Boolean tag 43, predicate tags and u64 text lengths.
+    let cases = [
+        (
+            r#"{"Eq":[{"Constant":"alpha"},{"Constant":"beta"}]}"#,
+            "0775407ea2825fe49e07acf84c5a00748e42cc1c7ec9422f40f3d072f6669437",
+        ),
+        (
+            r#"{"Ne":[{"Constant":"alpha"},{"Constant":"beta"}]}"#,
+            "c19b5c31f2290fffb9bb79f82018f2e868716259f230c80a7e635b39dbca95e9",
+        ),
+        (
+            r#"{"Eq":[{"Constant":"beta"},{"Constant":"alpha"}]}"#,
+            "ff62fe4389d7e5d78c52f8bea568519cef94ef362203b2c97b63e91b97d8fe7e",
+        ),
+        (
+            r#"{"Not":{"Eq":[{"Constant":"alpha"},{"Constant":"beta"}]}}"#,
+            "841872b6a687f182280613354bb0e1e13dd72fc3c517aafd12f8b2af5506c8e7",
+        ),
+    ];
+    for (predicate, expected) in cases {
+        let mut p = program(BindExpr::Boolean(serde_json::from_str(predicate).unwrap()));
+        p.rules[0].body.remove(0);
+        p.validate().unwrap();
+        assert_eq!(
+            p.digest().to_string(),
+            expected,
+            "{predicate} on {}-bit target",
+            usize::BITS
+        );
+    }
+}
