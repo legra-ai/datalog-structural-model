@@ -97,6 +97,10 @@ pub enum BindingKind {
     If,
     /// Read the datatype IRI of a literal expression.
     Datatype,
+    /// Construct a literal with an explicit datatype IRI.
+    StrDt,
+    /// Construct a literal with a language tag.
+    StrLang,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -147,6 +151,8 @@ impl BindingKind {
         Self::Boolean,
         Self::If,
         Self::Datatype,
+        Self::StrDt,
+        Self::StrLang,
     ];
 }
 impl BindExpr {
@@ -200,6 +206,8 @@ impl BindExpr {
             Self::Boolean(..) => BindingKind::Boolean,
             Self::If { .. } => BindingKind::If,
             Self::Datatype(..) => BindingKind::Datatype,
+            Self::StrDt(..) => BindingKind::StrDt,
+            Self::StrLang(..) => BindingKind::StrLang,
         }
     }
 }

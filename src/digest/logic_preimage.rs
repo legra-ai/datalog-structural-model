@@ -178,6 +178,8 @@ impl CanonicalPreimage for BindExpr {
                 Self::write_sequence(parts, sink);
             }
             Self::Datatype(operand) => Self::write_unary(45, operand, sink),
+            Self::StrDt(left, right) => Self::write_binary(46, left, right, sink),
+            Self::StrLang(left, right) => Self::write_binary(47, left, right, sink),
         }
     }
 }
