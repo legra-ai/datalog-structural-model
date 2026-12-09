@@ -64,6 +64,15 @@ impl BindExpr {
                 a0.walk(visitor);
             }
             Self::Boolean(filter) => filter.walk(visitor),
+            Self::If {
+                condition,
+                then_branch,
+                else_branch,
+            } => {
+                condition.walk(visitor);
+                then_branch.walk(visitor);
+                else_branch.walk(visitor);
+            }
             Self::Add(a0, a1) => {
                 a0.walk(visitor);
                 a1.walk(visitor);

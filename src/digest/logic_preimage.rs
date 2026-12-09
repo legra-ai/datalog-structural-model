@@ -158,6 +158,16 @@ impl CanonicalPreimage for BindExpr {
             Self::Iri(a) => Self::write_unary(39, a, sink),
             Self::BNode(a) => Self::write_unary(40, a, sink),
             Self::Now => sink.tag(41),
+            Self::If {
+                condition,
+                then_branch,
+                else_branch,
+            } => {
+                sink.tag(44);
+                condition.write_preimage(sink);
+                then_branch.write_preimage(sink);
+                else_branch.write_preimage(sink);
+            }
             Self::Boolean(filter) => {
                 sink.tag(43);
                 filter.write_preimage(sink);

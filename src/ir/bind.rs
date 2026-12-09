@@ -240,6 +240,19 @@ pub enum BindExpr {
     /// analysis. Scalar operands stay inside this predicate tree so fallible
     /// operations retain their Boolean and error-selection evaluation context.
     Boolean(Box<BuiltinFilter<BindExpr>>),
+    /// Conditional expression. Evaluate the condition's effective Boolean
+    /// value, then evaluate only the selected branch. An undefined condition
+    /// makes the expression undefined; it does not select the false branch.
+    /// The evaluator owns effective Boolean value and term semantics.
+    /// Static validation conservatively inspects all three children.
+    If {
+        /// Expression whose effective Boolean value selects the branch.
+        condition: Box<BindExpr>,
+        /// Selected when the condition's effective Boolean value is true.
+        then_branch: Box<BindExpr>,
+        /// Selected when the condition's effective Boolean value is false.
+        else_branch: Box<BindExpr>,
+    },
 }
 
 impl BindExpr {
@@ -294,6 +307,15 @@ impl BindExpr {
             | Self::Lang(inner)
             | Self::Iri(inner)
             | Self::BNode(inner) => inner.collect_variables(out),
+            Self::If {
+                condition,
+                then_branch,
+                else_branch,
+            } => {
+                condition.collect_variables(out);
+                then_branch.collect_variables(out);
+                else_branch.collect_variables(out);
+            }
             Self::Now => {}
             Self::Boolean(filter) => {
                 filter.visit_operands(&mut |operand| operand.collect_variables(out));

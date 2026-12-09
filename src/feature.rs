@@ -93,6 +93,8 @@ pub enum BindingKind {
     Coalesce,
     /// Materialize a defined predicate result as a Boolean value.
     Boolean,
+    /// Conditional selection of one expression branch.
+    If,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -141,6 +143,7 @@ impl BindingKind {
         Self::BNode,
         Self::Coalesce,
         Self::Boolean,
+        Self::If,
     ];
 }
 impl BindExpr {
@@ -192,6 +195,7 @@ impl BindExpr {
             Self::BNode(..) => BindingKind::BNode,
             Self::Coalesce(..) => BindingKind::Coalesce,
             Self::Boolean(..) => BindingKind::Boolean,
+            Self::If { .. } => BindingKind::If,
         }
     }
 }
