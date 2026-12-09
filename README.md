@@ -483,6 +483,62 @@ this operation does not admit otherwise unbound variables. JSON and Postcard
 retain operand order, and the canonical program digest distinguishes it from
 concatenation and from reordered operands.
 
+## Boolean predicate results in bindings
+
+`BindExpr::Boolean(Box<BuiltinFilter<BindExpr>>)` represents a predicate result as a
+value inside a binding expression, including a `Coalesce` operand. Both defined
+true and false results produce Boolean values; an undefined result remains
+undefined. This differs from a body filter, which retains only true candidates.
+Evaluators own the Boolean term encoding, typed comparisons and three-valued
+composition rules. Model support does not implement evaluation.
+
+Profiles must declare `BindingKind::Boolean`, every nested `FilterKind` and
+every scalar binding operation. Variable safety and structural limits inspect
+all predicate operands recursively. `BuiltinFilter` defaults to term operands
+for body filters; Boolean binding predicates select `BindExpr` operands instead.
+Fallible scalar computations stay inside their Boolean or `Coalesce` evaluation
+context, without hoisting them into earlier bindings. Logical composition keeps
+its predicate tree and evaluation errors remain subject to the evaluator's
+three-valued rules.
+The existing conservative BIND invention analysis
+continues to apply; this addition does not introduce finite-range proof analysis.
+JSON/Postcard and canonical digests retain the predicate operation and operand
+order. Exhaustive consumers of `BindExpr` and `BindingKind` must handle the new
+variant and reject it when unsupported.
+
+## Conditional expressions
+
+`BindExpr::If { condition, then_branch, else_branch }` represents conditional
+selection. An evaluator interprets the condition's effective Boolean value and
+evaluates only the selected branch. An undefined condition makes the whole
+expression undefined; it does not select `else_branch`. Effective Boolean value
+and term encoding remain evaluator contracts. This matches the functional form
+of [SPARQL IF](https://www.w3.org/TR/sparql11-query/#func-if), without declaring
+executor support.
+
+Profiles require `BindingKind::If` and every nested operation. Variable safety,
+structural limits and conservative termination analysis inspect all three
+children, including a branch that execution might skip. JSON/Postcard and the
+program digest retain condition and branch order. Exhaustive consumers must
+handle the new operation and reject it when unsupported.
+
+## Exact term identity
+
+`BuiltinFilter::SameTerm(left, right)` represents exact identity of resolved
+terms, with its own `FilterKind::SameTerm` capability. Support for `Eq` does not
+admit this operation. Value coercion or numeric promotion does not establish
+term identity. For RDF adapters this is the
+[SPARQL sameTerm](https://www.w3.org/TR/sparql11-query/#func-sameTerm) contract:
+terms with equal interpreted values can still have different term identities.
+The evaluator owns its term representation, including literal metadata,
+blank-node scope and the terms supplied under its selected equality mode.
+
+This model does not decode constant payloads or execute identity comparisons.
+Safety and structural limits inspect both operands, and JSON/Postcard and
+canonical digests preserve the operation and operand order. Existing operation
+identities remain unchanged. Exhaustive filter consumers must handle the new
+variant and reject it when unsupported.
+
 ## Explicit Datalog language profiles
 
 `DatalogProfile::positive()` describes positive flat Datalog without extension

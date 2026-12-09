@@ -1,7 +1,7 @@
 //! Canonical preimages of builtin filters and binding expressions.
 
 use super::{domain::CanonicalPreimage, sink::PreimageSink};
-use crate::{BindExpr, BuiltinFilter, Term};
+use crate::{BindExpr, BuiltinFilter};
 
 /// Writes an optional child: tag 0 for absent, tag 1 then the value.
 fn write_optional<T: CanonicalPreimage>(value: Option<&T>, sink: &mut PreimageSink) {
@@ -20,23 +20,30 @@ impl<T: CanonicalPreimage> CanonicalPreimage for Box<T> {
     }
 }
 
-impl BuiltinFilter {
-    fn write_pair(tag: u8, left: &Term, right: &Term, sink: &mut PreimageSink) {
+impl<Operand> BuiltinFilter<Operand> {
+    fn write_pair(tag: u8, left: &Operand, right: &Operand, sink: &mut PreimageSink)
+    where
+        Operand: CanonicalPreimage,
+    {
         sink.tag(tag);
         left.write_preimage(sink);
         right.write_preimage(sink);
     }
 
-    fn write_unary(tag: u8, term: &Term, sink: &mut PreimageSink) {
+    fn write_unary(tag: u8, term: &Operand, sink: &mut PreimageSink)
+    where
+        Operand: CanonicalPreimage,
+    {
         sink.tag(tag);
         term.write_preimage(sink);
     }
 }
 
-impl CanonicalPreimage for BuiltinFilter {
+impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
     fn write_preimage(&self, sink: &mut PreimageSink) {
         match self {
             Self::Eq(a, b) => Self::write_pair(0, a, b, sink),
+            Self::SameTerm(a, b) => Self::write_pair(18, a, b, sink),
             Self::Ne(a, b) => Self::write_pair(1, a, b, sink),
             Self::Lt(a, b) => Self::write_pair(2, a, b, sink),
             Self::Le(a, b) => Self::write_pair(3, a, b, sink),
@@ -152,6 +159,20 @@ impl CanonicalPreimage for BindExpr {
             Self::Iri(a) => Self::write_unary(39, a, sink),
             Self::BNode(a) => Self::write_unary(40, a, sink),
             Self::Now => sink.tag(41),
+            Self::If {
+                condition,
+                then_branch,
+                else_branch,
+            } => {
+                sink.tag(44);
+                condition.write_preimage(sink);
+                then_branch.write_preimage(sink);
+                else_branch.write_preimage(sink);
+            }
+            Self::Boolean(filter) => {
+                sink.tag(43);
+                filter.write_preimage(sink);
+            }
             Self::Coalesce(parts) => {
                 sink.tag(42);
                 Self::write_sequence(parts, sink);

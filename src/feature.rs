@@ -91,6 +91,10 @@ pub enum BindingKind {
     BNode,
     /// The ordered `Coalesce` operation.
     Coalesce,
+    /// Materialize a defined predicate result as a Boolean value.
+    Boolean,
+    /// Conditional selection of one expression branch.
+    If,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -138,6 +142,8 @@ impl BindingKind {
         Self::Iri,
         Self::BNode,
         Self::Coalesce,
+        Self::Boolean,
+        Self::If,
     ];
 }
 impl BindExpr {
@@ -188,6 +194,8 @@ impl BindExpr {
             Self::Iri(..) => BindingKind::Iri,
             Self::BNode(..) => BindingKind::BNode,
             Self::Coalesce(..) => BindingKind::Coalesce,
+            Self::Boolean(..) => BindingKind::Boolean,
+            Self::If { .. } => BindingKind::If,
         }
     }
 }
@@ -232,6 +240,8 @@ pub enum FilterKind {
     Or,
     /// The `Not` operation.
     Not,
+    /// Exact identity of resolved terms without value coercion.
+    SameTerm,
 }
 impl FilterKind {
     /// Every operation in this model revision.
@@ -254,9 +264,10 @@ impl FilterKind {
         Self::And,
         Self::Or,
         Self::Not,
+        Self::SameTerm,
     ];
 }
-impl BuiltinFilter {
+impl<Operand> BuiltinFilter<Operand> {
     /// Return this expression’s operation identity.
     #[must_use]
     pub fn kind(&self) -> FilterKind {
@@ -279,6 +290,7 @@ impl BuiltinFilter {
             Self::And(..) => FilterKind::And,
             Self::Or(..) => FilterKind::Or,
             Self::Not(..) => FilterKind::Not,
+            Self::SameTerm(..) => FilterKind::SameTerm,
         }
     }
 }

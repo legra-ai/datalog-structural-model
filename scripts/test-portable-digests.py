@@ -19,6 +19,10 @@ def test_vectors(directory, target, environment):
          "--target", "wasm32-wasip1", "--target-dir", str(target),
          "--test", "head_digest_portability", "--test", "ground_digest",
          "--test", "aggregate_multiplicity", "--test", "coalesce_expression",
+         "--test", "boolean_binding", "--test", "boolean_scalar_operands",
+         "--test", "conditional_expression",
+         "--test", "term_identity",
+         "--test", "expression_composition",
          "--", "--nocapture", "--test-threads=1"],
         cwd=directory, env=environment, check=True,
     )

@@ -8,13 +8,14 @@ use super::term::Term;
 
 /// Built-in filter expression.
 ///
-/// Carries a tree of comparisons / string tests over Datalog
-/// [`Term`]s plus boolean compositors. The evaluator substitutes
-/// each variable with its bound constant from the current
-/// candidate binding and then evaluates the test; bindings that
-/// fail to substitute (variable not bound), encounter a malformed
-/// regex pattern, or evaluate to anything other than `true` are
-/// dropped from the frontier.
+/// Carries comparisons, string tests and Boolean compositors. Operands
+/// default to [`Term`]; Boolean binding expressions select
+/// [`super::bind::BindExpr`] operands to retain nested scalar contexts.
+/// The evaluator resolves operands and computes true, false or an undefined
+/// result under its selected value and Boolean contracts.
+/// A body [`super::literal::Literal::Filter`] retains only candidates whose
+/// complete filter evaluates to true. Undefined intermediate results compose
+/// within the filter tree; they do not independently discard the candidate.
 ///
 /// This model validates variable scope and records exact filter requirements.
 /// It does not compare values or classify RDF terms. The selected evaluator
@@ -23,67 +24,52 @@ use super::term::Term;
 /// certify that an evaluator implements it.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
-pub enum BuiltinFilter {
+pub enum BuiltinFilter<Operand = Term> {
     /// `lhs = rhs` — equality of constants.
-    Eq(Term, Term),
+    Eq(Operand, Operand),
     /// `lhs != rhs` — inequality of constants.
-    Ne(Term, Term),
+    Ne(Operand, Operand),
     /// `lhs < rhs` — less-than under the evaluator's value ordering.
-    Lt(Term, Term),
+    Lt(Operand, Operand),
     /// `lhs <= rhs` — less-than-or-equal under the evaluator's value ordering.
-    Le(Term, Term),
+    Le(Operand, Operand),
     /// `lhs > rhs` — greater-than under the evaluator's value ordering.
-    Gt(Term, Term),
+    Gt(Operand, Operand),
     /// `lhs >= rhs` — greater-than-or-equal under the evaluator's value ordering.
-    Ge(Term, Term),
-    /// `STRSTARTS(haystack, needle)` — `haystack` begins with
-    /// `needle` over the **lexical form** of each argument. Plain
-    /// literals (`"Alice"`), `xsd:string`-typed literals
-    /// (`"Alice"^^xsd:string`), and bare IRI constants all
-    /// compare against their bare-string representation, so the
-    /// match is insensitive to datatype framing.
-    StrStarts(Term, Term),
-    /// `STRENDS(haystack, needle)` — `haystack` ends with
-    /// `needle` over the lexical form of each argument. Same
-    /// datatype-insensitivity as [`Self::StrStarts`].
-    StrEnds(Term, Term),
-    /// `CONTAINS(haystack, needle)` — `haystack` contains
-    /// `needle` somewhere in the lexical form. Same
-    /// datatype-insensitivity as [`Self::StrStarts`].
-    Contains(Term, Term),
-    /// `REGEX(value, pattern, flags?)` — `value` matches the
-    /// `regex::Regex` compiled from `pattern` (and the optional
-    /// `flags`), comparing against `value`'s lexical form (same
-    /// datatype-insensitivity as [`Self::StrStarts`]). Supported
-    /// flags follow the SPARQL subset that maps to the
-    /// [`regex` crate]'s `(?…)` inline modifiers: `i`
-    /// (case-insensitive), `m` (multi-line), `s`
-    /// (dot-matches-newline), `x` (ignore whitespace inside the
-    /// pattern). A compile failure or unsupported flag is treated
-    /// as "undefined for the current binding" — the candidate is
-    /// dropped, matching the SPARQL "type error → not true"
-    /// framing.
-    ///
-    /// [`regex` crate]: https://docs.rs/regex
+    Ge(Operand, Operand),
+    /// `STRSTARTS(haystack, needle)` — string-prefix test. The evaluator
+    /// owns compatible operand datatypes, admissible term kinds and lexical
+    /// extraction.
+    StrStarts(Operand, Operand),
+    /// `STRENDS(haystack, needle)` — string-suffix test under the same
+    /// evaluator-owned operand contract as [`Self::StrStarts`].
+    StrEnds(Operand, Operand),
+    /// `CONTAINS(haystack, needle)` — substring membership under the same
+    /// evaluator-owned operand contract as [`Self::StrStarts`].
+    Contains(Operand, Operand),
+    /// `REGEX(value, pattern, flags?)` — regular-expression predicate. The
+    /// evaluator owns pattern syntax, supported flags, operand compatibility and
+    /// undefined-result handling. The model does not compile patterns or select
+    /// a regex implementation. The final body-filter result determines admission.
     RegexMatch {
         /// The string value to match against.
-        value: Term,
+        value: Operand,
         /// The regular expression pattern.
-        pattern: Term,
+        pattern: Operand,
         /// Optional flags string (e.g. `"i"`, `"im"`).
-        flags: Option<Term>,
+        flags: Option<Operand>,
     },
     /// `isIRI(?x)` — true when `?x` resolves to an IRI under the
     /// term-kind classification in the evaluator’s RDF term classification.
-    IsIri(Term),
+    IsIri(Operand),
     /// `isLiteral(?x)` — true when `?x` resolves to a literal.
-    IsLiteral(Term),
+    IsLiteral(Operand),
     /// `isBlank(?x)` — true when `?x` resolves to a blank node.
-    IsBlank(Term),
+    IsBlank(Operand),
     /// `isNumeric(?x)` — true when `?x` resolves to a literal
     /// whose datatype IRI is recognized as numeric by
     /// the evaluator’s numeric datatype classification.
-    IsNumeric(Term),
+    IsNumeric(Operand),
     /// `LANGMATCHES(language-tag, language-range)` — RFC 4647
     /// basic-range matching over the lexical form of both
     /// arguments. The wildcard range `"*"` matches any non-empty
@@ -93,13 +79,19 @@ pub enum BuiltinFilter {
     ///
     /// Arguments may include a variable bound by [`crate::BindExpr::Lang`].
     /// The evaluator owns lexical extraction from its term representation.
-    LangMatches(Term, Term),
+    LangMatches(Operand, Operand),
     /// `lhs && rhs` — logical conjunction of two filters.
-    And(Box<BuiltinFilter>, Box<BuiltinFilter>),
+    And(Box<BuiltinFilter<Operand>>, Box<BuiltinFilter<Operand>>),
     /// `lhs || rhs` — logical disjunction of two filters.
-    Or(Box<BuiltinFilter>, Box<BuiltinFilter>),
+    Or(Box<BuiltinFilter<Operand>>, Box<BuiltinFilter<Operand>>),
     /// `!inner` — logical negation.
-    Not(Box<BuiltinFilter>),
+    Not(Box<BuiltinFilter<Operand>>),
+    /// Exact identity of the two resolved terms in the evaluator's term model.
+    /// Value coercion and numeric promotion do not establish term identity.
+    /// RDF adapters implement the `sameTerm` contract; the evaluator owns
+    /// literal representation, blank-node scope and equality-mode handling.
+    /// This IR neither decodes constant payloads nor implements comparison.
+    SameTerm(Operand, Operand),
 }
 
 impl BuiltinFilter {
@@ -109,13 +101,17 @@ impl BuiltinFilter {
     #[must_use]
     pub fn variables(&self) -> BTreeSet<VariableSymbol> {
         let mut out = BTreeSet::new();
-        self.collect_variables(&mut out);
+        self.visit_operands(&mut |term| term.collect_variables(&mut out));
         out
     }
+}
 
-    fn collect_variables(&self, out: &mut BTreeSet<VariableSymbol>) {
+impl<Operand> BuiltinFilter<Operand> {
+    /// Visit operands in authored order without changing Boolean evaluation.
+    pub(crate) fn visit_operands(&self, visit: &mut impl FnMut(&Operand)) {
         match self {
             Self::Eq(a, b)
+            | Self::SameTerm(a, b)
             | Self::Ne(a, b)
             | Self::Lt(a, b)
             | Self::Le(a, b)
@@ -123,37 +119,28 @@ impl BuiltinFilter {
             | Self::Ge(a, b)
             | Self::StrStarts(a, b)
             | Self::StrEnds(a, b)
-            | Self::Contains(a, b) => {
-                insert_variable(a, out);
-                insert_variable(b, out);
+            | Self::Contains(a, b)
+            | Self::LangMatches(a, b) => {
+                visit(a);
+                visit(b);
             }
             Self::RegexMatch {
                 value,
                 pattern,
                 flags,
             } => {
-                insert_variable(value, out);
-                insert_variable(pattern, out);
+                visit(value);
+                visit(pattern);
                 if let Some(flags) = flags {
-                    insert_variable(flags, out);
+                    visit(flags);
                 }
             }
-            Self::IsIri(t) | Self::IsLiteral(t) | Self::IsBlank(t) | Self::IsNumeric(t) => {
-                insert_variable(t, out);
-            }
-            Self::LangMatches(tag, range) => {
-                insert_variable(tag, out);
-                insert_variable(range, out);
-            }
+            Self::IsIri(t) | Self::IsLiteral(t) | Self::IsBlank(t) | Self::IsNumeric(t) => visit(t),
             Self::And(lhs, rhs) | Self::Or(lhs, rhs) => {
-                lhs.collect_variables(out);
-                rhs.collect_variables(out);
+                lhs.visit_operands(visit);
+                rhs.visit_operands(visit);
             }
-            Self::Not(inner) => inner.collect_variables(out),
+            Self::Not(inner) => inner.visit_operands(visit),
         }
     }
-}
-
-fn insert_variable(term: &Term, out: &mut BTreeSet<VariableSymbol>) {
-    term.collect_variables(out);
 }
