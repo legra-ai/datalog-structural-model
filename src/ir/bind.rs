@@ -236,6 +236,14 @@ pub enum BindExpr {
     /// Static checks inspect the complete operand; this variant does not
     /// implement metadata lookup or datatype lexical validation.
     Datatype(Box<BindExpr>),
+    /// `STRDT(lexical, datatype)` — construct a typed literal. The evaluator
+    /// checks the string and IRI argument kinds and owns literal encoding.
+    /// Construction does not interpret or validate the datatype's value space.
+    StrDt(Box<BindExpr>, Box<BindExpr>),
+    /// `STRLANG(lexical, language)` — construct a language-tagged literal.
+    /// The evaluator checks string operands and the language tag and owns
+    /// literal encoding. Both operands remain visible to static analysis.
+    StrLang(Box<BindExpr>, Box<BindExpr>),
 }
 
 impl BindExpr {
@@ -255,7 +263,9 @@ impl BindExpr {
             Self::Add(lhs, rhs)
             | Self::Sub(lhs, rhs)
             | Self::Mul(lhs, rhs)
-            | Self::Div(lhs, rhs) => {
+            | Self::Div(lhs, rhs)
+            | Self::StrDt(lhs, rhs)
+            | Self::StrLang(lhs, rhs) => {
                 lhs.collect_variables(out);
                 rhs.collect_variables(out);
             }

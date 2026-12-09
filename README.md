@@ -539,7 +539,7 @@ canonical digests preserve the operation and operand order. Existing operation
 identities remain unchanged. Exhaustive filter consumers must handle the new
 variant and reject it when unsupported.
 
-## Literal datatype access
+## Literal metadata and construction
 
 `BindExpr::Datatype(operand)` represents the datatype IRI of a literal
 expression, following the [DATATYPE functional contract](https://www.w3.org/TR/sparql11-query/#func-datatype).
@@ -554,6 +554,16 @@ structural limits and conservative termination analysis inspect the complete
 operand, including inside a `Coalesce` expression. Existing tags and digests
 remain unchanged. Exhaustive binding consumers must handle the appended variant
 or reject it explicitly; representation does not establish runtime support.
+
+`BindExpr::StrDt(lexical, datatype)` and `BindExpr::StrLang(lexical, language)`
+represent [typed](https://www.w3.org/TR/sparql11-query/#func-strdt) and
+[language-tagged](https://www.w3.org/TR/sparql11-query/#func-strlang) literal
+construction. Each requires its exact `BindingKind` and both operands' nested
+capabilities. Evaluators check argument kinds, IRI/language metadata and result
+encoding. Constructing a typed literal does not assert lexical membership in
+its datatype's value space. Both operands participate in safety and termination
+analysis, including when nested under `Datatype` or `Coalesce`. Existing `Lang`,
+`Iri`, or `Datatype` support does not admit these constructors.
 
 ## Explicit Datalog language profiles
 
