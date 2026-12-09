@@ -1,7 +1,8 @@
 //! Predicate results can be represented as values without evaluator claims.
 use datalog_structural_model::{
-    Atom, BindExpr, DatalogProfile, EqualityMode, Literal, PredicateSymbol, Program, Rule, Term,
-    VariableSymbol,
+    Atom, BindExpr, BindingKind, BuiltinFilter, DatalogCapabilities, DatalogFeature,
+    DatalogProfile, EqualityMode, FilterKind, Literal, PredicateSymbol, ProfileCheckError, Program,
+    Rule, Term, ValidationLimits, VariableSymbol,
 };
 
 fn expression(name: &str) -> BindExpr {
@@ -93,4 +94,74 @@ fn boolean_results_compose_inside_coalesce_without_erasing_predicate_identity() 
             .unwrap()
             .contains("Coalesce")
     );
+}
+
+#[test]
+fn each_missing_operation_is_rejected_independently() {
+    let p = program(expression("x"));
+    let boolean = DatalogFeature::Binding(BindingKind::Boolean);
+    let equality = DatalogFeature::Filter(FilterKind::Eq);
+    for (supported, missing) in [(boolean, equality), (equality, boolean)] {
+        let profile = DatalogProfile::new(
+            DatalogCapabilities::positive().with(supported),
+            EqualityMode::Default,
+        );
+        match p.validate_for(&profile) {
+            Err(ProfileCheckError::Unsupported(error)) => assert_eq!(
+                error.missing(),
+                &DatalogCapabilities::positive().with(missing),
+            ),
+            result => panic!("expected exact missing capability: {result:?}"),
+        }
+    }
+}
+
+#[test]
+fn embedded_predicate_terms_still_obey_structural_limits() {
+    let quoted = |term| {
+        Term::TripleTerm(Box::new(Atom {
+            predicate: PredicateSymbol::new("quoted"),
+            terms: vec![term],
+        }))
+    };
+    let nested = quoted(quoted(Term::Variable(VariableSymbol::new("x"))));
+    let p = program(BindExpr::Boolean(Box::new(BuiltinFilter::IsLiteral(
+        nested,
+    ))));
+    assert!(
+        p.required_capabilities()
+            .contains(&DatalogFeature::TripleTerms)
+    );
+    let profile = DatalogProfile::new(p.required_capabilities(), EqualityMode::Default)
+        .with_limits(ValidationLimits::standard().with_triple_term_nesting(1));
+    assert!(p.validate_for(&profile).is_err());
+}
+
+#[test]
+fn comparisons_cannot_hide_earlier_clock_dependent_bindings_from_termination() {
+    let mut p = program(expression("x"));
+    p.rules[0].head = Rule::new(
+        Atom {
+            predicate: PredicateSymbol::new("input"),
+            terms: vec![Term::Variable(VariableSymbol::new("out"))],
+        },
+        vec![],
+    )
+    .head;
+    p.rules[0].body.insert(
+        1,
+        Literal::Bind {
+            var: VariableSymbol::new("clock"),
+            expr: BindExpr::Now,
+        },
+    );
+    if let Literal::Bind { expr, .. } = &mut p.rules[0].body[2] {
+        *expr = expression("clock");
+    }
+    p.validate().unwrap();
+    // The current proof is conservative for every BIND result; Boolean range
+    // analysis is not introduced by this representation extension.
+    for mode in [EqualityMode::Default, EqualityMode::SameAs] {
+        assert!(p.check_weak_acyclicity_with_equality_mode(mode).is_err());
+    }
 }
