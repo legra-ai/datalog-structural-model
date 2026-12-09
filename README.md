@@ -483,6 +483,23 @@ this operation does not admit otherwise unbound variables. JSON and Postcard
 retain operand order, and the canonical program digest distinguishes it from
 concatenation and from reordered operands.
 
+## Exact term identity
+
+`BuiltinFilter::SameTerm(left, right)` represents exact identity of resolved
+terms, with its own `FilterKind::SameTerm` capability. Support for `Eq` does not
+admit this operation. Value coercion or numeric promotion does not establish
+term identity. For RDF adapters this is the
+[SPARQL sameTerm](https://www.w3.org/TR/sparql11-query/#func-sameTerm) contract:
+terms with equal interpreted values can still have different term identities.
+The evaluator owns its term representation, including literal metadata,
+blank-node scope and the terms supplied under its selected equality mode.
+
+This model does not decode constant payloads or execute identity comparisons.
+Safety and structural limits inspect both operands, and JSON/Postcard and
+canonical digests preserve the operation and operand order. Existing operation
+identities remain unchanged. Exhaustive filter consumers must handle the new
+variant and reject it when unsupported.
+
 ## Explicit Datalog language profiles
 
 `DatalogProfile::positive()` describes positive flat Datalog without extension
