@@ -483,6 +483,24 @@ this operation does not admit otherwise unbound variables. JSON and Postcard
 retain operand order, and the canonical program digest distinguishes it from
 concatenation and from reordered operands.
 
+## Boolean predicate results in bindings
+
+`BindExpr::Boolean(Box<BuiltinFilter>)` represents a predicate result as a
+value inside a binding expression, including a `Coalesce` operand. Both defined
+true and false results produce Boolean values; an undefined result remains
+undefined. This differs from a body filter, which retains only true candidates.
+Evaluators own the Boolean term encoding, typed comparisons and three-valued
+composition rules. Model support does not implement evaluation.
+
+Profiles must declare `BindingKind::Boolean` and every nested `FilterKind`.
+Variable safety and structural limits inspect the embedded filter and its
+terms. Filter operands remain terms: compute scalar operands in earlier bindings
+before referring to them. The existing conservative BIND invention analysis
+continues to apply; this addition does not introduce finite-range proof analysis.
+JSON/Postcard and canonical digests retain the predicate operation and operand
+order. Exhaustive consumers of `BindExpr` and `BindingKind` must handle the new
+variant and reject it when unsupported.
+
 ## Explicit Datalog language profiles
 
 `DatalogProfile::positive()` describes positive flat Datalog without extension
