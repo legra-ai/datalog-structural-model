@@ -261,6 +261,17 @@ identities make no claim about an evaluator's support or an empty-group result.
 New exhaustive enum variants require explicit consumer handling; a capability
 for an existing aggregate does not imply product support.
 
+`AggregateFunction::CountMin` and `CountMax` select counts of input values equal
+to the group's minimum or maximum. Their exact operations are `CountMinAll`,
+`CountMinDistinct`, `CountMaxAll`, and `CountMaxDistinct`. For repeated numeric
+inputs `[1, 1, 2]`, counting minimum occurrences retains both copies in the
+`All` mode and one in the `Distinct` mode. Declaring ordinary count, minimum,
+or maximum capabilities does not admit these operations. Evaluators own the
+comparison, distinct-value identity, and undefined-input rules, as for the
+existing extrema operations. The model does not evaluate these counts or
+establish empty-group behavior. Existing operation tags and digests remain
+unchanged; exhaustive aggregate matches must handle the appended variants.
+
 Migration is explicit: the former `Count` operation becomes `CountDistinct`;
 `Sum`, `Min`, `Max`, and `Avg` become their `All` variants. Unqualified JSON
 operator names are rejected. Existing Postcard tags and program digest
