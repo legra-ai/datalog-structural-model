@@ -20,6 +20,7 @@ def test_vectors(directory, target, environment):
          "--test", "head_digest_portability", "--test", "ground_digest",
          "--test", "aggregate_multiplicity", "--test", "coalesce_expression",
          "--test", "boolean_binding", "--test", "boolean_scalar_operands",
+         "--test", "conditional_expression",
          "--", "--nocapture", "--test-threads=1"],
         cwd=directory, env=environment, check=True,
     )
