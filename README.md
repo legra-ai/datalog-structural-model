@@ -506,6 +506,22 @@ JSON/Postcard and canonical digests retain the predicate operation and operand
 order. Exhaustive consumers of `BindExpr` and `BindingKind` must handle the new
 variant and reject it when unsupported.
 
+## Conditional expressions
+
+`BindExpr::If { condition, then_branch, else_branch }` represents conditional
+selection. An evaluator interprets the condition's effective Boolean value and
+evaluates only the selected branch. An undefined condition makes the whole
+expression undefined; it does not select `else_branch`. Effective Boolean value
+and term encoding remain evaluator contracts. This matches the functional form
+of [SPARQL IF](https://www.w3.org/TR/sparql11-query/#func-if), without declaring
+executor support.
+
+Profiles require `BindingKind::If` and every nested operation. Variable safety,
+structural limits and conservative termination analysis inspect all three
+children, including a branch that execution might skip. JSON/Postcard and the
+program digest retain condition and branch order. Exhaustive consumers must
+handle the new operation and reject it when unsupported.
+
 ## Explicit Datalog language profiles
 
 `DatalogProfile::positive()` describes positive flat Datalog without extension
