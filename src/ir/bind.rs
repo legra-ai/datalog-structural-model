@@ -2,6 +2,7 @@
 
 use std::collections::BTreeSet;
 
+use super::filter::BuiltinFilter;
 use super::symbols::VariableSymbol;
 use super::term::Term;
 
@@ -228,6 +229,16 @@ pub enum BindExpr {
     /// Static analysis conservatively visits every operand; representing this
     /// operation declares no evaluator support.
     Coalesce(Vec<BindExpr>),
+    /// Materialize a predicate result as a Boolean value. Defined `true` and
+    /// `false` results both produce a value; an undefined predicate result
+    /// remains undefined, rather than becoming `false`.
+    ///
+    /// The evaluator owns Boolean term encoding and the predicate's value
+    /// semantics, including three-valued Boolean composition. This operation
+    /// does not select only successful candidates as a body filter does.
+    /// All nested filter requirements and variables remain visible to static
+    /// analysis. Operand terms can reference earlier computed bindings.
+    Boolean(Box<BuiltinFilter>),
 }
 
 impl BindExpr {
@@ -283,6 +294,7 @@ impl BindExpr {
             | Self::Iri(inner)
             | Self::BNode(inner) => inner.collect_variables(out),
             Self::Now => {}
+            Self::Boolean(filter) => out.extend(filter.variables()),
             Self::Concat(parts) | Self::Coalesce(parts) => {
                 for part in parts {
                     part.collect_variables(out);

@@ -62,6 +62,7 @@ impl BindExpr {
             Self::Term(a0) => {
                 a0.walk(visitor);
             }
+            Self::Boolean(filter) => filter.walk(visitor),
             Self::Add(a0, a1) => {
                 a0.walk(visitor);
                 a1.walk(visitor);

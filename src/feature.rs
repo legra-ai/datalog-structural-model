@@ -91,6 +91,8 @@ pub enum BindingKind {
     BNode,
     /// The ordered `Coalesce` operation.
     Coalesce,
+    /// Materialize a defined predicate result as a Boolean value.
+    Boolean,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -138,6 +140,7 @@ impl BindingKind {
         Self::Iri,
         Self::BNode,
         Self::Coalesce,
+        Self::Boolean,
     ];
 }
 impl BindExpr {
@@ -188,6 +191,7 @@ impl BindExpr {
             Self::Iri(..) => BindingKind::Iri,
             Self::BNode(..) => BindingKind::BNode,
             Self::Coalesce(..) => BindingKind::Coalesce,
+            Self::Boolean(..) => BindingKind::Boolean,
         }
     }
 }
