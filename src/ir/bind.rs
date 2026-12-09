@@ -18,24 +18,21 @@ use super::term::Term;
 /// The selected evaluator owns supported datatypes, numeric promotion,
 /// literal encoding, and undefined-result handling. Representing an operation
 /// does not certify that an evaluator implements it.
+///
+/// An undefined operand is an expression result. Enclosing operations can
+/// select, propagate or handle it according to their contract. This IR does
+/// not discard a rule candidate or choose the evaluator's top-level BIND policy.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum BindExpr {
     /// Identity — bind the variable to the term itself (typically
     /// useful in the form `BIND(?x AS ?y)` for renaming).
     Term(Term),
-    /// SPARQL `+`. Type-polymorphic in the forward engine: numeric
-    /// addition (over the integer → decimal → float → double
-    /// promotion lattice) or
-    /// `xsd:dateTime + xsd:dayTimeDuration → xsd:dateTime`.
-    /// Operand pairs that don't match either shape drop the
-    /// candidate.
+    /// Addition. The selected evaluator owns supported operand domains,
+    /// datatype promotion, result encoding and undefined-result handling.
     Add(Box<BindExpr>, Box<BindExpr>),
-    /// SPARQL `-`. Type-polymorphic in the forward engine: numeric
-    /// subtraction, `xsd:dateTime - xsd:dayTimeDuration →
-    /// xsd:dateTime` (backward shift), or
-    /// `xsd:dateTime - xsd:dateTime → xsd:dayTimeDuration` (the
-    /// duration between two instants).
+    /// Subtraction. Supported numeric or temporal operand pairs and result
+    /// datatypes belong to the selected evaluator.
     Sub(Box<BindExpr>, Box<BindExpr>),
     /// Numeric multiplication; datatype support and promotion belong to the evaluator.
     Mul(Box<BindExpr>, Box<BindExpr>),
@@ -44,10 +41,8 @@ pub enum BindExpr {
     Div(Box<BindExpr>, Box<BindExpr>),
     /// Numeric negation; the evaluator determines the supported value domain.
     Neg(Box<BindExpr>),
-    /// `ABS(numeric)` — absolute value, preserving the input's SPARQL
-    /// numeric datatype (integer → integer, decimal → decimal,
-    /// float → float, double → double). A non-numeric operand drops
-    /// the candidate binding.
+    /// `ABS(numeric)` — absolute value under the selected numeric contract.
+    /// An unsupported operand makes this expression undefined.
     Abs(Box<BindExpr>),
     /// `CEIL(numeric)` — smallest integer-valued result ≥ the input,
     /// preserving the input's SPARQL numeric datatype. For an
@@ -64,9 +59,8 @@ pub enum BindExpr {
     /// (`XPath` `fn:round` semantics, matching SPARQL 1.1
     /// §17.4.4.6). Preserves the input's SPARQL numeric datatype.
     Round(Box<BindExpr>),
-    /// `STR(?x)` — lexical form. For literals returns a plain
-    /// literal carrying the lex; for IRIs / blank nodes returns
-    /// the constant string as a plain literal.
+    /// `STR(value)` — string conversion. The selected evaluator owns
+    /// admissible term kinds, lexical extraction and string-literal encoding.
     Str(Box<BindExpr>),
     /// `STRLEN(?x)` — number of Unicode scalar values in the
     /// lexical form. Result is an `xsd:integer` literal.
@@ -75,15 +69,12 @@ pub enum BindExpr {
     UCase(Box<BindExpr>),
     /// `LCASE(?x)` — lowercase the lexical form (Unicode-aware).
     LCase(Box<BindExpr>),
-    /// `CONCAT(?a, ?b, ...)` — concatenate the lexical forms of
-    /// each argument and return a plain literal.
+    /// `CONCAT(values...)` — concatenate string-valued operands. The evaluator
+    /// owns datatype and language compatibility and the output representation.
     Concat(Vec<BindExpr>),
-    /// `SUBSTR(value, start)` or `SUBSTR(value, start, len)` —
-    /// 1-based substring extraction over Unicode scalar values.
-    /// Negative or zero `start` clamps to position 1; start past
-    /// the end of the value yields the empty plain literal; an
-    /// over-long `len` is clamped to "until end". Mirrors the
-    /// SPARQL 1.1 semantics for `SUBSTR`.
+    /// `SUBSTR(value, start, len?)` — substring extraction. The evaluator owns
+    /// position conversion, bounds and operand compatibility under its selected
+    /// string contract; this model does not manipulate string payloads.
     SubStr {
         /// The string-valued source expression.
         value: Box<BindExpr>,
@@ -103,22 +94,17 @@ pub enum BindExpr {
     /// plain literal when `needle` is not found, and the full
     /// `value` when `needle` is empty.
     StrAfter(Box<BindExpr>, Box<BindExpr>),
-    /// `REPLACE(value, pattern, replacement, flags?)` — replace
-    /// every match of the regex `pattern` (compiled with the
-    /// same SPARQL flag subset as
-    /// [`BuiltinFilter::RegexMatch`](crate::BuiltinFilter::RegexMatch)
-    /// — `i`, `m`, `s`, `x`) with `replacement`. A malformed
-    /// pattern, an unsupported flag, or any unbound variable
-    /// drops the candidate binding.
+    /// `REPLACE(value, pattern, replacement, flags?)` — regular-expression
+    /// replacement. Pattern syntax, supported flags and replacement interpretation
+    /// belong to the selected evaluator. Invalid operands can make this expression
+    /// undefined; the enclosing expression determines how that result is handled.
     Replace {
         /// The string-valued source expression.
         value: Box<BindExpr>,
         /// The regex pattern.
         pattern: Box<BindExpr>,
-        /// The replacement template (back-references such as
-        /// `$1` follow the [`regex` crate]'s syntax).
-        ///
-        /// [`regex` crate]: https://docs.rs/regex
+        /// Replacement expression; template and capture-reference syntax
+        /// belong to the selected evaluator.
         replacement: Box<BindExpr>,
         /// Optional flags string (e.g. `"i"`, `"im"`).
         flags: Option<Box<BindExpr>>,
@@ -140,29 +126,28 @@ pub enum BindExpr {
     Sha384(Box<BindExpr>),
     /// `SHA512(value)` — FIPS 180-4 SHA-512 digest.
     Sha512(Box<BindExpr>),
-    /// `xsd:integer(value)` — parse the lexical form as base-10
-    /// `i64`. Emits an `xsd:integer` literal. A parse failure
-    /// drops the candidate binding.
+    /// `xsd:integer(value)` — integer conversion. The evaluator owns accepted
+    /// source values, precision, range, lexical validation and result encoding.
+    /// The shared model records the conversion independently of a machine
+    /// integer representation.
     CastInteger(Box<BindExpr>),
-    /// `xsd:decimal(value)` — parse the lexical form as a SPARQL
-    /// decimal (delegates to `bigdecimal::BigDecimal::from_str`).
-    /// Emits an `xsd:decimal` literal carrying the parsed
-    /// canonical form. A parse failure drops the candidate.
+    /// `xsd:decimal(value)` — decimal conversion. Decimal representation,
+    /// precision, lexical validation and output encoding belong to the evaluator.
+    /// The shared model records the conversion independently of a decimal
+    /// implementation.
     CastDecimal(Box<BindExpr>),
-    /// `xsd:double(value)` — parse the lexical form as a base-10
-    /// `f64`. Emits an `xsd:double` literal. A parse failure or
-    /// non-finite value drops the candidate.
+    /// `xsd:double(value)` — double conversion. The evaluator owns lexical
+    /// validation, supported special values and undefined-result handling.
     CastDouble(Box<BindExpr>),
-    /// `xsd:float(value)` — parse the lexical form as a base-10
-    /// `f32`. Emits an `xsd:float` literal. A parse failure or
-    /// non-finite value drops the candidate.
+    /// `xsd:float(value)` — float conversion. The selected evaluator owns
+    /// lexical validation, supported special values and result encoding.
     CastFloat(Box<BindExpr>),
-    /// `xsd:string(value)` — emit the lexical form as an
-    /// `xsd:string`-typed literal. Always succeeds.
+    /// `xsd:string(value)` — string conversion under the selected evaluator
+    /// contract. Undefined input handling remains evaluator-owned.
     CastString(Box<BindExpr>),
-    /// `YEAR(dateTime)` — extract the year component as an
-    /// `xsd:integer` literal. The argument's lexical form must
-    /// parse as `xsd:dateTime`; otherwise the candidate drops.
+    /// `YEAR(value)` — extract a year component. The evaluator owns supported
+    /// calendar datatypes, lexical validation and integer result encoding.
+    /// Unsupported operands make this expression undefined.
     Year(Box<BindExpr>),
     /// `MONTH(dateTime)` — month component (1–12) as an
     /// `xsd:integer` literal.
@@ -179,11 +164,9 @@ pub enum BindExpr {
     /// `SECONDS(dateTime)` — second-of-minute (including the
     /// fractional part) as an `xsd:decimal` literal.
     Seconds(Box<BindExpr>),
-    /// `TIMEZONE(dateTime)` — UTC offset as an
-    /// `xsd:dayTimeDuration` literal (e.g. `"PT5H"`, `"-PT5H"`,
-    /// `"PT0S"`). The candidate drops when the input has no
-    /// timezone designator (per SPARQL spec — `TIMEZONE` is an
-    /// error in that case).
+    /// `TIMEZONE(value)` — extract an offset under the evaluator's temporal
+    /// contract. A missing timezone can make this expression undefined; it does
+    /// not independently decide the fate of the enclosing expression or binding.
     Timezone(Box<BindExpr>),
     /// `TZ(dateTime)` — UTC offset as an `xsd:string` literal:
     /// `"Z"` for UTC, `"+05:00"` / `"-08:00"` etc. for offset
@@ -198,18 +181,12 @@ pub enum BindExpr {
     /// SPARQL query adapters additionally keep the instant fixed throughout
     /// the entire query execution.
     Now,
-    /// `LANG(?lit)` — extract the language tag from a
-    /// language-tagged literal. Returns a plain `xsd:string`
-    /// literal carrying the tag (lower-cased per SPARQL 1.1
-    /// canonicalization), or the empty string for non-language-
-    /// tagged literals. Drops the candidate when the operand is
-    /// not a literal (IRIs / blank nodes — SPARQL "type error
-    /// → no result").
+    /// `LANG(value)` — language-tag extraction. The evaluator owns literal
+    /// recognition, language-tag handling and undefined results for unsupported
+    /// operand kinds.
     Lang(Box<BindExpr>),
-    /// `IRI(?str)` — construct an IRI term from a string-valued
-    /// expression. If the operand is already an IRI it passes
-    /// through unchanged (SPARQL 1.1 §17.4.2.8). Drops the
-    /// candidate for blank-node operands.
+    /// `IRI(value)` — IRI construction or conversion. The evaluator owns
+    /// admissible source terms, IRI validation and output representation.
     Iri(Box<BindExpr>),
     /// `BNODE(?seed)` — construct a blank node deterministically
     /// from a string seed. Multiple calls with the same seed
@@ -240,6 +217,19 @@ pub enum BindExpr {
     /// analysis. Scalar operands stay inside this predicate tree so fallible
     /// operations retain their Boolean and error-selection evaluation context.
     Boolean(Box<BuiltinFilter<BindExpr>>),
+    /// Conditional expression. Evaluate the condition's effective Boolean
+    /// value, then evaluate only the selected branch. An undefined condition
+    /// makes the expression undefined; it does not select the false branch.
+    /// The evaluator owns effective Boolean value and term semantics.
+    /// Static validation conservatively inspects all three children.
+    If {
+        /// Expression whose effective Boolean value selects the branch.
+        condition: Box<BindExpr>,
+        /// Selected when the condition's effective Boolean value is true.
+        then_branch: Box<BindExpr>,
+        /// Selected when the condition's effective Boolean value is false.
+        else_branch: Box<BindExpr>,
+    },
 }
 
 impl BindExpr {
@@ -294,6 +284,15 @@ impl BindExpr {
             | Self::Lang(inner)
             | Self::Iri(inner)
             | Self::BNode(inner) => inner.collect_variables(out),
+            Self::If {
+                condition,
+                then_branch,
+                else_branch,
+            } => {
+                condition.collect_variables(out);
+                then_branch.collect_variables(out);
+                else_branch.collect_variables(out);
+            }
             Self::Now => {}
             Self::Boolean(filter) => {
                 filter.visit_operands(&mut |operand| operand.collect_variables(out));

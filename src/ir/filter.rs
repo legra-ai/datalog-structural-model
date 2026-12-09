@@ -8,14 +8,14 @@ use super::term::Term;
 
 /// Built-in filter expression.
 ///
-/// Defaults to comparisons / string tests over Datalog
-/// [`Term`]s plus boolean compositors. Boolean binding expressions select
-/// [`super::bind::BindExpr`] operands to retain nested scalar evaluation contexts. The evaluator substitutes
-/// each variable with its bound constant from the current
-/// candidate binding and then evaluates the test; bindings that
-/// fail to substitute (variable not bound), encounter a malformed
-/// regex pattern, or evaluate to anything other than `true` are
-/// dropped from the frontier.
+/// Carries comparisons, string tests and Boolean compositors. Operands
+/// default to [`Term`]; Boolean binding expressions select
+/// [`super::bind::BindExpr`] operands to retain nested scalar contexts.
+/// The evaluator resolves operands and computes true, false or an undefined
+/// result under its selected value and Boolean contracts.
+/// A body [`super::literal::Literal::Filter`] retains only candidates whose
+/// complete filter evaluates to true. Undefined intermediate results compose
+/// within the filter tree; they do not independently discard the candidate.
 ///
 /// This model validates variable scope and records exact filter requirements.
 /// It does not compare values or classify RDF terms. The selected evaluator
@@ -37,35 +37,20 @@ pub enum BuiltinFilter<Operand = Term> {
     Gt(Operand, Operand),
     /// `lhs >= rhs` — greater-than-or-equal under the evaluator's value ordering.
     Ge(Operand, Operand),
-    /// `STRSTARTS(haystack, needle)` — `haystack` begins with
-    /// `needle` over the **lexical form** of each argument. Plain
-    /// literals (`"Alice"`), `xsd:string`-typed literals
-    /// (`"Alice"^^xsd:string`), and bare IRI constants all
-    /// compare against their bare-string representation, so the
-    /// match is insensitive to datatype framing.
+    /// `STRSTARTS(haystack, needle)` — string-prefix test. The evaluator
+    /// owns compatible operand datatypes, admissible term kinds and lexical
+    /// extraction.
     StrStarts(Operand, Operand),
-    /// `STRENDS(haystack, needle)` — `haystack` ends with
-    /// `needle` over the lexical form of each argument. Same
-    /// datatype-insensitivity as [`Self::StrStarts`].
+    /// `STRENDS(haystack, needle)` — string-suffix test under the same
+    /// evaluator-owned operand contract as [`Self::StrStarts`].
     StrEnds(Operand, Operand),
-    /// `CONTAINS(haystack, needle)` — `haystack` contains
-    /// `needle` somewhere in the lexical form. Same
-    /// datatype-insensitivity as [`Self::StrStarts`].
+    /// `CONTAINS(haystack, needle)` — substring membership under the same
+    /// evaluator-owned operand contract as [`Self::StrStarts`].
     Contains(Operand, Operand),
-    /// `REGEX(value, pattern, flags?)` — `value` matches the
-    /// `regex::Regex` compiled from `pattern` (and the optional
-    /// `flags`), comparing against `value`'s lexical form (same
-    /// datatype-insensitivity as [`Self::StrStarts`]). Supported
-    /// flags follow the SPARQL subset that maps to the
-    /// [`regex` crate]'s `(?…)` inline modifiers: `i`
-    /// (case-insensitive), `m` (multi-line), `s`
-    /// (dot-matches-newline), `x` (ignore whitespace inside the
-    /// pattern). A compile failure or unsupported flag is treated
-    /// as "undefined for the current binding" — the candidate is
-    /// dropped, matching the SPARQL "type error → not true"
-    /// framing.
-    ///
-    /// [`regex` crate]: https://docs.rs/regex
+    /// `REGEX(value, pattern, flags?)` — regular-expression predicate. The
+    /// evaluator owns pattern syntax, supported flags, operand compatibility and
+    /// undefined-result handling. The model does not compile patterns or select
+    /// a regex implementation. The final body-filter result determines admission.
     RegexMatch {
         /// The string value to match against.
         value: Operand,
@@ -101,6 +86,12 @@ pub enum BuiltinFilter<Operand = Term> {
     Or(Box<BuiltinFilter<Operand>>, Box<BuiltinFilter<Operand>>),
     /// `!inner` — logical negation.
     Not(Box<BuiltinFilter<Operand>>),
+    /// Exact identity of the two resolved terms in the evaluator's term model.
+    /// Value coercion and numeric promotion do not establish term identity.
+    /// RDF adapters implement the `sameTerm` contract; the evaluator owns
+    /// literal representation, blank-node scope and equality-mode handling.
+    /// This IR neither decodes constant payloads nor implements comparison.
+    SameTerm(Operand, Operand),
 }
 
 impl BuiltinFilter {
@@ -120,6 +111,7 @@ impl<Operand> BuiltinFilter<Operand> {
     pub(crate) fn visit_operands(&self, visit: &mut impl FnMut(&Operand)) {
         match self {
             Self::Eq(a, b)
+            | Self::SameTerm(a, b)
             | Self::Ne(a, b)
             | Self::Lt(a, b)
             | Self::Le(a, b)

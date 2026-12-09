@@ -43,6 +43,7 @@ impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
     fn write_preimage(&self, sink: &mut PreimageSink) {
         match self {
             Self::Eq(a, b) => Self::write_pair(0, a, b, sink),
+            Self::SameTerm(a, b) => Self::write_pair(18, a, b, sink),
             Self::Ne(a, b) => Self::write_pair(1, a, b, sink),
             Self::Lt(a, b) => Self::write_pair(2, a, b, sink),
             Self::Le(a, b) => Self::write_pair(3, a, b, sink),
@@ -158,6 +159,16 @@ impl CanonicalPreimage for BindExpr {
             Self::Iri(a) => Self::write_unary(39, a, sink),
             Self::BNode(a) => Self::write_unary(40, a, sink),
             Self::Now => sink.tag(41),
+            Self::If {
+                condition,
+                then_branch,
+                else_branch,
+            } => {
+                sink.tag(44);
+                condition.write_preimage(sink);
+                then_branch.write_preimage(sink);
+                else_branch.write_preimage(sink);
+            }
             Self::Boolean(filter) => {
                 sink.tag(43);
                 filter.write_preimage(sink);

@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 44] {
+fn binding_cases() -> [BindExpr; 45] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -85,9 +85,14 @@ fn binding_cases() -> [BindExpr; 44] {
         BindExpr::BNode(expr()),
         BindExpr::Coalesce(vec![BindExpr::Term(term())]),
         BindExpr::Boolean(Box::new(BuiltinFilter::Eq(*expr(), *expr()))),
+        BindExpr::If {
+            condition: expr(),
+            then_branch: expr(),
+            else_branch: expr(),
+        },
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 18] {
+fn filter_cases() -> [BuiltinFilter; 19] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -117,6 +122,7 @@ fn filter_cases() -> [BuiltinFilter; 18] {
             Box::new(BuiltinFilter::IsLiteral(term())),
         ),
         BuiltinFilter::Not(Box::new(BuiltinFilter::IsLiteral(term()))),
+        BuiltinFilter::SameTerm(term(), term()),
     ]
 }
 
