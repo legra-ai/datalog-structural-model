@@ -86,7 +86,7 @@ fn binding_cases() -> [BindExpr; 43] {
         BindExpr::Coalesce(vec![BindExpr::Term(term())]),
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 18] {
+fn filter_cases() -> [BuiltinFilter; 19] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -116,6 +116,7 @@ fn filter_cases() -> [BuiltinFilter; 18] {
             Box::new(BuiltinFilter::IsLiteral(term())),
         ),
         BuiltinFilter::Not(Box::new(BuiltinFilter::IsLiteral(term()))),
+        BuiltinFilter::SameTerm(term(), term()),
     ]
 }
 

@@ -212,7 +212,7 @@ impl BuiltinFilter {
     pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
         visitor.filter(self);
         match self {
-            Self::Eq(a0, a1) => {
+            Self::Eq(a0, a1) | Self::SameTerm(a0, a1) => {
                 a0.walk(visitor);
                 a1.walk(visitor);
             }

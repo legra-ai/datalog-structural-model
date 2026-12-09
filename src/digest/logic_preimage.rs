@@ -37,6 +37,7 @@ impl CanonicalPreimage for BuiltinFilter {
     fn write_preimage(&self, sink: &mut PreimageSink) {
         match self {
             Self::Eq(a, b) => Self::write_pair(0, a, b, sink),
+            Self::SameTerm(a, b) => Self::write_pair(18, a, b, sink),
             Self::Ne(a, b) => Self::write_pair(1, a, b, sink),
             Self::Lt(a, b) => Self::write_pair(2, a, b, sink),
             Self::Le(a, b) => Self::write_pair(3, a, b, sink),

@@ -232,6 +232,8 @@ pub enum FilterKind {
     Or,
     /// The `Not` operation.
     Not,
+    /// Exact identity of resolved terms without value coercion.
+    SameTerm,
 }
 impl FilterKind {
     /// Every operation in this model revision.
@@ -254,6 +256,7 @@ impl FilterKind {
         Self::And,
         Self::Or,
         Self::Not,
+        Self::SameTerm,
     ];
 }
 impl BuiltinFilter {
@@ -279,6 +282,7 @@ impl BuiltinFilter {
             Self::And(..) => FilterKind::And,
             Self::Or(..) => FilterKind::Or,
             Self::Not(..) => FilterKind::Not,
+            Self::SameTerm(..) => FilterKind::SameTerm,
         }
     }
 }

@@ -100,6 +100,12 @@ pub enum BuiltinFilter {
     Or(Box<BuiltinFilter>, Box<BuiltinFilter>),
     /// `!inner` — logical negation.
     Not(Box<BuiltinFilter>),
+    /// Exact identity of the two resolved terms in the evaluator's term model.
+    /// Value coercion and numeric promotion do not establish term identity.
+    /// RDF adapters implement the `sameTerm` contract; the evaluator owns
+    /// literal representation, blank-node scope and equality-mode handling.
+    /// This IR neither decodes constant payloads nor implements comparison.
+    SameTerm(Term, Term),
 }
 
 impl BuiltinFilter {
@@ -116,6 +122,7 @@ impl BuiltinFilter {
     fn collect_variables(&self, out: &mut BTreeSet<VariableSymbol>) {
         match self {
             Self::Eq(a, b)
+            | Self::SameTerm(a, b)
             | Self::Ne(a, b)
             | Self::Lt(a, b)
             | Self::Le(a, b)
