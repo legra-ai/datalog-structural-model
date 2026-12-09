@@ -27,6 +27,7 @@ def test_vectors(directory, target, environment):
          "--test", "seeded_blank_nodes",
          "--test", "expression_composition",
          "--test", "aggregate_extrema",
+         "--test", "datatype_binding",
          "--", "--nocapture", "--test-threads=1"]
     summary = re.compile(
         r"^test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored; "

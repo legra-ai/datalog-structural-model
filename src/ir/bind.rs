@@ -239,6 +239,12 @@ pub enum BindExpr {
         /// Selected when the condition's effective Boolean value is false.
         else_branch: Box<BindExpr>,
     },
+    /// `DATATYPE(value)` — the datatype IRI of a literal operand.
+    /// The evaluator owns literal recognition, datatype metadata and IRI
+    /// encoding. A nonliteral or undefined operand makes the result undefined.
+    /// Static checks inspect the complete operand; this variant does not
+    /// implement metadata lookup or datatype lexical validation.
+    Datatype(Box<BindExpr>),
 }
 
 impl BindExpr {
@@ -292,6 +298,7 @@ impl BindExpr {
             | Self::Tz(inner)
             | Self::Lang(inner)
             | Self::Iri(inner)
+            | Self::Datatype(inner)
             | Self::BNode(inner) => inner.collect_variables(out),
             Self::If {
                 condition,
