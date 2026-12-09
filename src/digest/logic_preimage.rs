@@ -177,6 +177,7 @@ impl CanonicalPreimage for BindExpr {
                 sink.tag(42);
                 Self::write_sequence(parts, sink);
             }
+            Self::Datatype(operand) => Self::write_unary(45, operand, sink),
         }
     }
 }

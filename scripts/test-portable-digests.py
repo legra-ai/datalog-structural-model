@@ -23,6 +23,7 @@ def test_vectors(directory, target, environment):
          "--test", "conditional_expression",
          "--test", "term_identity",
          "--test", "expression_composition",
+         "--test", "datatype_binding",
          "--", "--nocapture", "--test-threads=1"],
         cwd=directory, env=environment, check=True,
     )

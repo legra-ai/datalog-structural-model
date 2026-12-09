@@ -95,6 +95,8 @@ pub enum BindingKind {
     Boolean,
     /// Conditional selection of one expression branch.
     If,
+    /// Read the datatype IRI of a literal expression.
+    Datatype,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -144,6 +146,7 @@ impl BindingKind {
         Self::Coalesce,
         Self::Boolean,
         Self::If,
+        Self::Datatype,
     ];
 }
 impl BindExpr {
@@ -196,6 +199,7 @@ impl BindExpr {
             Self::Coalesce(..) => BindingKind::Coalesce,
             Self::Boolean(..) => BindingKind::Boolean,
             Self::If { .. } => BindingKind::If,
+            Self::Datatype(..) => BindingKind::Datatype,
         }
     }
 }

@@ -216,6 +216,7 @@ impl BindExpr {
             Self::BNode(a0) => {
                 a0.walk(visitor);
             }
+            Self::Datatype(a0) => a0.walk(visitor),
         }
     }
 }

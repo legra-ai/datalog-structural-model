@@ -539,6 +539,22 @@ canonical digests preserve the operation and operand order. Existing operation
 identities remain unchanged. Exhaustive filter consumers must handle the new
 variant and reject it when unsupported.
 
+## Literal datatype access
+
+`BindExpr::Datatype(operand)` represents the datatype IRI of a literal
+expression, following the [DATATYPE functional contract](https://www.w3.org/TR/sparql11-query/#func-datatype).
+An implementing evaluator recognizes literals, obtains their datatype metadata,
+and encodes the resulting IRI. Nonliteral or undefined operands give an undefined
+result. This operation reads metadata; it does not validate lexical forms or
+interpret datatype values.
+
+Profiles require the exact `BindingKind::Datatype` capability and every nested
+operation. `Lang` support does not admit datatype access. Variable safety,
+structural limits and conservative termination analysis inspect the complete
+operand, including inside a `Coalesce` expression. Existing tags and digests
+remain unchanged. Exhaustive binding consumers must handle the appended variant
+or reject it explicitly; representation does not establish runtime support.
+
 ## Explicit Datalog language profiles
 
 `DatalogProfile::positive()` describes positive flat Datalog without extension
