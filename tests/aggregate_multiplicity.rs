@@ -67,6 +67,9 @@ fn all_and_distinct_programs_have_different_identities() {
 #[test]
 fn exact_aggregate_capabilities_do_not_imply_other_modes() {
     let capabilities = DatalogCapabilities::positive()
+        .with(DatalogFeature::Binding(
+            datalog_structural_model::BindingKind::Term,
+        ))
         .with(feature("CountDistinct"))
         .with(feature("SumAll"));
     let profile = DatalogProfile::new(capabilities, EqualityMode::Default);
@@ -126,58 +129,58 @@ fn historical_postcard_tags_keep_their_original_multiplicity() {
     assert!(serde_json::from_str::<Aggregator>("\"CountRelaxed\"").is_err());
 }
 
-/// Historical vectors checked against published 3.2.8; new vectors use an
-/// independent preimage encoder that first reproduces all five old digests.
+/// Current program-domain-v2 vectors use an independent encoder that first
+/// reproduces every previous v1 vector before applying the schema change.
 #[test]
 fn exact_aggregate_digest_meanings_are_frozen() {
     for (operator, digest) in [
         (
             "CountDistinct",
-            "866325d25b24af0fd2b56d82efcab9f9113be735fdd23bf45179ca1b68203136",
+            "6cd878a6e88a05b2d127f8058e81b083617f614f392558cd42044355b8c3375d",
         ),
         (
             "SumAll",
-            "8558704ccff431b563b470c5641f1131e43c419d0aafde3fa202de030820f50b",
+            "23cea68c0ff2a1de43b69990a3225950f956243a7c6f8114f443cf3dd3083cdb",
         ),
         (
             "MinAll",
-            "ac764eefbf812df68e94bc9b06ddc5499887338b36b50447108658340de3779d",
+            "e29bbba3ee06c1a7b3296738f20928c0f6ce46e16b4482dd15854198abfe2b4b",
         ),
         (
             "MaxAll",
-            "38bc998f85ea0b366eecdbfc990d1da7ae34e308f8a0e0cdeed643672bed414b",
+            "3532d9112a27921f624aebd76ee88a2d230324a4b9abe10c83ae77b81794620c",
         ),
         (
             "AvgAll",
-            "aa3061350890ab5c5fe15cd5e2c02c15fbfc26461d2f1f9c9ea07c1bcbd843a9",
+            "bde1e4cd4a98642ef301934045acbd780344aaac111b4eff6a596800aa29dc08",
         ),
         (
             "CountAll",
-            "9f7f20daf1cd6d0fb62d9d993d6142094b8e6e8ed6945d55765fa502d9a534d8",
+            "4d04a2eae8254d0f233808830705efd44e2d98f9f783913d65cd4dbea43147eb",
         ),
         (
             "SumDistinct",
-            "48da7ad9eeb8a3d43a67c0b9850e7344dc54134452a49e4211e8bb38df6d28db",
+            "5c5f461861f1b194829d9ff3be8786247b8e83e08e7fdee77ff56f2e2072563f",
         ),
         (
             "MinDistinct",
-            "ab6cb3370dfe19514a018578adf6013f3c39ded5bf0238c80f4eda6c65972754",
+            "bc6252660b34df80df74dae454249fb0fa1b07755e29bad7ba050745c5d472cc",
         ),
         (
             "MaxDistinct",
-            "af3f7925358766a77fef27eb2a1fb18ac9856a893f2a02177aece5ca0fd690de",
+            "5c3569c3c55ffa8d58e2bd223df39dbd10258639813c10971d83dd35241f17e8",
         ),
         (
             "AvgDistinct",
-            "a042b5e8c6bcaed9de5a74668c29981023b3e88ebba75335c055cd9d39fa836b",
+            "30e5b45b14cc75002a6089997dcbf7f0f7dea17ac8e1e3fa7480afe72c57ff31",
         ),
         (
             "ProductAll",
-            "3c77235a88b5212b3a9579a9c489f6f50bc3318156008daf66217534789fd36b",
+            "159101be8c50ff89a598111fceee60877654f42f6ddd4b77cd4b86f364c3064d",
         ),
         (
             "ProductDistinct",
-            "8de6a0e99cc7b6f54d6a6c71a277294520d097d31b14e2bbde27301029fcf3e9",
+            "8b8a781dad463e6829b6ad6f631297d4654f3ee5efd0ae619bb56b32fbeb77ea",
         ),
     ] {
         assert_eq!(program(operator).digest().to_string(), digest);
@@ -195,7 +198,11 @@ fn product_capabilities_require_the_exact_multiplicity() {
         };
         assert_eq!(operator.name(), diagnostic);
         let profile = DatalogProfile::new(
-            DatalogCapabilities::positive().with(feature(supported)),
+            DatalogCapabilities::positive()
+                .with(DatalogFeature::Binding(
+                    datalog_structural_model::BindingKind::Term,
+                ))
+                .with(feature(supported)),
             EqualityMode::Default,
         );
         program(supported).validate_for(&profile).unwrap();

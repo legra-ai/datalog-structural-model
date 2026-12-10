@@ -1,7 +1,8 @@
 //! Aggregate operands preserve their scope and authored scalar context.
 use datalog_structural_model::{
-    AggregateBody, Aggregator, Atom, DatalogCapabilities, DatalogFeature, DatalogProfile,
-    EqualityMode, Literal, PredicateSymbol, Program, Rule, Term, ValidationLimits, VariableSymbol,
+    AggregateBody, AggregateComputation, Aggregator, Atom, BindExpr, DatalogCapabilities,
+    DatalogFeature, DatalogProfile, EqualityMode, KeyedAggregator, Literal, PredicateSymbol,
+    Program, Rule, Term, ValidationLimits, VariableSymbol,
 };
 
 const VALUE: &str = r#"{"Term":{"Variable":"value"}}"#;
@@ -163,4 +164,121 @@ fn ordinary_positive_rules_remain_valid() {
         terms: vec![Term::Variable(VariableSymbol::new("x"))],
     };
     Program::try_new(vec![Rule::new(atom.clone(), vec![Literal::Positive(atom)])]).unwrap();
+}
+
+#[test]
+fn paired_operation_tags_and_v2_digest_vectors_are_frozen() {
+    let cases = [
+        (
+            "MinArgMinAll",
+            "9c07310199abb35bd0574540afb431060f4cc12db20a4c1633d082860dc48829",
+        ),
+        (
+            "MinArgMinDistinct",
+            "ada39f49c7691434a6247202ce3473fc46deb4920d5aacbc9bddbf2fec8502b8",
+        ),
+        (
+            "MaxArgMinAll",
+            "b39e4b722ffcb96909bfaffc9da39f118559955011933ae71e66d19ce3cd6986",
+        ),
+        (
+            "MaxArgMinDistinct",
+            "48f9a2aa711e3720412fe12a357ee59ae957a6a4306319a54f9cb4bb0bfccc4e",
+        ),
+        (
+            "MinArgMaxAll",
+            "186e6e35c3bc6ee5520643638e2ccc6148503b1dc27ac9b44d8e1d2ddb394998",
+        ),
+        (
+            "MinArgMaxDistinct",
+            "32faa34aa7661d46218b20b3acbd4b8ad61376c0ec1aff9bb474e8f6d5f5b3c8",
+        ),
+        (
+            "MaxArgMaxAll",
+            "46c7b9ad9641705881222e8dcb74f68bc8c909c60a63d87882a95bbd7c50098a",
+        ),
+        (
+            "MaxArgMaxDistinct",
+            "7bbab7c8fff7e16cd8cd583960eed69b1d787ae9e858d018ccf08c74a69bab3d",
+        ),
+    ];
+    assert_eq!(KeyedAggregator::ALL.len(), cases.len());
+    for (tag, (name, expected)) in cases.into_iter().enumerate() {
+        let operator: KeyedAggregator = serde_json::from_str(&format!("\"{name}\"")).unwrap();
+        assert_eq!(KeyedAggregator::ALL[tag], operator);
+        assert_eq!(
+            KeyedAggregator::new(operator.function(), operator.multiplicity()),
+            operator
+        );
+        assert_eq!(
+            postcard::to_allocvec(&operator).unwrap(),
+            [u8::try_from(tag).unwrap()]
+        );
+        assert_eq!(
+            postcard::to_allocvec(&DatalogFeature::KeyedAggregate(operator)).unwrap(),
+            [10, u8::try_from(tag).unwrap()]
+        );
+        assert_eq!(keyed(name, VALUE, KEY).digest().to_string(), expected);
+        assert!(
+            DatalogCapabilities::all_model_features()
+                .contains(&DatalogFeature::KeyedAggregate(operator))
+        );
+    }
+    assert!(postcard::from_bytes::<KeyedAggregator>(&[8]).is_err());
+    assert!(serde_json::from_str::<KeyedAggregator>("\"MinArgMax\"").is_err());
+    assert_eq!(
+        fold(r#"{"Add":[{"Term":{"Variable":"value"}},{"Term":{"Variable":"key"}}]}"#)
+            .digest()
+            .to_string(),
+        "931f07935570b90d0b73333f655eaa60a8f8cc3911665a8623090cd1e7f26c3a"
+    );
+}
+
+#[test]
+fn scalar_fold_dependency_analysis_matches_an_explicit_inner_binding() {
+    for expression in [
+        r#"{"Add":[{"Term":{"Variable":"value"}},{"Term":{"Variable":"key"}}]}"#,
+        r#""Now""#,
+        r#"{"Coalesce":[{"Term":{"Variable":"value"}},"Now"]}"#,
+    ] {
+        let direct = fold(expression);
+        let mut lowered = direct.clone();
+        let Literal::Aggregate(body) = &mut lowered.rules[0].body[0] else {
+            panic!("aggregate")
+        };
+        let AggregateComputation::Fold { input, .. } = &mut body.computation else {
+            panic!("fold")
+        };
+        let alias = VariableSymbol::new("local_projection");
+        let expression = std::mem::replace(input, BindExpr::Term(Term::Variable(alias.clone())));
+        body.inner_body.push(Literal::Bind {
+            var: alias,
+            expr: expression,
+        });
+        direct.validate().unwrap();
+        lowered.validate().unwrap();
+        assert_eq!(
+            direct.check_weak_acyclicity().unwrap(),
+            lowered.check_weak_acyclicity().unwrap()
+        );
+    }
+}
+
+#[test]
+fn replaced_variable_only_json_shape_is_rejected() {
+    let legacy = r#"{"result_var":"out","aggregator":"SumAll","input_var":"value","group_by":[],"inner_body":[]}"#;
+    assert!(serde_json::from_str::<AggregateBody>(legacy).is_err());
+}
+
+#[test]
+fn paired_dependency_analysis_contains_origins_from_both_operands() {
+    for (value, key) in [(VALUE, KEY), (VALUE, r#""Now""#), (r#""Now""#, KEY)] {
+        let paired = keyed("MinArgMaxAll", value, key);
+        let combined = fold(&format!(r#"{{"Concat":[{value},{key}]}}"#));
+        // This compares conservative source graphs, not the operations' value semantics.
+        assert_eq!(
+            paired.check_weak_acyclicity().unwrap(),
+            combined.check_weak_acyclicity().unwrap()
+        );
+    }
 }

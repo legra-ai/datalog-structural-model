@@ -18,54 +18,54 @@ use support::build::{atom, constant, var};
 const CORPUS: [(&str, &str); 6] = [
     (
         "aggregate",
-        "d79ac24cbd125b06545ff224b7208dc879883145b82a35b61c375e38a7e19687",
+        "c908dab07a911cf906d2f00f1d2b468840f69ad1e34dffe04d3302e7515fcad5",
     ),
     (
         "ancestor",
-        "b24da3aaaa34983891fd96f84424b7ecc75353412006f0b437000c5525a2962c",
+        "8fefaaf10c83bfaf3764aa671955ec3ea9666d52ad6f502c15802fb4c8f09538",
     ),
     (
         "empty",
-        "37437adce0c337d2e00bccc414d67f006e67f927a86cf604dea36c47fa52a7f2",
+        "f0bd0140682e34745667ced501c925490d9d6c1dcd9bd56f6e0048108544b6cf",
     ),
     (
         "filter_and_bind",
-        "d3e86440d8ca1c0a6e1e7951a18414b7874283222612a11244020b89580546cd",
+        "7097c51efe0085ddbfcb8298876b82c951ae2d2a6b40ae6637bd3ce2802cab66",
     ),
     (
         "stratified_negation",
-        "72e2e1b6d089c1fed39b6741ce41095fe6e7fc04a523ddef12a0936ff809ede1",
+        "05dcd0a5f62ac0f8755c5ff0abe74c7afe7ab8cad3985cf1f6d7e166e35f8613",
     ),
     (
         "triple_terms_and_skolem",
-        "0171ecf23e5b5fc46f7360c7e737ce4e9b1d1a4874c96490bb79b049cc6c4437",
+        "0c4aa75147e652540c6046b6833f6b51ac0b2cc208571f69a3bc3b13290e836d",
     ),
 ];
 
-const OPERATORS: &str = "91f141e35f80ec2fa2f309dc6be2c414478f1dd4ef525810ec96514dffc4f7c2";
-const CONTRACT_STANDARD: &str = "0c7c332d28d37eaaeb510a188380423890e8b0036695bef65b55cce9554463ee";
+const OPERATORS: &str = "5d1a226d248078cfb1571954c9eec4e0ba5d2726bef5d3cad577e8f3dc6fc188";
+const CONTRACT_STANDARD: &str = "1d858cc90ffa22f10252ea6d8aa93fdc4addba50a9bbada68eaa8a9f847e0df3";
 const CONTRACT_SAME_AS_TIGHT: &str =
-    "589248efe60c57c4ca0c47530551a2691293b803c64213578ac81158a1ef7cbb";
+    "b67cdd05299df6c7eb8fd563d5fb160aa05ffa283a8de4b199bcf9115a2a0627";
 
 const CONTRACT_STANDARD_LAW2: &str =
-    "0329654dff2dad45bed94b42a6da36706868a76a003e2358aafdca386e5a9c45";
+    "016740dbf8a085657f3856a16c666803f8672eb6d004cd4881f50cbc45e0e086";
 const CONTRACT_SAME_AS_TIGHT_LAW2: &str =
-    "25138cb246fa3f671a2b6b58b4e2691e2bbe37b49dfde326d6eda408e6f655fd";
+    "ab0afc8b09645ea222eab7b115e4f7b15510819856c85518a1226928a7408385";
 
 const CONTRACT_STANDARD_LAW3: &str =
-    "e49c7bd72ca4b4ce5b07588e29d8863e8ea52cac144d3e538c41de860a837288";
+    "4ab825c3963cabeae128909bd2c784440c7638780fd5085d9cdbe7f4351dcec1";
 const CONTRACT_SAME_AS_TIGHT_LAW3: &str =
-    "2968a11b9699c769e4bed3810879c912534271fef8cf31a7533278c82413db63";
+    "3bf219d9ecd34e58ced8ae4c438ffe634cc3b1773dab2ac553ff2f645eb482b1";
 
 const CONTRACT_STANDARD_LAW4: &str =
-    "292d56f1fb7bd02d0b36221bcc839bf9085fd7270085d97792c4aae6f8e185b3";
+    "e968272006d0796eb5aafd11e6e0edc1d23aa700ff6cccca6e102b826e589e3f";
 const CONTRACT_SAME_AS_TIGHT_LAW4: &str =
-    "ba13fc3ab4a365e31f394f5bbc56a5dfb3fff45f4c22bd93735ff52066fbe402";
+    "65008c63584b61fc31a1997bbcd29a062d5af09e8c5cfff4455e822da0cb8503";
 
 const CONTRACT_STANDARD_LAW5: &str =
-    "c82362e7656c3f76efc143547b62756ef023443855d0d5e5f39c1717529ac404";
+    "320e9fc64b3fcd8cc4ce2312cbbf4e77749e9ef06a1c2f901bb7e275d7116c96";
 const CONTRACT_SAME_AS_TIGHT_LAW5: &str =
-    "baa24c4727f00c9fdffdae096a111215a28f0cb0d6982c988f1d6e3374c07a18";
+    "3be03df140d32ddab062bfe300ccd88a945383fd50d0822316e645ce348e07e2";
 
 fn golden_program(name: &str) -> Program {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
