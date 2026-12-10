@@ -253,6 +253,12 @@ pub enum BindExpr {
     /// The evaluator checks string operands and the language tag and owns
     /// literal encoding. Both operands remain visible to static analysis.
     StrLang(Box<BindExpr>, Box<BindExpr>),
+    /// `xsd:boolean(value)` — Boolean datatype conversion under the selected
+    /// evaluator contract. This differs from effective Boolean value and from
+    /// materializing a predicate result. The evaluator owns supported source
+    /// datatypes, lexical validation and result encoding; undefined conversion
+    /// remains inside its enclosing scalar expression.
+    CastBoolean(Box<BindExpr>),
 }
 
 impl BindExpr {
@@ -309,6 +315,7 @@ impl BindExpr {
             | Self::Lang(inner)
             | Self::Iri(inner)
             | Self::Datatype(inner)
+            | Self::CastBoolean(inner)
             | Self::BNode(inner) => inner.collect_variables(out),
             Self::If {
                 condition,

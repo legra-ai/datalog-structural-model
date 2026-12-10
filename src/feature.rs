@@ -101,6 +101,8 @@ pub enum BindingKind {
     StrDt,
     /// Construct a literal with a language tag.
     StrLang,
+    /// Convert a value to the Boolean datatype.
+    CastBoolean,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -153,6 +155,7 @@ impl BindingKind {
         Self::Datatype,
         Self::StrDt,
         Self::StrLang,
+        Self::CastBoolean,
     ];
 }
 impl BindExpr {
@@ -208,6 +211,7 @@ impl BindExpr {
             Self::Datatype(..) => BindingKind::Datatype,
             Self::StrDt(..) => BindingKind::StrDt,
             Self::StrLang(..) => BindingKind::StrLang,
+            Self::CastBoolean(..) => BindingKind::CastBoolean,
         }
     }
 }
