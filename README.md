@@ -634,3 +634,13 @@ Casting reads no clock and inserts no implicit timezone. Nested clock operands
 still remain visible to conservative analysis. Together with the numeric,
 string and Boolean casts, this completes representation of the seven primitive
 constructor targets in the SPARQL 1.1 table; it does not certify their execution.
+
+### Integer division, remainder and unary plus
+
+`BindExpr::IntegerDiv`, `Mod` and `Pos` record separate arithmetic operations
+and exact capabilities. Integer division produces an integer quotient;
+remainder and unary plus retain their distinct arithmetic contracts. Ordinary
+`Div`, `Neg` or `Term` support does not admit these operations. Evaluators own
+supported datatypes, precision, special values, undefined results and encoding
+under the [arithmetic operator contracts](https://www.w3.org/TR/xpath-functions-31/#op.numeric).
+Operands retain nested scalar context; validation does not execute arithmetic.

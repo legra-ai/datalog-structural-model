@@ -27,6 +27,7 @@ def test_vectors(directory, target, environment):
          "--test", "literal_construction",
          "--test", "boolean_cast",
          "--test", "datetime_cast",
+         "--test", "arithmetic_operators",
          "--", "--nocapture", "--test-threads=1"],
         cwd=directory, env=environment, check=True,
     )

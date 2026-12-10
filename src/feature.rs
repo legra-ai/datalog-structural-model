@@ -105,6 +105,12 @@ pub enum BindingKind {
     CastBoolean,
     /// Convert a value to the date-time datatype.
     CastDateTime,
+    /// Integer quotient of two operands.
+    IntegerDiv,
+    /// Numeric remainder.
+    Mod,
+    /// Unary arithmetic plus.
+    Pos,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -159,6 +165,9 @@ impl BindingKind {
         Self::StrLang,
         Self::CastBoolean,
         Self::CastDateTime,
+        Self::IntegerDiv,
+        Self::Mod,
+        Self::Pos,
     ];
 }
 impl BindExpr {
@@ -216,6 +225,9 @@ impl BindExpr {
             Self::StrLang(..) => BindingKind::StrLang,
             Self::CastBoolean(..) => BindingKind::CastBoolean,
             Self::CastDateTime(..) => BindingKind::CastDateTime,
+            Self::IntegerDiv(..) => BindingKind::IntegerDiv,
+            Self::Mod(..) => BindingKind::Mod,
+            Self::Pos(..) => BindingKind::Pos,
         }
     }
 }
