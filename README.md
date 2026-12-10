@@ -612,3 +612,14 @@ Licensed under either of:
 - MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
 at your option.
+
+### Boolean datatype conversion
+
+`BindExpr::CastBoolean(operand)` records Boolean datatype conversion with its
+own `BindingKind::CastBoolean` capability. It retains nested scalar context and
+is distinct from `Boolean` predicate materialization and `If` effective Boolean
+value. Testing a nonempty string and converting its lexical value to a Boolean
+are different operations. The selected evaluator owns admissible source
+datatypes, lexical validation and Boolean term encoding under its
+[constructor contract](https://www.w3.org/TR/sparql11-query/#FunctionMapping).
+The model does not execute conversions or establish datatype value membership.
