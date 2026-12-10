@@ -6,8 +6,8 @@ use super::{
     sink::PreimageSink,
 };
 use crate::{
-    AggregateBody, Aggregator, Atom, ConstantSymbol, HeadConjunction, Literal, PredicateSymbol,
-    Program, Rule, RuleHead, Term, VariableSymbol,
+    AggregateBody, AggregateComputation, Aggregator, Atom, ConstantSymbol, HeadConjunction,
+    KeyedAggregator, Literal, PredicateSymbol, Program, Rule, RuleHead, Term, VariableSymbol,
 };
 
 /// Leading count of every non-atomic head. An atomic head starts with its
@@ -140,7 +140,8 @@ impl CanonicalPreimage for Literal {
                 expr.write_preimage(sink);
             }
             Self::Aggregate(body) => {
-                sink.tag(4);
+                // Tag 4 is retired with the replaced single-variable aggregate shape.
+                sink.tag(5);
                 body.write_preimage(sink);
             }
         }
@@ -173,8 +174,7 @@ impl CanonicalPreimage for Aggregator {
 impl CanonicalPreimage for AggregateBody {
     fn write_preimage(&self, sink: &mut PreimageSink) {
         self.result_var.write_preimage(sink);
-        self.aggregator.write_preimage(sink);
-        self.input_var.write_preimage(sink);
+        self.computation.write_preimage(sink);
         VariableSymbol::write_sequence(&self.group_by, sink);
         Literal::write_sequence(&self.inner_body, sink);
     }
@@ -189,5 +189,41 @@ impl Program {
     #[must_use]
     pub fn digest(&self) -> ProgramDigest {
         DomainDigest::digest(self)
+    }
+}
+
+impl CanonicalPreimage for AggregateComputation {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        match self {
+            Self::Fold { aggregator, input } => {
+                sink.tag(0);
+                aggregator.write_preimage(sink);
+                input.write_preimage(sink);
+            }
+            Self::Keyed {
+                aggregator,
+                value,
+                key,
+            } => {
+                sink.tag(1);
+                aggregator.write_preimage(sink);
+                value.write_preimage(sink);
+                key.write_preimage(sink);
+            }
+        }
+    }
+}
+impl CanonicalPreimage for KeyedAggregator {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        sink.tag(match self {
+            Self::MinArgMinAll => 0,
+            Self::MinArgMinDistinct => 1,
+            Self::MaxArgMinAll => 2,
+            Self::MaxArgMinDistinct => 3,
+            Self::MinArgMaxAll => 4,
+            Self::MinArgMaxDistinct => 5,
+            Self::MaxArgMaxAll => 6,
+            Self::MaxArgMaxDistinct => 7,
+        });
     }
 }

@@ -24,6 +24,7 @@ def test_vectors(directory, target, environment):
          "--test", "term_identity",
          "--test", "expression_composition",
          "--test", "aggregate_extrema",
+         "--test", "keyed_aggregate",
          "--", "--nocapture", "--test-threads=1"],
         cwd=directory, env=environment, check=True,
     )

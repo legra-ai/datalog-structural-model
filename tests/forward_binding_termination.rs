@@ -86,20 +86,27 @@ fn acyclic_forward_bindings_retain_their_invention_depth() {
 #[test]
 fn aggregate_inner_forward_bindings_feed_exported_values() {
     for group_key in [false, true] {
-        let aggregate = AggregateBody {
-            result_var: VariableSymbol::new("fold"),
-            aggregator: Aggregator::CountAll,
-            input_var: VariableSymbol::new(if group_key { "x" } else { "generated" }),
-            group_by: if group_key {
-                vec![VariableSymbol::new("generated")]
-            } else {
-                vec![]
-            },
-            inner_body: vec![
-                increment("x", "generated"),
-                Literal::Positive(atom("p", vec![var("x")])),
-            ],
-        };
+        let aggregate =
+            AggregateBody {
+                result_var: VariableSymbol::new("fold"),
+                computation: datalog_structural_model::AggregateComputation::Fold {
+                    aggregator: Aggregator::CountAll,
+                    input: datalog_structural_model::BindExpr::Term(
+                        datalog_structural_model::Term::Variable(VariableSymbol::new(
+                            if group_key { "x" } else { "generated" },
+                        )),
+                    ),
+                },
+                group_by: if group_key {
+                    vec![VariableSymbol::new("generated")]
+                } else {
+                    vec![]
+                },
+                inner_body: vec![
+                    increment("x", "generated"),
+                    Literal::Positive(atom("p", vec![var("x")])),
+                ],
+            };
         let value = program(
             "q",
             vec![

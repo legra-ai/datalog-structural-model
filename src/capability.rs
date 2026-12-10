@@ -1,5 +1,5 @@
 //! Finite sets of explicitly supported Datalog language features.
-use crate::{Aggregator, BindingKind, FilterKind, HeadForm};
+use crate::{Aggregator, BindingKind, FilterKind, HeadForm, KeyedAggregator};
 use std::collections::BTreeSet;
 
 /// A language feature required by a rule program.
@@ -28,6 +28,8 @@ pub enum DatalogFeature {
     DisjunctiveHeads,
     /// Falsum heads: inconsistency constraints.
     InconsistencyConstraints,
+    /// An exact paired value/key aggregate operation.
+    KeyedAggregate(KeyedAggregator),
 }
 
 /// Language feature set. This describes a contract; it does not certify an engine.
@@ -75,6 +77,9 @@ impl DatalogCapabilities {
         }
         for &kind in Aggregator::ALL {
             result.0.insert(DatalogFeature::Aggregate(kind));
+        }
+        for &kind in KeyedAggregator::ALL {
+            result.0.insert(DatalogFeature::KeyedAggregate(kind));
         }
         result
     }

@@ -19,8 +19,12 @@ fn program(result: &str) -> Program {
             },
             vec![Literal::Aggregate(AggregateBody {
                 result_var: VariableSymbol::new(result),
-                aggregator: Aggregator::CountDistinct,
-                input_var: VariableSymbol::new("amount"),
+                computation: datalog_structural_model::AggregateComputation::Fold {
+                    aggregator: Aggregator::CountDistinct,
+                    input: datalog_structural_model::BindExpr::Term(
+                        datalog_structural_model::Term::Variable(VariableSymbol::new("amount")),
+                    ),
+                },
                 group_by: vec![VariableSymbol::new("dept")],
                 inner_body: vec![Literal::Positive(Atom {
                     predicate: PredicateSymbol::new("salary"),

@@ -72,8 +72,10 @@ pub(super) fn agg_body_with_inner(
 ) -> AggregateBody {
     AggregateBody {
         result_var: VariableSymbol::new(result),
-        aggregator,
-        input_var: VariableSymbol::new(input),
+        computation: crate::AggregateComputation::Fold {
+            aggregator,
+            input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new(input))),
+        },
         group_by: group_by.into_iter().map(VariableSymbol::new).collect(),
         inner_body,
     }

@@ -176,7 +176,7 @@ impl Rule {
     /// Safety check for [`Literal::Aggregate`]; reports the first offending
     /// aggregate.
     ///
-    /// 1. `input_var` and every `group_by` key are bound by the inner body.
+    /// 1. Computation variables and every `group_by` key are bound by the inner body.
     /// 2. `result_var` is fresh relative to positive body atoms, `BIND`
     ///    outputs, previous aggregate exports, and this aggregate's group keys.
     /// 3. Inner-body literals satisfy the outer per-kind safety rules.
@@ -197,9 +197,12 @@ impl Rule {
             };
             let inner_bound = agg.inner_bound_variables();
             let mut errors: BTreeSet<VariableSymbol> = BTreeSet::new();
-            if !inner_bound.contains(&agg.input_var) {
-                errors.insert(agg.input_var.clone());
-            }
+            errors.extend(
+                agg.computation
+                    .variables()
+                    .difference(&inner_bound)
+                    .cloned(),
+            );
             for key in &agg.group_by {
                 if !inner_bound.contains(key) {
                     errors.insert(key.clone());

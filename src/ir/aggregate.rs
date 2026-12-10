@@ -23,6 +23,7 @@
 
 use std::collections::BTreeSet;
 
+use super::aggregate_computation::AggregateComputation;
 use super::literal::Literal;
 use super::symbols::VariableSymbol;
 
@@ -220,8 +221,7 @@ impl Aggregator {
 ///
 /// Semantically equivalent to a SPARQL `Group { ... } over { ... }`
 /// projection: evaluate `inner_body` as a sub-query, group the
-/// results by `group_by`, fold each group's `input_var` values
-/// with `aggregator`, and bind the per-group result to
+/// results by `group_by`, evaluate `computation` in each group, and bind the per-group result to
 /// `result_var`. The aggregate then participates in the outer
 /// rule body as if `result_var` were produced by a positive
 /// atom that ranges over the per-group results.
@@ -232,9 +232,9 @@ impl Aggregator {
 /// outputs inside the inner body bind variables that are visible
 /// only within the aggregation. Only `group_by` and the computed
 /// `result_var` are exported to the outer rule. The input value
-/// remains local unless `input_var` is also a grouping key. Concretely:
+/// remains local unless its variable is also a grouping key. Concretely:
 ///
-/// - `group_by` and `input_var` MUST be bound by some positive atom or `BIND`
+/// - `group_by` and every computation operand variable MUST be bound by some positive atom or `BIND`
 ///   inside `inner_body`.
 /// - `result_var` MUST be fresh relative to outer positive-atom variables,
 ///   outer `BIND` outputs, earlier aggregate exports, and this aggregate's
@@ -259,11 +259,8 @@ pub struct AggregateBody {
     /// The variable that receives the per-group aggregate
     /// result.
     pub result_var: VariableSymbol,
-    /// Which aggregator to apply.
-    pub aggregator: Aggregator,
-    /// The variable whose values are folded into the aggregate
-    /// (the "input expression" in SPARQL terms).
-    pub input_var: VariableSymbol,
+    /// Typed unary or paired expression computation in the inner scope.
+    pub computation: AggregateComputation,
     /// Group-by keys. The aggregator runs once per distinct
     /// tuple of `group_by` values; an empty `group_by`
     /// collapses every inner-body binding into a single group.
@@ -280,7 +277,7 @@ impl AggregateBody {
     /// Variables bound by the inner body — every variable a
     /// positive inner atom binds, plus every `BIND`'s output
     /// variable. Used by safety analysis to verify that
-    /// `input_var` and `group_by` are sourced from the inner
+    /// computation operand variables and `group_by` are sourced from the inner
     /// body and that inner negation / filter / bind references
     /// stay within the inner scope.
     #[must_use]

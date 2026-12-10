@@ -1,6 +1,7 @@
 //! Datalog intermediate representation.
 
 mod aggregate;
+mod aggregate_computation;
 mod atom;
 mod bind;
 mod equality_mode;
@@ -8,6 +9,7 @@ mod error;
 mod filter;
 mod ground;
 mod head;
+mod keyed_aggregate;
 mod literal;
 mod program;
 mod rule;
@@ -23,6 +25,7 @@ pub(crate) mod walk;
 mod tests;
 
 pub use aggregate::{AggregateBody, AggregateFunction, AggregateMultiplicity, Aggregator};
+pub use aggregate_computation::AggregateComputation;
 pub use atom::Atom;
 pub use bind::BindExpr;
 pub use equality_mode::EqualityMode;
@@ -33,6 +36,7 @@ pub use head::{
     EmptyHeadCollection, ExistentialVariables, HeadCollectionKind, HeadConjunction,
     HeadDisjunction, HeadForm, RuleHead,
 };
+pub use keyed_aggregate::{KeyedAggregateFunction, KeyedAggregator};
 pub use literal::Literal;
 pub use program::Program;
 pub use rule::Rule;

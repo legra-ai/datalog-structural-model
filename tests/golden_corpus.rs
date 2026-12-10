@@ -70,8 +70,12 @@ fn aggregate() -> Program {
         atom("payroll", vec![var("dept"), var("total")]),
         vec![Literal::Aggregate(AggregateBody {
             result_var: VariableSymbol::new("total"),
-            aggregator: Aggregator::SumAll,
-            input_var: VariableSymbol::new("sal"),
+            computation: datalog_structural_model::AggregateComputation::Fold {
+                aggregator: Aggregator::SumAll,
+                input: datalog_structural_model::BindExpr::Term(
+                    datalog_structural_model::Term::Variable(VariableSymbol::new("sal")),
+                ),
+            },
             group_by: vec![VariableSymbol::new("dept")],
             inner_body: vec![Literal::Positive(atom(
                 "salary",
