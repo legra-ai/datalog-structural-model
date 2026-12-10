@@ -353,14 +353,17 @@ assert_eq!(select.variables().len(), 2);
 Operand variables must be bound within the aggregate. Group keys and result
 freshness retain their scope rules. Validation, checked JSON/Postcard decoding,
 feature discovery, structural limits and conservative clock analysis inspect
-all operands. Aggregation remains unavailable in `SameAs` mode.
+all operands. Aggregation remains unavailable in `SameAs` mode. Scalar-fold
+source analysis agrees with an explicit inner binding; paired analysis retains
+both operand origins. These checks use the existing conservative law-5 graph,
+without claiming that their runtime computations are equivalent.
 
 This is a breaking source/transport shape change: update aggregate constructors
-and serialized documents; there is no compatibility reader. The previous
-canonical aggregate frame tag 4 is retired; the typed computation uses frame 5
-with separate unary/paired identities. Aggregate program and contract digests
-change, while nonaggregate programs and exact unary operator tags retain their
-meanings. This model defines representation and validation, not execution of
+and serialized documents; there is no compatibility reader. The changed
+canonical encoding uses `program-digest/v2`, with separate unary/paired
+computation identities. All program digests and derived contract digests change.
+Ground-term identities, nonaggregate transport bytes and exact unary operator
+tags retain their meanings. This model defines representation and validation, not execution of
 folds or paired selection. Row-count syntax and shared multi-projection
 aggregate groups remain separate model work.
 
@@ -457,7 +460,7 @@ from a Serde encoding, so JSON, Postcard and in-memory construction of the same
 program give the same digest.
 
 The preimage starts with the versioned domain tag
-`datalog-structural-model/program-digest/v1`, then writes fields in a fixed
+`datalog-structural-model/program-digest/v2`, then writes fields in a fixed
 order. Every text field and every sequence is prefixed with its length as a
 `u64` little-endian value, and every enum variant writes its own tag byte. As a
 result:

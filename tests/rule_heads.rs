@@ -151,23 +151,23 @@ fn falsum_is_distinct_from_every_other_head() {
 const HEAD_DIGESTS: [(HeadForm, &str); 5] = [
     (
         HeadForm::Atomic,
-        "e205fc03d7ab0dfbaa333bf651cd334514f262d51d4b18e3c17413cc4cd43076",
+        "2d9f124e11005f6388741ec4c80b071860d78bc96ed0f9fd5921cbe6421f32cc",
     ),
     (
         HeadForm::Conjunctive,
-        "388da84428236a16a94936503cc152d883d93488caaf2b12ac031ee65da554d9",
+        "767470f20ed2ce421b56b379db988a35160c92b4f5dd53d22d403335a6105caa",
     ),
     (
         HeadForm::Existential,
-        "97e6f49ff82140e1fca1842e7033463dff2e77fb6c0e441324a698942056ea72",
+        "6b94a4ecdeea0a265c41694ebc522031978514bd3123f7f0dc7275bdc3dff00d",
     ),
     (
         HeadForm::Disjunctive,
-        "0e1393d2261e284318395e33e1d68a99b6045679dcd7ffcc0814170672812ec9",
+        "fc019cf2585a66be6ffcadde85d141cdcb1c65d13877c3369adf03c0ce534f32",
     ),
     (
         HeadForm::Inconsistency,
-        "d9699ab438fbe73f76edab356da57aedf82d8d1a3c50eb38fa8656e48cadb044",
+        "fb55e0d7f2f0f63c2e1040f3c04d7f669da4624cf02772c178b74176747b084d",
     ),
 ];
 

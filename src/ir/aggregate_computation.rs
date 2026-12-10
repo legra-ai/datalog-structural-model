@@ -31,6 +31,7 @@ impl AggregateComputation {
     /// All operand variables, local to the aggregate's inner scope.
     #[must_use]
     pub fn variables(&self) -> BTreeSet<VariableSymbol> {
+        // bounded: variables of one finite authored aggregate computation.
         self.operands().flat_map(BindExpr::variables).collect()
     }
     pub(crate) fn operands(&self) -> impl Iterator<Item = &BindExpr> {

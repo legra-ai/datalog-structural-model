@@ -18,8 +18,16 @@
         {
           "Aggregate": {
             "result_var": "total",
-            "aggregator": "SumAll",
-            "input_var": "sal",
+            "computation": {
+              "Fold": {
+                "aggregator": "SumAll",
+                "input": {
+                  "Term": {
+                    "Variable": "sal"
+                  }
+                }
+              }
+            },
             "group_by": [
               "dept"
             ],

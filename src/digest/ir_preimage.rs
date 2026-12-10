@@ -17,7 +17,7 @@ use crate::{
 const NON_ATOMIC_HEAD: u64 = u64::MAX;
 
 impl DomainDigest for Program {
-    const DOMAIN: &'static str = "datalog-structural-model/program-digest/v1";
+    const DOMAIN: &'static str = "datalog-structural-model/program-digest/v2";
     type Output = ProgramDigest;
 }
 
@@ -140,8 +140,7 @@ impl CanonicalPreimage for Literal {
                 expr.write_preimage(sink);
             }
             Self::Aggregate(body) => {
-                // Tag 4 is retired with the replaced single-variable aggregate shape.
-                sink.tag(5);
+                sink.tag(4);
                 body.write_preimage(sink);
             }
         }

@@ -40,9 +40,12 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
         let feature = DatalogFeature::Aggregate(operator(operation));
         let supported = [Aggregator::CountAll, Aggregator::MinAll, Aggregator::MaxAll]
             .into_iter()
-            .fold(DatalogCapabilities::positive(), |caps, op| {
-                caps.with(DatalogFeature::Aggregate(op))
-            });
+            .fold(
+                DatalogCapabilities::positive().with(DatalogFeature::Binding(
+                    datalog_structural_model::BindingKind::Term,
+                )),
+                |caps, op| caps.with(DatalogFeature::Aggregate(op)),
+            );
         let p = program(operation);
         match p.validate_for(&DatalogProfile::new(supported, EqualityMode::Default)) {
             Err(ProfileCheckError::Unsupported(error)) => assert_eq!(
@@ -52,7 +55,11 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
             result => panic!("expected exact aggregate admission rejection: {result:?}"),
         }
         p.validate_for(&DatalogProfile::new(
-            DatalogCapabilities::positive().with(feature),
+            DatalogCapabilities::positive()
+                .with(DatalogFeature::Binding(
+                    datalog_structural_model::BindingKind::Term,
+                ))
+                .with(feature),
             EqualityMode::Default,
         ))
         .unwrap();
@@ -138,23 +145,23 @@ fn new_function_and_multiplicity_tags_append_after_existing_operations() {
 
 #[test]
 fn independent_fixed_width_extremum_count_digest_vectors_are_frozen() {
-    // Independent encoder reproduced the historical CountDistinct vector first.
+    // Independent encoder reproduced the v1 controls before producing v2 vectors.
     for (name, expected) in [
         (
             "CountMinAll",
-            "b8c601a86a9926a36aed6dcd6af4b435748d65624446474753667c998868fbd6",
+            "37db8d1d368dbbb2b01b305374cabb118d026215bed37218836be903de06b0d1",
         ),
         (
             "CountMinDistinct",
-            "6d5aa045e25ae0bace43fefa5915cb7ab6ebc8fccba940c565c8d6dba30dd217",
+            "c3f9c8bd80367225168a7ab25dc73a7b2d7fe87f452b901f261a209f7f76710a",
         ),
         (
             "CountMaxAll",
-            "1b5854c9c726184ee8e464699e39ef546e83d1bb11a7d6bfe1258de987558ea1",
+            "e60db079eab36f14416516080d61594eb49d695dcfde24aa4f48ba83440cade9",
         ),
         (
             "CountMaxDistinct",
-            "94493479ca9534bdad7b11db55f39402b69f54e7e0c02103bcde05a191126513",
+            "f934fd264de34feb2890463d7590388dd936ecac62ee0e4e8aab3e760f92ccd7",
         ),
     ] {
         assert_eq!(program(name).digest().to_string(), expected);
@@ -162,9 +169,9 @@ fn independent_fixed_width_extremum_count_digest_vectors_are_frozen() {
 }
 
 #[test]
-fn existing_count_identity_remains_unchanged() {
+fn count_identity_uses_the_current_computation_schema() {
     assert_eq!(
         program("CountDistinct").digest().to_string(),
-        "866325d25b24af0fd2b56d82efcab9f9113be735fdd23bf45179ca1b68203136"
+        "6cd878a6e88a05b2d127f8058e81b083617f614f392558cd42044355b8c3375d"
     );
 }
