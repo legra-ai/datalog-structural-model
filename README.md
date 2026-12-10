@@ -623,3 +623,14 @@ are different operations. The selected evaluator owns admissible source
 datatypes, lexical validation and Boolean term encoding under its
 [constructor contract](https://www.w3.org/TR/sparql11-query/#FunctionMapping).
 The model does not execute conversions or establish datatype value membership.
+
+### Date-time datatype conversion
+
+`BindExpr::CastDateTime(operand)` records date-time datatype conversion with its
+own `BindingKind::CastDateTime` capability. The evaluator owns supported source
+datatypes, lexical validation, timezone treatment and result encoding under its
+[constructor contract](https://www.w3.org/TR/sparql11-query/#FunctionMapping).
+Casting reads no clock and inserts no implicit timezone. Nested clock operands
+still remain visible to conservative analysis. Together with the numeric,
+string and Boolean casts, this completes representation of the seven primitive
+constructor targets in the SPARQL 1.1 table; it does not certify their execution.

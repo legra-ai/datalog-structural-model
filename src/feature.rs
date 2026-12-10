@@ -103,6 +103,8 @@ pub enum BindingKind {
     StrLang,
     /// Convert a value to the Boolean datatype.
     CastBoolean,
+    /// Convert a value to the date-time datatype.
+    CastDateTime,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -156,6 +158,7 @@ impl BindingKind {
         Self::StrDt,
         Self::StrLang,
         Self::CastBoolean,
+        Self::CastDateTime,
     ];
 }
 impl BindExpr {
@@ -212,6 +215,7 @@ impl BindExpr {
             Self::StrDt(..) => BindingKind::StrDt,
             Self::StrLang(..) => BindingKind::StrLang,
             Self::CastBoolean(..) => BindingKind::CastBoolean,
+            Self::CastDateTime(..) => BindingKind::CastDateTime,
         }
     }
 }
