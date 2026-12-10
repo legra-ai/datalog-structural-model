@@ -259,6 +259,12 @@ pub enum BindExpr {
     /// datatypes, lexical validation and result encoding; undefined conversion
     /// remains inside its enclosing scalar expression.
     CastBoolean(Box<BindExpr>),
+    /// `xsd:dateTime(value)` — date-time datatype conversion under the selected
+    /// evaluator contract. The evaluator owns admissible source datatypes,
+    /// lexical validation, timezone semantics and result encoding. This neither
+    /// reads a clock nor chooses a timezone; undefined conversion remains in
+    /// its enclosing scalar expression.
+    CastDateTime(Box<BindExpr>),
 }
 
 impl BindExpr {
@@ -316,6 +322,7 @@ impl BindExpr {
             | Self::Iri(inner)
             | Self::Datatype(inner)
             | Self::CastBoolean(inner)
+            | Self::CastDateTime(inner)
             | Self::BNode(inner) => inner.collect_variables(out),
             Self::If {
                 condition,

@@ -216,7 +216,7 @@ impl BindExpr {
             Self::BNode(a0) => {
                 a0.walk(visitor);
             }
-            Self::Datatype(a0) | Self::CastBoolean(a0) => a0.walk(visitor),
+            Self::Datatype(a0) | Self::CastBoolean(a0) | Self::CastDateTime(a0) => a0.walk(visitor),
             Self::StrDt(left, right) | Self::StrLang(left, right) => {
                 left.walk(visitor);
                 right.walk(visitor);

@@ -30,6 +30,7 @@ def test_vectors(directory, target, environment):
          "--test", "datatype_binding",
          "--test", "literal_construction",
          "--test", "boolean_cast",
+         "--test", "datetime_cast",
          "--", "--nocapture", "--test-threads=1"]
     summary = re.compile(
         r"^test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored; "

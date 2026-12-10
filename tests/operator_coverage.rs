@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 49] {
+fn binding_cases() -> [BindExpr; 50] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -94,6 +94,7 @@ fn binding_cases() -> [BindExpr; 49] {
         BindExpr::StrDt(expr(), expr()),
         BindExpr::StrLang(expr(), expr()),
         BindExpr::CastBoolean(expr()),
+        BindExpr::CastDateTime(expr()),
     ]
 }
 fn filter_cases() -> [BuiltinFilter; 19] {
