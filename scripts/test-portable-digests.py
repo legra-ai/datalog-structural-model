@@ -25,7 +25,7 @@ def test_vectors(directory, target, environment):
          "--test", "expression_composition",
          "--test", "datatype_binding",
          "--test", "literal_construction",
-        "boolean_cast",
+         "--test", "boolean_cast",
          "--", "--nocapture", "--test-threads=1"],
         cwd=directory, env=environment, check=True,
     )
