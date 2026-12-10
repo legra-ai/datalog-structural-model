@@ -22,8 +22,12 @@ fn atom(predicate: &str, names: &[&str]) -> Atom {
 fn aggregate(result: &str, groups: &[&str]) -> Literal {
     Literal::Aggregate(AggregateBody {
         result_var: variable(result),
-        aggregator: Aggregator::CountDistinct,
-        input_var: variable("value"),
+        computation: datalog_structural_model::AggregateComputation::Fold {
+            aggregator: Aggregator::CountDistinct,
+            input: datalog_structural_model::BindExpr::Term(
+                datalog_structural_model::Term::Variable(variable("value")),
+            ),
+        },
         group_by: groups.iter().map(|name| variable(name)).collect(),
         inner_body: vec![Literal::Positive(atom("input", &["group", "value"]))],
     })

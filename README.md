@@ -317,16 +317,52 @@ inputs `[1, 1, 2]`, counting minimum occurrences retains both copies in the
 or maximum capabilities does not admit these operations. Evaluators own the
 comparison, distinct-value identity, and undefined-input rules, as for the
 existing extrema operations. The model does not evaluate these counts or
-establish empty-group behavior. Existing operation tags and digests remain
-unchanged; exhaustive aggregate matches must handle the appended variants.
+establish empty-group behavior. Exact operator tags remain unchanged; exhaustive
+aggregate matches must handle the appended variants.
 
-Migration is explicit: the former `Count` operation becomes `CountDistinct`;
-`Sum`, `Min`, `Max`, and `Avg` become their `All` variants. Unqualified JSON
-operator names are rejected. Existing Postcard tags and program digest
-meanings remain unchanged; new multiplicities use new tags. Update source
-constructors, exhaustive evaluator matches, and JSON documents before adopting
-this model version. Support for `COUNT(*)`, tuple-valued counts and empty groups
-remains outside this aggregate input-variable contract.
+### Typed aggregate computations
+
+`AggregateBody::computation` replaces the `aggregator` and `input_var` fields.
+`AggregateComputation::Fold` owns an exact unary operation and one `BindExpr`.
+`AggregateComputation::Keyed` owns an exact paired operation, a value expression
+and a key expression. Both operands are evaluated within the inner scope and
+remain inside the aggregate: hoisting a fallible payload into `BIND` can remove
+a row before key selection and change the result.
+
+`KeyedAggregateFunction` selects `MinArgMin`, `MaxArgMin`, `MinArgMax` or
+`MaxArgMax`; `KeyedAggregator` records each function with `All` or `Distinct`
+input multiplicity. Key selection happens first; value selection considers its
+ties. Distinctness applies to evaluated value/key pairs under the evaluator's
+identity contract. The evaluator owns ordering, undefined results and encoding.
+Declaring ordinary minima, maxima or their counts does not admit paired
+selection: it requires the exact `DatalogFeature::KeyedAggregate` capability.
+Every nested operand operation also requires its own capability.
+
+```rust
+use datalog_structural_model::{
+    AggregateComputation, BindExpr, KeyedAggregator, Term, VariableSymbol,
+};
+let select = AggregateComputation::Keyed {
+    aggregator: KeyedAggregator::MinArgMaxAll,
+    value: BindExpr::Term(Term::Variable(VariableSymbol::new("name"))),
+    key: BindExpr::Term(Term::Variable(VariableSymbol::new("score"))),
+};
+assert_eq!(select.variables().len(), 2);
+```
+
+Operand variables must be bound within the aggregate. Group keys and result
+freshness retain their scope rules. Validation, checked JSON/Postcard decoding,
+feature discovery, structural limits and conservative clock analysis inspect
+all operands. Aggregation remains unavailable in `SameAs` mode.
+
+This is a breaking source/transport shape change: update aggregate constructors
+and serialized documents; there is no compatibility reader. The previous
+canonical aggregate frame tag 4 is retired; the typed computation uses frame 5
+with separate unary/paired identities. Aggregate program and contract digests
+change, while nonaggregate programs and exact unary operator tags retain their
+meanings. This model defines representation and validation, not execution of
+folds or paired selection. Row-count syntax and shared multi-projection
+aggregate groups remain separate model work.
 
 ## Termination: weak acyclicity
 

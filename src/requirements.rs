@@ -1,6 +1,9 @@
 //! Exhaustive nested feature discovery, independent of evaluation.
 use crate::ir::walk::Visitor;
-use crate::{BindExpr, DatalogCapabilities, DatalogFeature, FilterKind, Literal, Program, Term};
+use crate::{
+    AggregateComputation, BindExpr, DatalogCapabilities, DatalogFeature, FilterKind, Literal,
+    Program, Term,
+};
 #[derive(Default)]
 struct Requirements(DatalogCapabilities);
 impl Visitor for Requirements {
@@ -20,9 +23,14 @@ impl Visitor for Requirements {
     fn literal(&mut self, literal: &Literal) {
         match literal {
             Literal::Negative(_) => self.0.insert(DatalogFeature::StratifiedNegation),
-            Literal::Aggregate(aggregate) => self
-                .0
-                .insert(DatalogFeature::Aggregate(aggregate.aggregator)),
+            Literal::Aggregate(aggregate) => self.0.insert(match &aggregate.computation {
+                AggregateComputation::Fold { aggregator, .. } => {
+                    DatalogFeature::Aggregate(*aggregator)
+                }
+                AggregateComputation::Keyed { aggregator, .. } => {
+                    DatalogFeature::KeyedAggregate(*aggregator)
+                }
+            }),
             Literal::Positive(_) | Literal::Filter(_) | Literal::Bind { .. } => {}
         }
     }

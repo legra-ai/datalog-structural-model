@@ -157,14 +157,20 @@ impl<'a> VariableSources<'a> {
             let copied: Vec<Source> = inner.of(key).cloned().collect();
             self.origins.entry(key).or_default().extend(copied);
         }
-        if inner.clock_invention(&aggregate.input_var).is_some() {
+        let variables = aggregate.computation.variables();
+        let mut clock = ClockUse::default();
+        for operand in aggregate.computation.operands() {
+            operand.walk(&mut clock);
+        }
+        if clock.0
+            || variables
+                .iter()
+                .any(|var| inner.clock_invention(var).is_some())
+        {
             self.clocked
                 .insert(&aggregate.result_var, InventionKind::Aggregate);
         }
-        let folded: Vec<Source> = inner
-            .of(&aggregate.input_var)
-            .map(|source| source.invented(InventionKind::Aggregate))
-            .collect();
+        let folded = inner.invented_from(&variables, InventionKind::Aggregate);
         self.origins
             .entry(&aggregate.result_var)
             .or_default()

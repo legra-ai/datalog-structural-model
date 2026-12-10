@@ -143,8 +143,16 @@ fn clock_inputs_flow_into_aggregate_results() {
 
 fn aggregate_clock(group_key: bool) -> Program {
     let aggregate = AggregateBody {
-        aggregator: Aggregator::CountDistinct,
-        input_var: VariableSymbol::new(if group_key { "x" } else { "instant" }),
+        computation: datalog_structural_model::AggregateComputation::Fold {
+            aggregator: Aggregator::CountDistinct,
+            input: datalog_structural_model::BindExpr::Term(
+                datalog_structural_model::Term::Variable(VariableSymbol::new(if group_key {
+                    "x"
+                } else {
+                    "instant"
+                })),
+            ),
+        },
         group_by: if group_key {
             vec![VariableSymbol::new("instant")]
         } else {

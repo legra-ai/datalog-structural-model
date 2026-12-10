@@ -148,8 +148,12 @@ fn aggregation_cycle_names_the_inner_literal() {
             atom("total", vec![var("n")]),
             vec![Literal::Aggregate(AggregateBody {
                 result_var: VariableSymbol::new("n"),
-                aggregator: Aggregator::CountDistinct,
-                input_var: VariableSymbol::new("x"),
+                computation: datalog_structural_model::AggregateComputation::Fold {
+                    aggregator: Aggregator::CountDistinct,
+                    input: datalog_structural_model::BindExpr::Term(
+                        datalog_structural_model::Term::Variable(VariableSymbol::new("x")),
+                    ),
+                },
                 group_by: vec![],
                 inner_body: vec![Literal::Positive(atom("total", vec![var("x")]))],
             })],

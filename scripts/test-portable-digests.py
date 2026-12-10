@@ -32,6 +32,7 @@ def test_vectors(directory, target, environment):
          "--test", "boolean_cast",
          "--test", "datetime_cast",
          "--test", "arithmetic_operators",
+         "--test", "keyed_aggregate",
          "--", "--nocapture", "--test-threads=1"]
     summary = re.compile(
         r"^test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored; "

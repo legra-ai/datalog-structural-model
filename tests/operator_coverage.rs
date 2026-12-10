@@ -172,8 +172,12 @@ fn every_aggregate_round_trips_with_nested_requirements() {
     for &aggregator in Aggregator::ALL {
         let aggregate = AggregateBody {
             result_var: VariableSymbol::new("count"),
-            aggregator,
-            input_var: VariableSymbol::new("x"),
+            computation: datalog_structural_model::AggregateComputation::Fold {
+                aggregator,
+                input: datalog_structural_model::BindExpr::Term(
+                    datalog_structural_model::Term::Variable(VariableSymbol::new("x")),
+                ),
+            },
             group_by: vec![],
             inner_body: vec![
                 Literal::Positive(atom()),

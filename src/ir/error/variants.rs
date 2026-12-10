@@ -66,7 +66,7 @@ pub enum ProgramValidationError {
         variables: Vec<VariableSymbol>,
     },
     /// A [`Literal::Aggregate`](crate::Literal::Aggregate) violates
-    /// aggregation safety: unbound `input_var` or group key, non-fresh
+    /// aggregation safety: unbound computation operand variables or group key, non-fresh
     /// `result_var`, or an unsafe inner negation, filter, or `BIND`.
     UnsafeAggregate {
         /// Rule containing the literal.

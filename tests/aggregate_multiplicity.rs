@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 fn aggregate(operator: &str) -> Value {
     json!({
-        "result_var": "out", "aggregator": operator, "input_var": "value",
+        "result_var": "out", "computation": {"Fold": {"aggregator": operator, "input": {"Term": {"Variable": "value"}}}},
         "group_by": [], "inner_body": [{"Positive": {
             "predicate": "input", "terms": [{"Variable": "row"}, {"Variable": "value"}]
         }}]
@@ -215,7 +215,7 @@ fn product_capabilities_require_the_exact_multiplicity() {
 fn product_does_not_bypass_aggregate_scope_validation() {
     for operator in ["ProductAll", "ProductDistinct"] {
         let mut input = serde_json::to_value(program(operator)).unwrap();
-        input["rules"][0]["body"][0]["Aggregate"]["input_var"] =
+        input["rules"][0]["body"][0]["Aggregate"]["computation"]["Fold"]["input"]["Term"]["Variable"] =
             Value::String("unbound".to_owned());
         assert!(serde_json::from_value::<Program>(input).is_err());
 

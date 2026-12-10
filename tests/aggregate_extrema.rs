@@ -10,7 +10,7 @@ const OPERATIONS: [&str; 4] = [
     "CountMaxAll",
     "CountMaxDistinct",
 ];
-const TEMPLATE: &str = r#"{"rules":[{"head":{"Atom":{"predicate":"output","terms":[{"Variable":"out"}]}},"body":[{"Aggregate":{"result_var":"out","aggregator":"OP","input_var":"value","group_by":[],"inner_body":[{"Positive":{"predicate":"input","terms":[{"Variable":"row"},{"Variable":"value"}]}}]}}]}]}"#;
+const TEMPLATE: &str = r#"{"rules":[{"head":{"Atom":{"predicate":"output","terms":[{"Variable":"out"}]}},"body":[{"Aggregate":{"result_var":"out","computation":{"Fold":{"aggregator":"OP","input":{"Term":{"Variable":"value"}}}},"group_by":[],"inner_body":[{"Positive":{"predicate":"input","terms":[{"Variable":"row"},{"Variable":"value"}]}}]}}]}]}"#;
 
 fn program(operation: &str) -> Program {
     serde_json::from_str(&TEMPLATE.replace("OP", operation)).unwrap()
@@ -74,7 +74,14 @@ fn new_counts_keep_aggregate_scope_and_equality_restrictions() {
         let Literal::Aggregate(body) = &mut p.rules[0].body[0] else {
             panic!("expected aggregate")
         };
-        body.input_var = VariableSymbol::new("missing");
+        let datalog_structural_model::AggregateComputation::Fold { input, .. } =
+            &mut body.computation
+        else {
+            panic!("expected unary fold")
+        };
+        *input = datalog_structural_model::BindExpr::Term(
+            datalog_structural_model::Term::Variable(VariableSymbol::new("missing")),
+        );
         assert!(p.validate().is_err());
         assert!(serde_json::from_str::<Program>(&serde_json::to_string(&p).unwrap()).is_err());
         assert!(postcard::from_bytes::<Program>(&postcard::to_allocvec(&p).unwrap()).is_err());

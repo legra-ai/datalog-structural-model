@@ -3,7 +3,7 @@
 use super::support::*;
 
 /// extension — a well-formed aggregate body literal whose
-/// `input_var` and `group_by` are bound by the inner body and
+/// computation operand variables and `group_by` are bound by the inner body and
 /// whose `result_var` is fresh passes validation.
 #[test]
 fn safe_aggregate_passes_validation() {
@@ -24,7 +24,7 @@ fn safe_aggregate_passes_validation() {
     assert!(program.validate().is_ok());
 }
 
-/// extension — `input_var` not produced by the inner body is an
+/// extension — computation operand variables not produced by the inner body is an
 /// `UnsafeAggregate` failure.
 #[test]
 fn unsafe_aggregate_unbound_input_fails_validation() {
