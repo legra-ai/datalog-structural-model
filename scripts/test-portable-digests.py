@@ -3,7 +3,9 @@
 import json
 import os
 import pathlib
+import re
 import subprocess
+import sys
 import tarfile
 import tempfile
 import tomllib
@@ -14,8 +16,7 @@ def test_vectors(directory, target, environment):
     if not runner.is_file():
         raise RuntimeError(f"Missing packaged WASI runner: {runner}")
     runner_config = "target.wasm32-wasip1.runner=" + json.dumps(["node", str(runner)])
-    subprocess.run(
-        ["cargo", "--config", runner_config, "test", "--locked",
+    command = ["cargo", "--config", runner_config, "test", "--locked",
          "--target", "wasm32-wasip1", "--target-dir", str(target),
          "--test", "head_digest_portability", "--test", "ground_digest",
          "--test", "aggregate_multiplicity", "--test", "coalesce_expression",
@@ -24,9 +25,36 @@ def test_vectors(directory, target, environment):
          "--test", "term_identity",
          "--test", "expression_composition",
          "--test", "aggregate_extrema",
-         "--", "--nocapture", "--test-threads=1"],
-        cwd=directory, env=environment, check=True,
+         "--", "--nocapture", "--test-threads=1"]
+    summary = re.compile(
+        r"^test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored; "
+        r"(\d+) measured; (\d+) filtered out;"
     )
+    result_count = 0
+    complete = True
+    # Spool compiler/test output to disk instead of retaining it in memory.
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8") as output:
+        try:
+            subprocess.run(
+                command, cwd=directory, env=environment, check=True,
+                stdout=output, stderr=subprocess.STDOUT, text=True,
+            )
+        finally:
+            output.seek(0)
+            for line in output:
+                sys.stdout.write(line)
+                match = summary.match(line)
+                if match:
+                    passed, failed, ignored, measured, filtered = map(int, match.groups())
+                    result_count += 1
+                    complete = complete and passed > 0 and not any(
+                        (failed, ignored, measured, filtered)
+                    )
+    if result_count != command.count("--test") or not complete:
+        raise RuntimeError(
+            "Every selected portable test target must execute a nonempty, "
+            "successful suite without ignored or filtered tests"
+        )
 
 
 def main():
