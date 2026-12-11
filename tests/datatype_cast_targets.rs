@@ -263,3 +263,32 @@ fn existing_seven_casts_are_positive_controls() {
         verify(&program(expression(name, X), false));
     }
 }
+
+#[test]
+fn independent_datatype_cast_program_identities_are_frozen() {
+    for line in include_str!("golden/datatype_cast_programs.txt").lines() {
+        let (label, expected) = line.split_once(' ').unwrap();
+        let (name, style) = label.split_once('-').unwrap();
+        assert!(NAMES.contains(&name));
+        let operand = match style {
+            "Direct" | "Coalesce" => X.to_owned(),
+            "Undefined" => r#"{"Coalesce":[]}"#.to_owned(),
+            "IriBase" => format!(r#"{{"IriWithBase":[{X},{{"Term":{{"Variable":"y"}}}}]}}"#),
+            _ => panic!("unknown independent cast vector"),
+        };
+        let mut scalar = expression(name, &operand);
+        if style == "Coalesce" {
+            scalar = BindExpr::Coalesce(vec![
+                scalar,
+                BindExpr::Term(Term::Constant(ConstantSymbol::new("fallback"))),
+            ]);
+        }
+        let mut p = program(scalar, false);
+        let RuleHead::Atom(head) = &mut p.rules[0].head else {
+            panic!("atomic head")
+        };
+        head.terms.pop();
+        assert_eq!(p.digest().to_string(), expected, "{label}");
+        verify(&p);
+    }
+}
