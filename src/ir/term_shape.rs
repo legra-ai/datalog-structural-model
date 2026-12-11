@@ -52,7 +52,7 @@ impl Term {
         in_body: bool,
         limits: &ValidationLimits,
     ) -> Option<(TermPath, TermFault)> {
-        if let Err(error) = self.validate_structure_within(limits) {
+        if let Err(error) = self.validate_node_structure_within(limits) {
             return Some((path, TermFault::Shape(error)));
         }
         let args: &[Term] = match self {

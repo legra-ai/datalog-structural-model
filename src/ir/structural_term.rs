@@ -78,18 +78,27 @@ impl Term {
         &self,
         limits: &ValidationLimits,
     ) -> Result<(), TermShapeError> {
+        self.validate_node_structure_within(limits)?;
+        if let Self::TripleTerm(atom) = self {
+            for term in &atom.terms {
+                term.validate_structure_within(limits)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Check this node without attributing a descendant's defect to it.
+    pub(super) fn validate_node_structure_within(
+        &self,
+        limits: &ValidationLimits,
+    ) -> Result<(), TermShapeError> {
         let depth = self.nesting_depth();
         let limit = limits.triple_term_nesting();
         if depth > limit {
             return Err(TermShapeError::TripleTermNestingExceeded { depth, limit });
         }
         match self {
-            Self::Variable(_) | Self::Constant(_) => {}
-            Self::TripleTerm(atom) => {
-                for term in &atom.terms {
-                    term.validate_structure_within(limits)?;
-                }
-            }
+            Self::Variable(_) | Self::Constant(_) | Self::TripleTerm(_) => {}
             Self::Skolem { args, .. } => {
                 if args
                     .iter()
