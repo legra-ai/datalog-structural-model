@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 95] {
+fn binding_cases() -> [BindExpr; 124] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -140,9 +140,96 @@ fn binding_cases() -> [BindExpr; 95] {
         BindExpr::TimeOnTimeline(expr()),
         BindExpr::DayOfWeek(expr()),
         BindExpr::ToTimezone(TimezoneAdjustment::new(*expr(), Some(*expr()))),
+        BindExpr::IriWithBase(expr(), expr()),
+        BindExpr::TermString(expr()),
+        BindExpr::IriToUri(expr()),
+        BindExpr::EscapeHtmlUri(expr()),
+        BindExpr::CastAnyUri(expr()),
+        BindExpr::CastDate(expr()),
+        BindExpr::CastDateTimeStamp(expr()),
+        BindExpr::CastDayTimeDuration(expr()),
+        BindExpr::CastDuration(expr()),
+        BindExpr::CastGDay(expr()),
+        BindExpr::CastGMonth(expr()),
+        BindExpr::CastGMonthDay(expr()),
+        BindExpr::CastGYear(expr()),
+        BindExpr::CastGYearMonth(expr()),
+        BindExpr::CastTime(expr()),
+        BindExpr::CastYearMonthDuration(expr()),
+        BindExpr::GeoDistance(GeographicDistance::new(*expr(), *expr(), *expr(), *expr())),
+        BindExpr::ConstructTemporal(TemporalConstructor::Duration {
+            years: expr(),
+            months: expr(),
+            days: expr(),
+            hours: expr(),
+            minutes: expr(),
+            seconds: expr(),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::YearMonthDuration {
+            years: expr(),
+            months: expr(),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::DayTimeDuration {
+            days: expr(),
+            hours: expr(),
+            minutes: expr(),
+            seconds: expr(),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::DateTime {
+            year: expr(),
+            month: expr(),
+            day: expr(),
+            hour: expr(),
+            minute: expr(),
+            second: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::DateTimeStamp {
+            year: expr(),
+            month: expr(),
+            day: expr(),
+            hour: expr(),
+            minute: expr(),
+            second: expr(),
+            offset: expr(),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::Time {
+            hour: expr(),
+            minute: expr(),
+            second: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::Date {
+            year: expr(),
+            month: expr(),
+            day: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GDay {
+            day: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GMonth {
+            month: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GMonthDay {
+            month: expr(),
+            day: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GYearMonth {
+            year: expr(),
+            month: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GYear {
+            year: expr(),
+            offset: Some(expr()),
+        }),
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 21] {
+fn filter_cases() -> [BuiltinFilter; 22] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -175,6 +262,7 @@ fn filter_cases() -> [BuiltinFilter; 21] {
         BuiltinFilter::SameTerm(term(), term()),
         BuiltinFilter::IsInteger(term()),
         BuiltinFilter::IsDecimal(term()),
+        BuiltinFilter::Bound(term()),
     ]
 }
 

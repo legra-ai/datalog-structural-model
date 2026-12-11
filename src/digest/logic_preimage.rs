@@ -66,6 +66,7 @@ impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
             Self::IsNumeric(a) => Self::write_unary(13, a, sink),
             Self::IsInteger(a) => Self::write_unary(19, a, sink),
             Self::IsDecimal(a) => Self::write_unary(20, a, sink),
+            Self::Bound(a) => Self::write_unary(21, a, sink),
             Self::LangMatches(a, b) => Self::write_pair(14, a, b, sink),
             Self::And(a, b) => {
                 sink.tag(15);
@@ -101,6 +102,16 @@ impl BindExpr {
 impl CanonicalPreimage for BindExpr {
     fn write_preimage(&self, sink: &mut PreimageSink) {
         match self {
+            Self::ConstructTemporal(constructor) => {
+                sink.tag(112);
+                constructor.write_preimage(sink);
+            }
+            Self::GeoDistance(distance) => {
+                sink.tag(111);
+                for operand in distance.operands() {
+                    operand.write_preimage(sink);
+                }
+            }
             Self::Term(term) => {
                 sink.tag(0);
                 term.write_preimage(sink);
@@ -159,6 +170,22 @@ impl CanonicalPreimage for BindExpr {
             Self::Tz(a) => Self::write_unary(37, a, sink),
             Self::Lang(a) => Self::write_unary(38, a, sink),
             Self::Iri(a) => Self::write_unary(39, a, sink),
+            Self::IriWithBase(value, base) => Self::write_binary(95, value, base, sink),
+            Self::TermString(a) => Self::write_unary(96, a, sink),
+            Self::IriToUri(a) => Self::write_unary(97, a, sink),
+            Self::EscapeHtmlUri(a) => Self::write_unary(98, a, sink),
+            Self::CastAnyUri(a) => Self::write_unary(99, a, sink),
+            Self::CastDate(a) => Self::write_unary(100, a, sink),
+            Self::CastDateTimeStamp(a) => Self::write_unary(101, a, sink),
+            Self::CastDayTimeDuration(a) => Self::write_unary(102, a, sink),
+            Self::CastDuration(a) => Self::write_unary(103, a, sink),
+            Self::CastGDay(a) => Self::write_unary(104, a, sink),
+            Self::CastGMonth(a) => Self::write_unary(105, a, sink),
+            Self::CastGMonthDay(a) => Self::write_unary(106, a, sink),
+            Self::CastGYear(a) => Self::write_unary(107, a, sink),
+            Self::CastGYearMonth(a) => Self::write_unary(108, a, sink),
+            Self::CastTime(a) => Self::write_unary(109, a, sink),
+            Self::CastYearMonthDuration(a) => Self::write_unary(110, a, sink),
             Self::BNode(a) => Self::write_unary(40, a, sink),
             Self::Now => sink.tag(41),
             Self::If {

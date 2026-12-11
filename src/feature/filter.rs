@@ -48,6 +48,8 @@ pub enum FilterKind {
     IsInteger,
     /// Test for the exact decimal literal datatype.
     IsDecimal,
+    /// Observe whether an operand produces a defined value.
+    Bound,
 }
 impl FilterKind {
     /// Every operation in this model revision.
@@ -73,6 +75,7 @@ impl FilterKind {
         Self::SameTerm,
         Self::IsInteger,
         Self::IsDecimal,
+        Self::Bound,
     ];
 }
 impl<Operand> BuiltinFilter<Operand> {
@@ -101,6 +104,7 @@ impl<Operand> BuiltinFilter<Operand> {
             Self::SameTerm(..) => FilterKind::SameTerm,
             Self::IsInteger(..) => FilterKind::IsInteger,
             Self::IsDecimal(..) => FilterKind::IsDecimal,
+            Self::Bound(..) => FilterKind::Bound,
         }
     }
 }
