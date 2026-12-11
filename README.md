@@ -841,3 +841,20 @@ nor a decimal implementation. Cast nodes read no clock and insert no implicit
 timezone; explicit nested clock or generator operands retain their controls.
 Undefined results remain within enclosing scalar contexts. This crate records
 operations without implementing parsers, conversion algorithms or value membership.
+
+### Geographic distance expression
+
+`BindExpr::GeoDistance(GeographicDistance::new(latitude_a, longitude_a,
+latitude_b, longitude_b))` records two latitude/longitude pairs in decimal
+degrees and a great-circle distance in metres using the Haversine formula.
+`BindingKind::GeoDistance` is a separate exact capability; numeric or
+trigonometric capabilities alone do not admit this expression. Every coordinate
+remains an independent scalar operand for scope, validation, nested requirements,
+invocation controls, and canonical structural identity. Operand roles and order
+are retained even though a selected value-level distance function may be symmetric.
+
+The evaluator selects the Earth radius, supported numeric types, coordinate
+range checks, precision, result datatype and encoding, and undefined-result
+policy. The structural model preserves opaque and fallible operands inside lazy
+contexts; it performs no coordinate parsing or geographic calculation. Exhaustive
+`BindExpr` and `BindingKind` matches must add this variant before adoption.

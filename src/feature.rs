@@ -230,6 +230,8 @@ pub enum BindingKind {
     CastTime,
     /// Datatype conversion to `xsd:yearMonthDuration`.
     CastYearMonthDuration,
+    /// Great-circle distance from two explicit latitude/longitude pairs.
+    GeoDistance,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -345,5 +347,6 @@ impl BindingKind {
         Self::CastGYearMonth,
         Self::CastTime,
         Self::CastYearMonthDuration,
+        Self::GeoDistance,
     ];
 }

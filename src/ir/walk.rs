@@ -63,6 +63,11 @@ impl BindExpr {
             Self::Term(a0) => {
                 a0.walk(visitor);
             }
+            Self::GeoDistance(distance) => {
+                for operand in distance.operands() {
+                    operand.walk(visitor);
+                }
+            }
             Self::ToTimezone(adjustment) => {
                 for operand in adjustment.operands() {
                     operand.walk(visitor);

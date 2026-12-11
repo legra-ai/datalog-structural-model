@@ -22,9 +22,9 @@ pub use error_code::ErrorCode;
 pub use ir::{
     AggregateBody, AggregateFunction, AggregateMultiplicity, Aggregator, Atom, BindExpr,
     BuiltinFilter, ConstantSymbol, EmptyHeadCollection, EqualityMode, ExistentialVariables,
-    GroundAtom, GroundTerm, HeadCollectionKind, HeadConjunction, HeadDisjunction, HeadForm,
-    Literal, PredicateSymbol, Program, ProgramValidationError, Rule, RuleHead, Term,
-    TermShapeError, TimezoneAdjustment, VariableSymbol,
+    GeographicDistance, GroundAtom, GroundTerm, HeadCollectionKind, HeadConjunction,
+    HeadDisjunction, HeadForm, Literal, PredicateSymbol, Program, ProgramValidationError, Rule,
+    RuleHead, Term, TermShapeError, TimezoneAdjustment, VariableSymbol,
 };
 pub use limits::ValidationLimits;
 pub use position::{

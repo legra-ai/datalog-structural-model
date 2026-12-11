@@ -6,6 +6,7 @@ mod bind;
 mod equality_mode;
 mod error;
 mod filter;
+mod geographic;
 mod ground;
 mod head;
 mod literal;
@@ -29,6 +30,7 @@ pub use bind::BindExpr;
 pub use equality_mode::EqualityMode;
 pub use error::ProgramValidationError;
 pub use filter::BuiltinFilter;
+pub use geographic::GeographicDistance;
 pub use ground::{GroundAtom, GroundTerm};
 pub use head::{
     EmptyHeadCollection, ExistentialVariables, HeadCollectionKind, HeadConjunction,
