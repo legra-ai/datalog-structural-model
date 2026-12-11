@@ -99,7 +99,10 @@ impl BindExpr {
             | Self::Erfc(operand)
             | Self::Gamma(operand)
             | Self::Lgamma(operand) => operand.walk(visitor),
-            Self::Pow(left, right) | Self::Hypot(left, right) | Self::Atan2(left, right) => {
+            Self::Pow(left, right)
+            | Self::Hypot(left, right)
+            | Self::Atan2(left, right)
+            | Self::IriWithBase(left, right) => {
                 left.walk(visitor);
                 right.walk(visitor);
             }
