@@ -71,12 +71,25 @@ pub(super) fn agg_body_with_inner(
     inner_body: Vec<Literal>,
 ) -> AggregateBody {
     AggregateBody {
-        result_var: VariableSymbol::new(result),
-        computation: crate::AggregateComputation::Fold {
-            aggregator,
-            input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new(input))),
+        bindings: vec![crate::AggregateBinding {
+            result_var: VariableSymbol::new(result),
+            computation: crate::AggregateComputation::Fold {
+                aggregator,
+                input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new(input))),
+            },
+            mode: crate::AggregateMode::Stable,
+        }],
+        grouping: {
+            let keys: Vec<crate::VariableSymbol> =
+                group_by.into_iter().map(VariableSymbol::new).collect();
+            if keys.is_empty() {
+                crate::AggregateGrouping::Global {
+                    empty: crate::EmptyGroupPolicy::Omit,
+                }
+            } else {
+                crate::AggregateGrouping::Keys(crate::GroupKeys::try_new(keys).unwrap())
+            }
         },
-        group_by: group_by.into_iter().map(VariableSymbol::new).collect(),
         inner_body,
     }
 }

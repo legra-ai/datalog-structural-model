@@ -14,7 +14,7 @@ fn authored_head_vectors_use_fixed_width_markers() {
         (
             "atomic",
             RuleHead::Atom(atom("p", vec![constant("a")])),
-            "0002a54f25217acba477ea4e1f20880be586e70882bd62e6a5f3bce28cd4d7b9",
+            "b7d2211a6a38eef571ce9e39b24e14c04b650d5e9899f33dee23861eb6415766",
         ),
         (
             "conjunction",
@@ -22,12 +22,12 @@ fn authored_head_vectors_use_fixed_width_markers() {
                 atom("p", vec![constant("a")]),
                 atom("q", vec![constant("a")]),
             ])),
-            "8d8aa48f7746b626388721761f6fcad7751268c11d57fa9cb5f7ebdee0881d2a",
+            "aa90767b7a8b2b60f7218a5d3a88dec2118ae1c6569cb4a79e8dc6d1ac3b403c",
         ),
         (
             "existential",
             existential(&["z"], vec![atom("p", vec![var("z")])]),
-            "59b7cfea901323e6d011c4b600feb5a11d2c6c786ead8b95ec4124395f3bfab2",
+            "daaa52957f0308f3dfed990a4e7e7d69d26ca27032bfba4e97fd20017baefa96",
         ),
         (
             "disjunction",
@@ -35,12 +35,12 @@ fn authored_head_vectors_use_fixed_width_markers() {
                 vec![atom("p", vec![constant("a")])],
                 vec![atom("q", vec![constant("a")])],
             ]),
-            "72c40d5cf3352b58434f5f21175c4551f58188ac953a8ac0fd6d9d64815afabb",
+            "c92bb240006ce0711569b96d5169f117519af3715393f71366abc3180ad27eb8",
         ),
         (
             "falsum",
             RuleHead::Falsum,
-            "9a1a43d9f6bc01707054c6ea161331d1d5dbd95a17f4c046a486e3dc3508b057",
+            "fed7eeb8bc476b9c14316b840ecc62c4eed8116c1765ad7cf127e464ed343d9e",
         ),
     ];
     for (name, head, expected) in cases {
@@ -70,7 +70,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             1,
         ),
-        "040ca9053aa0dd1cc8a6a37caa9e4b0235e6585d097ff7ed5646e90359965907"
+        "6a4e9423cf906f2bac9a5a2d02c6da20156baefd983632cd56d2e36affb6ed7a"
     );
     assert_eq!(
         support::contract_preimage::digest(
@@ -79,7 +79,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             2
         ),
-        "88ee4fda5f201d54b6ad959b09d1cff58713b44f2e3ba4be4b7584b333823ac5"
+        "afb1e3e2dccc31684232bcaaf1fe4fa2f615633aefdac3fc1c05223397504ce1"
     );
     assert_eq!(
         support::contract_preimage::digest(
@@ -88,7 +88,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             3
         ),
-        "085a4cd07458d8ba2f2b347f69597cf07c8cca39597daad9a6aa4fccc22fc0fc"
+        "1b602889950cc622b66a24abea51f01a9e0d65b2af6c540cc9f3b188dcff6fb1"
     );
     assert_eq!(
         support::contract_preimage::digest(
@@ -97,11 +97,11 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             4
         ),
-        "49609a52c5c790687e426cac3e5817efdf1022eef285095de1a81392b5943cfe"
+        "2d0c36f5f199cdacfda602aa8417f7235b755b3893a704e547a576099425eaf6"
     );
     assert_eq!(
         contract.digest_for(&program).to_string(),
-        "27cb91825ff717bcbf792a9df0c70e3671e8a3d6ff4347918a6c32e0eda03417",
+        "9663c82a37945008674e7e3c711b1a3d8a6a47c51541e61ab73b1e6648b7b569",
         "contract on {}-bit target",
         usize::BITS,
     );

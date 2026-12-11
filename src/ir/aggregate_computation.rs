@@ -1,6 +1,9 @@
 //! Typed aggregate operand arities and exact computations.
 use super::keyed_aggregate::KeyedAggregator;
-use super::{Aggregator, BindExpr, VariableSymbol};
+use super::{
+    AggregateMultiplicity, Aggregator, BindExpr, CountTuple, Percentile, PercentileAggregator,
+    VariableSymbol,
+};
 use std::collections::BTreeSet;
 
 /// A fold whose input arity is fixed by its computation form.
@@ -26,6 +29,27 @@ pub enum AggregateComputation {
         /// Key expression used to select the candidate rows.
         key: BindExpr,
     },
+    /// Parameterized exact percentile selection.
+    Percentile {
+        /// Selection method and multiplicity.
+        aggregator: PercentileAggregator,
+        /// Scalar input in the inner scope.
+        input: BindExpr,
+        /// Exact, canonical unit-interval parameter.
+        percentile: Percentile,
+    },
+    /// Count complete inner bindings, including every local variable for DISTINCT.
+    CountRows {
+        /// Whether to eliminate duplicate complete bindings.
+        multiplicity: AggregateMultiplicity,
+    },
+    /// Count evaluated expression tuples under the evaluator's definedness contract.
+    CountTuple {
+        /// Whether to eliminate duplicate evaluated tuples.
+        multiplicity: AggregateMultiplicity,
+        /// At least two operands, evaluated in the inner scope without hoisting.
+        inputs: CountTuple,
+    },
 }
 impl AggregateComputation {
     /// All operand variables, local to the aggregate's inner scope.
@@ -35,11 +59,12 @@ impl AggregateComputation {
         self.operands().flat_map(BindExpr::variables).collect()
     }
     pub(crate) fn operands(&self) -> impl Iterator<Item = &BindExpr> {
-        match self {
-            Self::Fold { input, .. } => [Some(input), None],
-            Self::Keyed { value, key, .. } => [Some(value), Some(key)],
-        }
-        .into_iter()
-        .flatten()
+        let (prefix, tail): ([Option<&BindExpr>; 2], &[BindExpr]) = match self {
+            Self::Fold { input, .. } | Self::Percentile { input, .. } => ([Some(input), None], &[]),
+            Self::Keyed { value, key, .. } => ([Some(value), Some(key)], &[]),
+            Self::CountRows { .. } => ([None, None], &[]),
+            Self::CountTuple { inputs, .. } => ([None, None], inputs.as_slice()),
+        };
+        prefix.into_iter().flatten().chain(tail)
     }
 }

@@ -147,14 +147,19 @@ fn aggregation_cycle_names_the_inner_literal() {
         rules: vec![Rule::new(
             atom("total", vec![var("n")]),
             vec![Literal::Aggregate(AggregateBody {
-                result_var: VariableSymbol::new("n"),
-                computation: datalog_structural_model::AggregateComputation::Fold {
-                    aggregator: Aggregator::CountDistinct,
-                    input: datalog_structural_model::BindExpr::Term(
-                        datalog_structural_model::Term::Variable(VariableSymbol::new("x")),
-                    ),
+                bindings: vec![datalog_structural_model::AggregateBinding {
+                    result_var: VariableSymbol::new("n"),
+                    computation: datalog_structural_model::AggregateComputation::Fold {
+                        aggregator: Aggregator::CountDistinct,
+                        input: datalog_structural_model::BindExpr::Term(
+                            datalog_structural_model::Term::Variable(VariableSymbol::new("x")),
+                        ),
+                    },
+                    mode: datalog_structural_model::AggregateMode::Stable,
+                }],
+                grouping: datalog_structural_model::AggregateGrouping::Global {
+                    empty: datalog_structural_model::EmptyGroupPolicy::Omit,
                 },
-                group_by: vec![],
                 inner_body: vec![Literal::Positive(atom("total", vec![var("x")]))],
             })],
         )],

@@ -10,7 +10,7 @@ const OPERATIONS: [&str; 4] = [
     "CountMaxAll",
     "CountMaxDistinct",
 ];
-const TEMPLATE: &str = r#"{"rules":[{"head":{"Atom":{"predicate":"output","terms":[{"Variable":"out"}]}},"body":[{"Aggregate":{"result_var":"out","computation":{"Fold":{"aggregator":"OP","input":{"Term":{"Variable":"value"}}}},"group_by":[],"inner_body":[{"Positive":{"predicate":"input","terms":[{"Variable":"row"},{"Variable":"value"}]}}]}}]}]}"#;
+const TEMPLATE: &str = r#"{"rules":[{"head":{"Atom":{"predicate":"output","terms":[{"Variable":"out"}]}},"body":[{"Aggregate":{"bindings":[{"result_var":"out","computation":{"Fold":{"aggregator":"OP","input":{"Term":{"Variable":"value"}}}},"mode":"Stable"}],"grouping":{"Global":{"empty":"Omit"}},"inner_body":[{"Positive":{"predicate":"input","terms":[{"Variable":"row"},{"Variable":"value"}]}}]}}]}]}"#;
 
 fn program(operation: &str) -> Program {
     serde_json::from_str(&TEMPLATE.replace("OP", operation)).unwrap()
@@ -41,9 +41,14 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
         let supported = [Aggregator::CountAll, Aggregator::MinAll, Aggregator::MaxAll]
             .into_iter()
             .fold(
-                DatalogCapabilities::positive().with(DatalogFeature::Binding(
-                    datalog_structural_model::BindingKind::Term,
-                )),
+                DatalogCapabilities::positive()
+                    .with(DatalogFeature::AggregateGroups)
+                    .with(DatalogFeature::AggregateMode(
+                        datalog_structural_model::AggregateMode::Stable,
+                    ))
+                    .with(DatalogFeature::Binding(
+                        datalog_structural_model::BindingKind::Term,
+                    )),
                 |caps, op| caps.with(DatalogFeature::Aggregate(op)),
             );
         let p = program(operation);
@@ -56,6 +61,10 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
         }
         p.validate_for(&DatalogProfile::new(
             DatalogCapabilities::positive()
+                .with(DatalogFeature::AggregateGroups)
+                .with(DatalogFeature::AggregateMode(
+                    datalog_structural_model::AggregateMode::Stable,
+                ))
                 .with(DatalogFeature::Binding(
                     datalog_structural_model::BindingKind::Term,
                 ))
@@ -82,7 +91,7 @@ fn new_counts_keep_aggregate_scope_and_equality_restrictions() {
             panic!("expected aggregate")
         };
         let datalog_structural_model::AggregateComputation::Fold { input, .. } =
-            &mut body.computation
+            &mut body.bindings[0].computation
         else {
             panic!("expected unary fold")
         };
@@ -137,7 +146,7 @@ fn new_function_and_multiplicity_tags_append_after_existing_operations() {
         assert_eq!(postcard::from_bytes::<Aggregator>(&[tag]).unwrap(), op);
         assert!(Aggregator::ALL.contains(&op));
     }
-    assert!(postcard::from_bytes::<Aggregator>(&[16]).is_err());
+    assert!(postcard::from_bytes::<Aggregator>(&[26]).is_err());
     for name in ["CountMin", "CountMax"] {
         assert!(serde_json::from_str::<Aggregator>(&format!("\"{name}\"")).is_err());
     }
@@ -149,19 +158,19 @@ fn independent_fixed_width_extremum_count_digest_vectors_are_frozen() {
     for (name, expected) in [
         (
             "CountMinAll",
-            "37db8d1d368dbbb2b01b305374cabb118d026215bed37218836be903de06b0d1",
+            "ddd7d5b45e1146fbedae646cd301c6869b7d18ee93812d8c748041afc9fd8164",
         ),
         (
             "CountMinDistinct",
-            "c3f9c8bd80367225168a7ab25dc73a7b2d7fe87f452b901f261a209f7f76710a",
+            "d26d6e15fe941dc14a2c3e434c978067730c2df5b944fae5513175a95e8dfb19",
         ),
         (
             "CountMaxAll",
-            "e60db079eab36f14416516080d61594eb49d695dcfde24aa4f48ba83440cade9",
+            "8fb2d12924604c3fcbd9b2961e448cc1c150d25b04ec112480482d3c2749a864",
         ),
         (
             "CountMaxDistinct",
-            "f934fd264de34feb2890463d7590388dd936ecac62ee0e4e8aab3e760f92ccd7",
+            "aaa7640ceab73b202381c7fc01979950c45c774690e22c2dce5ee826f68fd4c1",
         ),
     ] {
         assert_eq!(program(name).digest().to_string(), expected);
@@ -172,6 +181,6 @@ fn independent_fixed_width_extremum_count_digest_vectors_are_frozen() {
 fn count_identity_uses_the_current_computation_schema() {
     assert_eq!(
         program("CountDistinct").digest().to_string(),
-        "6cd878a6e88a05b2d127f8058e81b083617f614f392558cd42044355b8c3375d"
+        "45eded28e15172a107be58babe84cf8f0d90b7c929f9d940e3e99b6b10cf0a48"
     );
 }

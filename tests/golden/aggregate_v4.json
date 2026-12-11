@@ -1,0 +1,64 @@
+{
+  "rules": [
+    {
+      "head": {
+        "Atom": {
+          "predicate": "payroll",
+          "terms": [
+            {
+              "Variable": "dept"
+            },
+            {
+              "Variable": "total"
+            }
+          ]
+        }
+      },
+      "body": [
+        {
+          "Aggregate": {
+            "bindings": [
+              {
+                "result_var": "total",
+                "computation": {
+                  "Fold": {
+                    "aggregator": "SumAll",
+                    "input": {
+                      "Term": {
+                        "Variable": "sal"
+                      }
+                    }
+                  }
+                },
+                "mode": "Stable"
+              }
+            ],
+            "grouping": {
+              "Keys": [
+                "dept"
+              ]
+            },
+            "inner_body": [
+              {
+                "Positive": {
+                  "predicate": "salary",
+                  "terms": [
+                    {
+                      "Variable": "e"
+                    },
+                    {
+                      "Variable": "dept"
+                    },
+                    {
+                      "Variable": "sal"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -18,60 +18,63 @@ use support::build::{atom, constant, var};
 const CORPUS: [(&str, &str); 6] = [
     (
         "aggregate",
-        "c908dab07a911cf906d2f00f1d2b468840f69ad1e34dffe04d3302e7515fcad5",
+        "faa3e598fdd87880c9f99b6eded5e37ce34b168d653f7e9f0d1a0157a088324e",
     ),
     (
         "ancestor",
-        "8fefaaf10c83bfaf3764aa671955ec3ea9666d52ad6f502c15802fb4c8f09538",
+        "ba11ed6b86a86f9f3a464418c83537208677d580325661290b53a77a4122d556",
     ),
     (
         "empty",
-        "f0bd0140682e34745667ced501c925490d9d6c1dcd9bd56f6e0048108544b6cf",
+        "21cecca25919714474f5c94c9e5800eff27015d03c4483f5914014be512d3372",
     ),
     (
         "filter_and_bind",
-        "7097c51efe0085ddbfcb8298876b82c951ae2d2a6b40ae6637bd3ce2802cab66",
+        "06ac49aa3c0f833c3ea914197c754d8f1926698fcf5d377bf5d00d783936aee7",
     ),
     (
         "stratified_negation",
-        "05dcd0a5f62ac0f8755c5ff0abe74c7afe7ab8cad3985cf1f6d7e166e35f8613",
+        "4fd12e8b6ed3fb14ec58c2606156c6759996e9066fb2fa50a9d4abf01495a081",
     ),
     (
         "triple_terms_and_skolem",
-        "0c4aa75147e652540c6046b6833f6b51ac0b2cc208571f69a3bc3b13290e836d",
+        "97340fd4f0acb246b1eb1a30f407fb98e81ccb63cfd080b8e22d1644e4063549",
     ),
 ];
 
-const OPERATORS: &str = "5d1a226d248078cfb1571954c9eec4e0ba5d2726bef5d3cad577e8f3dc6fc188";
-const CONTRACT_STANDARD: &str = "1d858cc90ffa22f10252ea6d8aa93fdc4addba50a9bbada68eaa8a9f847e0df3";
+const OPERATORS: &str = "aee062c3d4c7faf9a72ad2e0123b777a961d7dc83752c3c8d21880c86cd6fc4c";
+const CONTRACT_STANDARD: &str = "3d09fe2a586f1fd36b62b9d32cc77171d076b900c4877a8c2d2a394ac98be821";
 const CONTRACT_SAME_AS_TIGHT: &str =
-    "b67cdd05299df6c7eb8fd563d5fb160aa05ffa283a8de4b199bcf9115a2a0627";
+    "cfdbfa6519c35df687785a65be7a3045c00e65ded9cd489aae32effa1624e851";
 
 const CONTRACT_STANDARD_LAW2: &str =
-    "016740dbf8a085657f3856a16c666803f8672eb6d004cd4881f50cbc45e0e086";
+    "5343955e262e89b4e13eef8060296b074ad417eea8fde8397279e65a781d839f";
 const CONTRACT_SAME_AS_TIGHT_LAW2: &str =
-    "ab0afc8b09645ea222eab7b115e4f7b15510819856c85518a1226928a7408385";
+    "7133c2ecaa0098852bc5a82f1aa98db9395196f91a6d4ffd24b171edd98bd0ac";
 
 const CONTRACT_STANDARD_LAW3: &str =
-    "4ab825c3963cabeae128909bd2c784440c7638780fd5085d9cdbe7f4351dcec1";
+    "6c4134b029b6aa0143f327d840ad3bf086bb9a01cab41ba3afcd20c66778f736";
 const CONTRACT_SAME_AS_TIGHT_LAW3: &str =
-    "3bf219d9ecd34e58ced8ae4c438ffe634cc3b1773dab2ac553ff2f645eb482b1";
+    "9542e1e6ea64c10a1d0b335451564b4a2ac2678c86744f020d862067208793d0";
 
 const CONTRACT_STANDARD_LAW4: &str =
-    "e968272006d0796eb5aafd11e6e0edc1d23aa700ff6cccca6e102b826e589e3f";
+    "0b3f8f0c2f9371859f60c3ffac9843fbe0e7140269b59ee64c5ff3545f5670bc";
 const CONTRACT_SAME_AS_TIGHT_LAW4: &str =
-    "65008c63584b61fc31a1997bbcd29a062d5af09e8c5cfff4455e822da0cb8503";
+    "6cff3c5de86a42eb195bb7e8c9f19ae50cde07e586e3520826d8de706e73564f";
 
 const CONTRACT_STANDARD_LAW5: &str =
-    "320e9fc64b3fcd8cc4ce2312cbbf4e77749e9ef06a1c2f901bb7e275d7116c96";
+    "6da1f66ea1375584387c3f875ac8ce316a9a1703cf4f629ae011f2047b2156e9";
 const CONTRACT_SAME_AS_TIGHT_LAW5: &str =
-    "3be03df140d32ddab062bfe300ccd88a945383fd50d0822316e645ce348e07e2";
+    "bd49e838e02c78dece5f5136bac2a594ecf31436d46d41092646a0beac1e8a3e";
 
 fn golden_program(name: &str) -> Program {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
         .join("golden")
-        .join(format!("{name}.json"));
+        .join(format!(
+            "{name}{}.json",
+            if name == "aggregate" { "_v4" } else { "" }
+        ));
     let text = std::fs::read_to_string(&path).unwrap();
     serde_json::from_str(&text).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
 }
@@ -80,7 +83,10 @@ fn golden_postcard(name: &str) -> Program {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
         .join("golden")
-        .join(format!("{name}.postcard"));
+        .join(format!(
+            "{name}{}.postcard",
+            if name == "aggregate" { "_v4" } else { "" }
+        ));
     postcard::from_bytes(&std::fs::read(path).unwrap()).unwrap()
 }
 

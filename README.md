@@ -322,7 +322,8 @@ aggregate matches must handle the appended variants.
 
 ### Typed aggregate computations
 
-`AggregateBody::computation` replaces the `aggregator` and `input_var` fields.
+`AggregateBinding::computation` records each result computation within its
+shared `AggregateBody` grouping scope.
 `AggregateComputation::Fold` owns an exact unary operation and one `BindExpr`.
 `AggregateComputation::Keyed` owns an exact paired operation, a value expression
 and a key expression. Both operands are evaluated within the inner scope and
@@ -360,12 +361,12 @@ without claiming that their runtime computations are equivalent.
 
 This is a breaking source/transport shape change: update aggregate constructors
 and serialized documents; there is no compatibility reader. The changed
-canonical encoding uses `program-digest/v2`, with separate unary/paired
+canonical encoding uses `program-digest/v4`, with separate unary/paired
 computation identities. All program digests and derived contract digests change.
 Ground-term identities, nonaggregate transport bytes and exact unary operator
 tags retain their meanings. This model defines representation and validation, not execution of
-folds or paired selection. Row-count syntax and shared multi-projection
-aggregate groups remain separate model work.
+folds or paired selection. Row and tuple counts, processing modes and grouping policies are explicit
+computation contracts. Multiple result bindings retain the same authored group context.
 
 ## Termination: weak acyclicity
 
@@ -410,7 +411,8 @@ component. The certificate reports `skolem_depth()`, the most special edges on
 any path. A violation carries the first cyclic `SpecialEdge` in canonical
 order, its sorted component, and the stable code `not-weakly-acyclic`. The
 criterion is a versioned `#[non_exhaustive]` `TerminationCriterion`
-(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 5). It is
+(`WeaklyAcyclic`, `label()` `weakly-acyclic`); its `law_version()` getter
+reports the current evidence law. It is
 sufficient, not necessary: a violation is not a proof of divergence.
 
 `check_weak_acyclicity()` uses default term identity. The explicit
@@ -460,7 +462,7 @@ from a Serde encoding, so JSON, Postcard and in-memory construction of the same
 program give the same digest.
 
 The preimage starts with the versioned domain tag
-`datalog-structural-model/program-digest/v2`, then writes fields in a fixed
+`datalog-structural-model/program-digest/v4`, then writes fields in a fixed
 order. Every text field and every sequence is prefixed with its length as a
 `u64` little-endian value, and every enum variant writes its own tag byte. As a
 result:
@@ -815,3 +817,74 @@ remainder and unary plus retain their distinct arithmetic contracts. Ordinary
 supported datatypes, precision, special values, undefined results and encoding
 under the [arithmetic operator contracts](https://www.w3.org/TR/xpath-functions-31/#op.numeric).
 Operands retain nested scalar context; validation does not execute arithmetic.
+
+## Explicit aggregate contracts
+
+Every `AggregateBody` selects one `grouping` and an ordered `bindings` list.
+Each `AggregateBinding` selects its own `mode`. `Stable` requests a
+repeatable input order under the evaluator's ordering contract; `Relaxed` uses
+producer order. Providers may stream or spill. The model neither stores groups
+nor selects a sorting or numeric algorithm.
+
+`AggregateGrouping::Global` explicitly selects `EmptyGroupPolicy::Omit` or
+`Emit`. Emit computes once over an empty global group; the function owns its
+empty-input result. `AggregateGrouping::Keys` requires nonempty `GroupKeys` and
+produces only observed key groups. The borrowed `group_by()` getter exposes
+those keys. Source adapters resolve their language's defaults before construction.
+Missing fields and the former `group_by` field are rejected.
+
+Ordinary folds include population/sample standard deviation (`StdDevPop` and
+`StdDevSamp`), population/sample variance (`VarPop` and `VarSamp`), and the modal
+value (`Mode`), each with All/Distinct multiplicity. Mode chooses the minimum
+value under the evaluator's ordering when frequencies tie. Numeric domains,
+precision, undefined values and insufficient-input results belong to the evaluator.
+
+`AggregateComputation::Percentile` carries a Continuous/Discrete exact operation,
+a scalar input, and a checked `Percentile`. Its canonical decimal is `0`, `1`,
+or `0.fraction` ending in a nonzero digit. Arbitrary authored precision is retained;
+JSON numbers and noncanonical spellings are rejected. This is a value descriptor,
+not an XSD lexical parser. Interpolation and discrete-rank conventions belong to
+the selected evaluator.
+
+`CountRows` counts complete logical inner bindings. `CountTuple` counts evaluated
+expression tuples with at least two operands; scalar count remains a Fold.
+Distinctness applies to complete bindings or complete evaluated tuples,
+respectively. Tuple operands remain in their aggregate context; the evaluator
+owns their definedness and must not turn a component into an earlier body filter.
+
+Every aggregate context, even one with no result bindings, requires the
+`AggregateGroups` capability. Profiles also require exact per-binding
+processing-mode, function, percentile and count-arity
+capabilities. Emitting an empty global group requires `EmptyGlobalGroup` support.
+Constructors and JSON/Postcard decoding enforce nonempty keys, tuple arity and
+exact percentile parameters. Aggregation remains stratified and unavailable under
+SameAs equality. These descriptors provide no aggregate execution or consumer
+support claim.
+
+The ordered result-binding sequence and grouping metadata use
+`program-digest/v4`. Recompute all program identities and derived contract
+identities. Ground identities and existing exact operation tags remain unchanged.
+
+## Shared aggregate groups
+
+`AggregateBody` contains `bindings: Vec<AggregateBinding>`, `grouping` and one
+shared `inner_body`. Each binding owns `result_var`, `computation` and `mode`.
+All bindings read the inner scope independently; a result from one binding does
+not become an input to another. Targets are distinct and fresh against outer
+bindings, prior aggregate exports and grouping keys. Only keys and targets leave
+the inner scope.
+
+An empty bindings list projects the observed grouping keys without computing a
+dummy count. A global group projects an empty tuple; `Omit` and `Emit` still
+select whether an empty global input produces a group. With results present,
+`Emit` evaluates every binding over that empty group under its value contract.
+Modes belong to individual bindings, so one group may request both Stable and
+Relaxed results while retaining one shared row context. Providers own execution,
+ordering, numeric behavior and undefined-result handling.
+
+The former body-level `result_var`, `computation` and `mode` fields are rejected;
+there is one representation for zero, one or many results. Canonical program
+identities use `program-digest/v4`: the ordered binding sequence (each target,
+computation and mode), then grouping and the shared inner body. Recompute program
+and derived validation-contract identities. Historical golden fixtures remain
+frozen; new fixtures record the v4 encoding. No runtime support is implied.

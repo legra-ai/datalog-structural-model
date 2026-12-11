@@ -171,14 +171,19 @@ fn every_filter_round_trips_and_requires_its_exact_capability() {
 fn every_aggregate_round_trips_with_nested_requirements() {
     for &aggregator in Aggregator::ALL {
         let aggregate = AggregateBody {
-            result_var: VariableSymbol::new("count"),
-            computation: datalog_structural_model::AggregateComputation::Fold {
-                aggregator,
-                input: datalog_structural_model::BindExpr::Term(
-                    datalog_structural_model::Term::Variable(VariableSymbol::new("x")),
-                ),
+            bindings: vec![datalog_structural_model::AggregateBinding {
+                result_var: VariableSymbol::new("count"),
+                computation: datalog_structural_model::AggregateComputation::Fold {
+                    aggregator,
+                    input: datalog_structural_model::BindExpr::Term(
+                        datalog_structural_model::Term::Variable(VariableSymbol::new("x")),
+                    ),
+                },
+                mode: datalog_structural_model::AggregateMode::Stable,
+            }],
+            grouping: datalog_structural_model::AggregateGrouping::Global {
+                empty: datalog_structural_model::EmptyGroupPolicy::Omit,
             },
-            group_by: vec![],
             inner_body: vec![
                 Literal::Positive(atom()),
                 Literal::Filter(BuiltinFilter::IsLiteral(Term::Variable(

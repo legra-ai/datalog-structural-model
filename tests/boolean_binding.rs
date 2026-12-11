@@ -176,19 +176,19 @@ fn independent_fixed_width_boolean_digest_vectors_are_frozen() {
     let cases = [
         (
             r#"{"Eq":[{"Term":{"Constant":"alpha"}},{"Term":{"Constant":"beta"}}]}"#,
-            "5873b6e5d031a786675c4053f3bf6e02e96cc983e665b9af058a2c3f21ea705c",
+            "2f841e7c8cca18e39e453952059c2d3a764e1533fe939095334c972964b61b79",
         ),
         (
             r#"{"Ne":[{"Term":{"Constant":"alpha"}},{"Term":{"Constant":"beta"}}]}"#,
-            "b1c129257ba38fb37c634f8c1cc41ca21cbcc89b3c0ac0028e604050a3b3b449",
+            "1807b348e45e21537455a31108806394b736d2728f380d1eef250729a2a94ca9",
         ),
         (
             r#"{"Eq":[{"Term":{"Constant":"beta"}},{"Term":{"Constant":"alpha"}}]}"#,
-            "1af94f3bc5369f57aea3fff9dc23c49936552c0997276ccc9fbc372092026a64",
+            "a0929adbdc52774d073ddcbea4289f5e039252b60e2af529316f21711766725f",
         ),
         (
             r#"{"Not":{"Eq":[{"Term":{"Constant":"alpha"}},{"Term":{"Constant":"beta"}}]}}"#,
-            "b82bfa98ddaee1c6ff2b19bf7cc76a39206628b77fc3669bfbb26c2132239caf",
+            "ed3a3e7081430a0ec1d22f6ec5ddd5ad47ee6aca596fdd7479244a0b8a130c6c",
         ),
     ];
     for (predicate, expected) in cases {

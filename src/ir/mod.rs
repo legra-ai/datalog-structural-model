@@ -2,6 +2,7 @@
 
 mod aggregate;
 mod aggregate_computation;
+mod aggregate_contract;
 mod atom;
 mod bind;
 mod equality_mode;
@@ -24,7 +25,9 @@ pub(crate) mod walk;
 #[cfg(test)]
 mod tests;
 
-pub use aggregate::{AggregateBody, AggregateFunction, AggregateMultiplicity, Aggregator};
+pub use aggregate::{
+    AggregateBinding, AggregateBody, AggregateFunction, AggregateMultiplicity, Aggregator,
+};
 pub use aggregate_computation::AggregateComputation;
 pub use atom::Atom;
 pub use bind::BindExpr;
@@ -44,3 +47,8 @@ pub use symbols::{ConstantSymbol, PredicateSymbol, VariableSymbol};
 pub use term::Term;
 
 pub use structural_term::TermShapeError;
+
+pub use aggregate_contract::{
+    AggregateContractError, AggregateGrouping, AggregateMode, CountTuple, EmptyGroupPolicy,
+    GroupKeys, Percentile, PercentileAggregator, PercentileFunction,
+};

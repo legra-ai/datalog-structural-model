@@ -142,28 +142,41 @@ fn clock_inputs_flow_into_aggregate_results() {
 }
 
 fn aggregate_clock(group_key: bool) -> Program {
-    let aggregate = AggregateBody {
-        computation: datalog_structural_model::AggregateComputation::Fold {
-            aggregator: Aggregator::CountDistinct,
-            input: datalog_structural_model::BindExpr::Term(
-                datalog_structural_model::Term::Variable(VariableSymbol::new(if group_key {
-                    "x"
+    let aggregate =
+        AggregateBody {
+            bindings: vec![datalog_structural_model::AggregateBinding {
+                result_var: VariableSymbol::new("count"),
+                computation: datalog_structural_model::AggregateComputation::Fold {
+                    aggregator: Aggregator::CountDistinct,
+                    input: datalog_structural_model::BindExpr::Term(
+                        datalog_structural_model::Term::Variable(VariableSymbol::new(
+                            if group_key { "x" } else { "instant" },
+                        )),
+                    ),
+                },
+                mode: datalog_structural_model::AggregateMode::Stable,
+            }],
+            grouping: {
+                let keys: Vec<datalog_structural_model::VariableSymbol> = if group_key {
+                    vec![VariableSymbol::new("instant")]
                 } else {
-                    "instant"
-                })),
-            ),
-        },
-        group_by: if group_key {
-            vec![VariableSymbol::new("instant")]
-        } else {
-            vec![]
-        },
-        result_var: VariableSymbol::new("count"),
-        inner_body: vec![
-            Literal::Positive(atom("seed", vec![var("x")])),
-            bind("instant", BindExpr::Now),
-        ],
-    };
+                    vec![]
+                };
+                if keys.is_empty() {
+                    datalog_structural_model::AggregateGrouping::Global {
+                        empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                    }
+                } else {
+                    datalog_structural_model::AggregateGrouping::Keys(
+                        datalog_structural_model::GroupKeys::try_new(keys).unwrap(),
+                    )
+                }
+            },
+            inner_body: vec![
+                Literal::Positive(atom("seed", vec![var("x")])),
+                bind("instant", BindExpr::Now),
+            ],
+        };
     Program {
         rules: vec![Rule::new(
             atom(

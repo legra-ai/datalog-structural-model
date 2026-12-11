@@ -125,19 +125,19 @@ fn independent_digest_vectors_distinguish_identity_from_equality_and_operand_ord
             false,
             "alpha",
             "beta",
-            "b2664275c07c362229dcef607e30d9ec3d00d7f1167c8b84ced49ed536e74252",
+            "2de6300855d73e5372053d1ec7515b00e4148e9571c5ed04ffb9efb08c07b3cc",
         ),
         (
             true,
             "alpha",
             "beta",
-            "23200eaee8cf2a8ca909c437fb1c01f2e1f4e94a96e0fbabb06ac374c5375747",
+            "5e65a258b8492de28a1f6741d439ff95780bca91427d2905e891152771225aec",
         ),
         (
             true,
             "beta",
             "alpha",
-            "91245cb26022f38660298a57e911149495c5332ef7e2029e0da11195114c0b94",
+            "7515912505847775d398757097e2dd62d9b597012a33a6d650be817c95a406e7",
         ),
     ];
     for (identity, left, right, expected) in cases {
