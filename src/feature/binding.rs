@@ -93,6 +93,13 @@ impl BindExpr {
             Self::Pi => BindingKind::Pi,
             Self::MinFn(..) => BindingKind::MinFn,
             Self::MaxFn(..) => BindingKind::MaxFn,
+            Self::Years(..) => BindingKind::Years,
+            Self::Months(..) => BindingKind::Months,
+            Self::Days(..) => BindingKind::Days,
+            Self::DurationMonths(..) => BindingKind::DurationMonths,
+            Self::DurationSeconds(..) => BindingKind::DurationSeconds,
+            Self::TimeOnTimeline(..) => BindingKind::TimeOnTimeline,
+            Self::DayOfWeek(..) => BindingKind::DayOfWeek,
         }
     }
 }

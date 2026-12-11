@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 87] {
+fn binding_cases() -> [BindExpr; 94] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -132,6 +132,13 @@ fn binding_cases() -> [BindExpr; 87] {
         BindExpr::Pi,
         BindExpr::MinFn(vec![*expr(), *expr()]),
         BindExpr::MaxFn(vec![*expr(), *expr()]),
+        BindExpr::Years(expr()),
+        BindExpr::Months(expr()),
+        BindExpr::Days(expr()),
+        BindExpr::DurationMonths(expr()),
+        BindExpr::DurationSeconds(expr()),
+        BindExpr::TimeOnTimeline(expr()),
+        BindExpr::DayOfWeek(expr()),
     ]
 }
 fn filter_cases() -> [BuiltinFilter; 19] {

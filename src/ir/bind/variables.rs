@@ -31,7 +31,14 @@ impl BindExpr {
                 lhs.collect_variables(out);
                 rhs.collect_variables(out);
             }
-            Self::Neg(inner)
+            Self::Years(inner)
+            | Self::Months(inner)
+            | Self::Days(inner)
+            | Self::DurationMonths(inner)
+            | Self::DurationSeconds(inner)
+            | Self::TimeOnTimeline(inner)
+            | Self::DayOfWeek(inner)
+            | Self::Neg(inner)
             | Self::Pos(inner)
             | Self::Abs(inner)
             | Self::Ceil(inner)
