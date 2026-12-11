@@ -50,6 +50,20 @@ def test_vectors(directory, target, environment):
          "--test", "volatile_digest",
          "--test", "termination_evidence_law",
          "--test", "keyed_aggregate",
+         "--test", "aggregate_term_diagnostics",
+         "--test", "datatype_cast_aggregate_composition",
+         "--test", "definedness_aggregate_composition",
+         "--test", "geographic_aggregate_composition",
+         "--test", "group_scalar_composition",
+         "--test", "iri_base_aggregate_composition",
+         "--test", "mathematical_aggregate_computation",
+         "--test", "numeric_predicate_aggregate_composition",
+         "--test", "parameterized_aggregate_composition",
+         "--test", "temporal_aggregate_composition",
+         "--test", "temporal_component_aggregate_composition",
+         "--test", "term_string_aggregate_composition",
+         "--test", "timezone_aggregate_composition",
+         "--test", "volatile_aggregate_computation",
          "--", "--nocapture", "--test-threads=1"]
     summary = re.compile(
         r"^test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored; "
