@@ -247,3 +247,99 @@ fn existing_numeric_expression_is_the_positive_control() {
     );
     verify(&p);
 }
+
+#[test]
+fn public_constructor_preserves_all_coordinate_roles() {
+    let value = |s| BindExpr::Term(Term::Constant(ConstantSymbol::new(s)));
+    let distance = GeographicDistance::new(
+        value("a-lat"),
+        value("a-lon"),
+        value("b-lat"),
+        value("b-lon"),
+    );
+    assert_eq!(distance.latitude_a(), &value("a-lat"));
+    assert_eq!(distance.longitude_a(), &value("a-lon"));
+    assert_eq!(distance.latitude_b(), &value("b-lat"));
+    assert_eq!(distance.longitude_b(), &value("b-lon"));
+    let expr = BindExpr::GeoDistance(distance);
+    assert_eq!(expr.kind(), BindingKind::GeoDistance);
+    verify(&program(expr, false));
+    let valid = wire([FIXED; 4]);
+    let extra = valid.replacen(
+        "{\"latitude_a\":",
+        "{\"unexpected\":null,\"latitude_a\":",
+        1,
+    );
+    assert!(serde_json::from_str::<BindExpr>(&extra).is_err());
+}
+
+#[test]
+fn invalid_structural_terms_are_not_hidden_in_any_coordinate() {
+    let bad = r#"{"Term":{"Skolem":{"name":"mint","args":[{"Constant":"not-a-variable"}]}}}"#;
+    for slot in 0..4 {
+        let mut operands = [FIXED; 4];
+        operands[slot] = bad;
+        let mut p = program(expression([FIXED; 4]), false);
+        p.rules[0].body[1] = Literal::Bind {
+            var: VariableSymbol::new("out"),
+            expr: expression(operands),
+        };
+        assert!(matches!(
+            p.validate(),
+            Err(ProgramValidationError::SkolemInBodyAtom { .. })
+        ));
+        assert!(serde_json::from_str::<Program>(&serde_json::to_string(&p).unwrap()).is_err());
+        assert!(postcard::from_bytes::<Program>(&postcard::to_allocvec(&p).unwrap()).is_err());
+    }
+}
+
+#[test]
+fn independently_encoded_coordinate_program_identities_are_frozen() {
+    for line in include_str!("golden/geographic_programs.txt").lines() {
+        let (label, expected) = line.split_once(' ').unwrap();
+        let name = label.strip_prefix("Geo-").unwrap();
+        let mut operands = [FIXED; 4];
+        let mut outer = "Direct";
+        if let Some((slot, style)) = name.split_once('-') {
+            operands[slot.parse::<usize>().unwrap()] = match style {
+                "Undefined" => r#"{"Coalesce":[]}"#,
+                "IriBase" => {
+                    r#"{"IriWithBase":[{"Term":{"Variable":"x"}},{"Term":{"Variable":"y"}}]}"#
+                }
+                "Direct" | "Coalesce" | "Bound" => X,
+                _ => panic!("unknown vector"),
+            };
+            outer = style;
+        } else {
+            match name {
+                "Fixed" => {}
+                "Mixed" => {
+                    operands[0] = X;
+                    operands[1] = Y;
+                }
+                "Reverse" => {
+                    operands[0] = Y;
+                    operands[1] = X;
+                }
+                "Zero" => operands = [r#"{"Term":{"Constant":"0"}}"#; 4],
+                _ => panic!("unknown vector"),
+            }
+        }
+        let mut expr = expression(operands);
+        if outer == "Coalesce" {
+            expr = BindExpr::Coalesce(vec![
+                expr,
+                BindExpr::Term(Term::Constant(ConstantSymbol::new("fallback"))),
+            ]);
+        } else if outer == "Bound" {
+            expr = BindExpr::Boolean(Box::new(BuiltinFilter::Bound(expr)));
+        }
+        let mut p = program(expr, false);
+        let RuleHead::Atom(head) = &mut p.rules[0].head else {
+            panic!("head")
+        };
+        head.terms.pop();
+        assert_eq!(p.digest().to_string(), expected, "{label}");
+        verify(&p);
+    }
+}
