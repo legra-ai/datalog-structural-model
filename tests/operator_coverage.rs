@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 57] {
+fn binding_cases() -> [BindExpr; 87] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -102,6 +102,36 @@ fn binding_cases() -> [BindExpr; 57] {
         BindExpr::Uuid,
         BindExpr::StrUuid,
         BindExpr::FreshBNode,
+        BindExpr::Sqrt(expr()),
+        BindExpr::Cbrt(expr()),
+        BindExpr::Log(expr()),
+        BindExpr::Log10(expr()),
+        BindExpr::Log2(expr()),
+        BindExpr::Exp(expr()),
+        BindExpr::Exp10(expr()),
+        BindExpr::Exp2(expr()),
+        BindExpr::Sin(expr()),
+        BindExpr::Cos(expr()),
+        BindExpr::Asin(expr()),
+        BindExpr::Acos(expr()),
+        BindExpr::Tan(expr()),
+        BindExpr::Atan(expr()),
+        BindExpr::Sinh(expr()),
+        BindExpr::Cosh(expr()),
+        BindExpr::Tanh(expr()),
+        BindExpr::Asinh(expr()),
+        BindExpr::Acosh(expr()),
+        BindExpr::Atanh(expr()),
+        BindExpr::Erf(expr()),
+        BindExpr::Erfc(expr()),
+        BindExpr::Gamma(expr()),
+        BindExpr::Lgamma(expr()),
+        BindExpr::Pow(expr(), expr()),
+        BindExpr::Hypot(expr(), expr()),
+        BindExpr::Atan2(expr(), expr()),
+        BindExpr::Pi,
+        BindExpr::MinFn(vec![*expr(), *expr()]),
+        BindExpr::MaxFn(vec![*expr(), *expr()]),
     ]
 }
 fn filter_cases() -> [BuiltinFilter; 19] {

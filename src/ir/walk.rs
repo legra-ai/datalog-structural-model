@@ -68,6 +68,39 @@ impl BindExpr {
             Self::Term(a0) => {
                 a0.walk(visitor);
             }
+            Self::Sqrt(operand)
+            | Self::Cbrt(operand)
+            | Self::Log(operand)
+            | Self::Log10(operand)
+            | Self::Log2(operand)
+            | Self::Exp(operand)
+            | Self::Exp10(operand)
+            | Self::Exp2(operand)
+            | Self::Sin(operand)
+            | Self::Cos(operand)
+            | Self::Asin(operand)
+            | Self::Acos(operand)
+            | Self::Tan(operand)
+            | Self::Atan(operand)
+            | Self::Sinh(operand)
+            | Self::Cosh(operand)
+            | Self::Tanh(operand)
+            | Self::Asinh(operand)
+            | Self::Acosh(operand)
+            | Self::Atanh(operand)
+            | Self::Erf(operand)
+            | Self::Erfc(operand)
+            | Self::Gamma(operand)
+            | Self::Lgamma(operand) => operand.walk(visitor),
+            Self::Pow(left, right) | Self::Hypot(left, right) | Self::Atan2(left, right) => {
+                left.walk(visitor);
+                right.walk(visitor);
+            }
+            Self::MinFn(parts) | Self::MaxFn(parts) => {
+                for part in parts {
+                    part.walk(visitor);
+                }
+            }
             Self::Boolean(filter) => filter.walk(visitor),
             Self::If {
                 condition,
@@ -211,7 +244,7 @@ impl BindExpr {
             Self::Tz(a0) => {
                 a0.walk(visitor);
             }
-            Self::Now | Self::Rand | Self::Uuid | Self::StrUuid | Self::FreshBNode => {}
+            Self::Pi | Self::Now | Self::Rand | Self::Uuid | Self::StrUuid | Self::FreshBNode => {}
             Self::Lang(a0) => {
                 a0.walk(visitor);
             }
