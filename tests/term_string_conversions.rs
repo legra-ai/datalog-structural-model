@@ -236,7 +236,7 @@ fn lexical_string_and_component_encoding_are_existing_positive_controls() {
 
 #[test]
 fn independent_term_string_program_identities_are_frozen() {
-    for line in include_str!("golden/term_string_programs.txt").lines() {
+    for line in include_str!("golden/term_string_programs_v4.txt").lines() {
         let (label, expected) = line.split_once(' ').unwrap();
         let (name, style) = label.split_once('-').unwrap();
         assert!(NAMES.contains(&name));

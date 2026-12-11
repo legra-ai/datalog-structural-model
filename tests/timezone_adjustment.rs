@@ -281,7 +281,7 @@ fn unused_adjustment_generators_do_not_taint_copied_head_values() {
 
 #[test]
 fn independent_optional_target_and_nested_digest_vectors_are_frozen() {
-    for line in include_str!("golden/timezone_programs.txt").lines() {
+    for line in include_str!("golden/timezone_programs_v4.txt").lines() {
         let (label, expected) = line.split_once(' ').expect("named digest vector");
         let (nested, name) = match label.strip_prefix("Coalesce-") {
             Some(name) => (true, name),

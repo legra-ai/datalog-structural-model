@@ -249,7 +249,7 @@ fn existing_arithmetic_is_the_positive_control() {
 
 #[test]
 fn independently_encoded_temporal_identities_are_frozen() {
-    for line in include_str!("golden/temporal_programs.txt").lines() {
+    for line in include_str!("golden/temporal_programs_v4.txt").lines() {
         let (name, expected) = line.split_once(' ').expect("named digest vector");
         let expr = if let Some(inner) = name.strip_prefix("Coalesce-") {
             BindExpr::Coalesce(vec![

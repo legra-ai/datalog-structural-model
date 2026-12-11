@@ -267,7 +267,7 @@ fn pi_is_not_a_volatile_generator() {
 
 #[test]
 fn independently_encoded_program_vectors_are_frozen() {
-    for line in include_str!("golden/mathematical_programs.txt").lines() {
+    for line in include_str!("golden/mathematical_programs_v4.txt").lines() {
         let (name, expected) = line.split_once(' ').expect("named digest vector");
         let mut p = program(expression(name), false);
         let RuleHead::Atom(head) = &mut p.rules[0].head else {

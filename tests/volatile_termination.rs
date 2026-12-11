@@ -1,8 +1,8 @@
 //! Generated values retain invocation control through every enclosing context.
 use datalog_structural_model::{
-    AggregateBody, Aggregator, Atom, BindExpr, BuiltinFilter, ConstantSymbol, EqualityMode,
-    ExistentialVariables, HeadConjunction, Literal, PredicateSymbol, Program, Rule, RuleHead, Term,
-    VariableSymbol,
+    AggregateBody, AggregateComputation, Aggregator, Atom, BindExpr, BuiltinFilter, ConstantSymbol,
+    EqualityMode, ExistentialVariables, HeadConjunction, Literal, PredicateSymbol, Program, Rule,
+    RuleHead, Term, VariableSymbol,
 };
 
 const GENERATORS: [&str; 4] = ["Rand", "Uuid", "StrUuid", "FreshBNode"];
@@ -106,13 +106,31 @@ fn aggregate_results_and_group_keys_preserve_inner_generation() {
             let value = program(
                 "out",
                 vec![Literal::Aggregate(AggregateBody {
-                    result_var: VariableSymbol::new(if group_key { "count" } else { "out" }),
-                    aggregator: Aggregator::CountAll,
-                    input_var: VariableSymbol::new(if group_key { "x" } else { "generated" }),
-                    group_by: if group_key {
-                        vec![VariableSymbol::new("out")]
-                    } else {
-                        vec![]
+                    bindings: vec![datalog_structural_model::AggregateBinding {
+                        result_var: VariableSymbol::new(if group_key { "count" } else { "out" }),
+                        computation: AggregateComputation::Fold {
+                            aggregator: Aggregator::CountAll,
+                            input: BindExpr::Term(Term::Variable(VariableSymbol::new(
+                                if group_key { "x" } else { "generated" },
+                            ))),
+                        },
+                        mode: datalog_structural_model::AggregateMode::Stable,
+                    }],
+                    grouping: {
+                        let keys: Vec<datalog_structural_model::VariableSymbol> = if group_key {
+                            vec![VariableSymbol::new("out")]
+                        } else {
+                            vec![]
+                        };
+                        if keys.is_empty() {
+                            datalog_structural_model::AggregateGrouping::Global {
+                                empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                            }
+                        } else {
+                            datalog_structural_model::AggregateGrouping::Keys(
+                                datalog_structural_model::GroupKeys::try_new(keys).unwrap(),
+                            )
+                        }
                     },
                     inner_body: vec![
                         binding(if group_key { "out" } else { "generated" }, generated(name)),

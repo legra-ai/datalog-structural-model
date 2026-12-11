@@ -295,7 +295,7 @@ fn invalid_structural_terms_are_not_hidden_in_any_coordinate() {
 
 #[test]
 fn independently_encoded_coordinate_program_identities_are_frozen() {
-    for line in include_str!("golden/geographic_programs.txt").lines() {
+    for line in include_str!("golden/geographic_programs_v4.txt").lines() {
         let (label, expected) = line.split_once(' ').unwrap();
         let name = label.strip_prefix("Geo-").unwrap();
         let mut operands = [FIXED; 4];

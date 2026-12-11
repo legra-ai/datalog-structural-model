@@ -226,7 +226,7 @@ fn existing_literal_test_is_the_positive_control() {
 
 #[test]
 fn independent_definedness_program_identities_are_frozen() {
-    for line in include_str!("golden/definedness_programs.txt").lines() {
+    for line in include_str!("golden/definedness_programs_v4.txt").lines() {
         let (label, expected) = line.split_once(' ').expect("named definedness vector");
         let style = label.strip_prefix("Bound-").unwrap();
         let operand = match style {

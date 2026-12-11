@@ -213,7 +213,7 @@ fn existing_context_based_iri_is_the_positive_control() {
 
 #[test]
 fn independent_explicit_base_program_identities_are_frozen() {
-    for line in include_str!("golden/iri_base_programs.txt").lines() {
+    for line in include_str!("golden/iri_base_programs_v4.txt").lines() {
         let (label, expected) = line.split_once(' ').unwrap();
         let style = label.strip_prefix("IriBase-").unwrap();
         let undefined = r#"{"Coalesce":[]}"#;

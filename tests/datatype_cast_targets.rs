@@ -266,7 +266,7 @@ fn existing_seven_casts_are_positive_controls() {
 
 #[test]
 fn independent_datatype_cast_program_identities_are_frozen() {
-    for line in include_str!("golden/datatype_cast_programs.txt").lines() {
+    for line in include_str!("golden/datatype_cast_programs_v4.txt").lines() {
         let (label, expected) = line.split_once(' ').unwrap();
         let (name, style) = label.split_once('-').unwrap();
         assert!(NAMES.contains(&name));

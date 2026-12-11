@@ -6,7 +6,7 @@ use fixture::*;
 #[test]
 fn independent_temporal_component_program_identities_are_frozen() {
     let mut count = 0;
-    for line in include_str!("golden/temporal_component_programs.txt").lines() {
+    for line in include_str!("golden/temporal_component_programs_v4.txt").lines() {
         let (label, expected) = line.split_once(' ').unwrap();
         let (name, suffix) = label
             .strip_prefix("Temporal-")

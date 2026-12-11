@@ -203,7 +203,7 @@ fn existing_numeric_test_is_the_positive_control() {
 
 #[test]
 fn independent_term_and_scalar_predicate_identities_are_frozen() {
-    for line in include_str!("golden/numeric_predicate_programs.txt").lines() {
+    for line in include_str!("golden/numeric_predicate_programs_v4.txt").lines() {
         let (label, expected) = line.split_once(' ').expect("named predicate vector");
         let (name, style) = label.split_once('-').unwrap();
         let scalar = match style {

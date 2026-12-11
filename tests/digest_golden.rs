@@ -68,9 +68,9 @@ const CONTRACT_SAME_AS_TIGHT_LAW5: &str =
     "bd49e838e02c78dece5f5136bac2a594ecf31436d46d41092646a0beac1e8a3e";
 
 const CONTRACT_STANDARD_LAW6: &str =
-    "a2ce7f7b4d3132e96a616f10f1e9ca347ab1b8be1885704fb238185be00aaeb3";
+    "49d147978b3a761c2c1f45a7c98f8e0fb0e9071781845918b7f17a26acba1b2c";
 const CONTRACT_SAME_AS_TIGHT_LAW6: &str =
-    "489574f6827258cb06f3d1e237efb5c0dea1a249c635a3f56f191d477290c32b";
+    "9b54055407f8132bda820b78ec81be9ce4c76c4b486d3300b12be04b8845ab90";
 
 fn golden_program(name: &str) -> Program {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
