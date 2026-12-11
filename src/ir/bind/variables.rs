@@ -14,6 +14,11 @@ impl BindExpr {
 
     fn collect_variables(&self, out: &mut BTreeSet<VariableSymbol>) {
         match self {
+            Self::ConstructTemporal(constructor) => {
+                for operand in constructor.operands() {
+                    operand.collect_variables(out);
+                }
+            }
             Self::GeoDistance(distance) => {
                 for operand in distance.operands() {
                     operand.collect_variables(out);

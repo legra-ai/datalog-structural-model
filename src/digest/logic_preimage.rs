@@ -102,6 +102,10 @@ impl BindExpr {
 impl CanonicalPreimage for BindExpr {
     fn write_preimage(&self, sink: &mut PreimageSink) {
         match self {
+            Self::ConstructTemporal(constructor) => {
+                sink.tag(112);
+                constructor.write_preimage(sink);
+            }
             Self::GeoDistance(distance) => {
                 sink.tag(111);
                 for operand in distance.operands() {

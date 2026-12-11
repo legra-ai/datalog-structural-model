@@ -37,6 +37,8 @@ def test_vectors(directory, target, environment):
          "--test", "term_string_conversions",
          "--test", "datatype_cast_targets",
          "--test", "geographic_distance",
+         "--test", "temporal_components",
+         "--test", "temporal_component_digest",
          "--test", "volatile_functions",
          "--test", "volatile_termination",
          "--test", "volatile_digest",
