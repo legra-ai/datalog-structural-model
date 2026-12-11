@@ -79,7 +79,7 @@ fn fixed_arities_are_checked_during_decoding() {
         }
         if UNARY.contains(name) {
             assert!(
-                serde_json::from_str::<BindExpr>(&wire("Pow", X, Y).replace("Pow", name)).is_err()
+                serde_json::from_str::<BindExpr>(&format!(r#"{{"{name}":[{X},{Y}]}}"#)).is_err()
             );
         } else {
             assert!(serde_json::from_str::<BindExpr>(&format!(r#"{{"{name}":{X}}}"#)).is_err());
