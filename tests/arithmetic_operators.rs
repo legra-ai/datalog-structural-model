@@ -1,3 +1,5 @@
+// Program digest vectors below use the declared program-digest/v4 domain.
+// Operation tags are checked independently; historical v3 vectors remain in Git.
 //! Arithmetic operations retain exact capability and scalar-context identity.
 use datalog_structural_model::{
     Atom, BindExpr, BindingKind, DatalogCapabilities, DatalogFeature, DatalogProfile, EqualityMode,
@@ -148,20 +150,20 @@ fn appended_arithmetic_tags_and_independent_vectors_are_frozen() {
         (
             "IntegerDiv",
             50,
-            "fe5e79da8168b90f10bee075a8b0d7b21ba9dd4abaa3eeebdd7d96171195d07a",
-            "26cd9ff611d2cdda1b966e696637f00438b0f10f5bc1694082928500b7a46056",
+            "fed6e81d37e455cb4fe3e41b5578e8721d1e27c5c4244cd59e367fe83c509133",
+            "ba740ea5d359cc663cc33b09f279e46d7d74b57c55c6add12d38be529542422f",
         ),
         (
             "Mod",
             51,
-            "64e39b2f6d2a05e9baa7b45c8972b26d92f232b22a2268f23eebc6f8ae25f198",
-            "4e1708871b162742600604ca3037b46ef3fc738a5e312f72a23bc11b1163f749",
+            "b1c99a6ccb7654856464694b353fa1ee3a5c1e081d60e9e8b576ec148307b498",
+            "ef4b6c2c9fa284e2c4cb015c9e2c55f0b18e436a3cdd3f5a158e718583f376b7",
         ),
         (
             "Pos",
             52,
-            "e4b4094410a77d1d4d0c74eba0121f2d7668075b4028f4eba5811446a54b0f66",
-            "0218327b59a5a93210b86bcb2ed599b54c30c57eaef5316e549d39fff41432f0",
+            "d3b6ef69111c144dd6ae29cdc5b8459c4fe33cf56b4f7c7f38698be4629facd0",
+            "6c6cf00c7d121ca5b4f50efa7361edce1e592d711318dee268896590c00539b8",
         ),
     ] {
         let text = expression(op, X, Y);
@@ -187,7 +189,7 @@ fn existing_arithmetic_control_vectors_and_tags_are_preserved() {
         program(&expression("Div", X, Y), false)
             .digest()
             .to_string(),
-        "3874da431265d987bc6e04123cda8f3a9b9d031098d46144c50116ef562be2ff"
+        "843e08929035d3df6b2657ef49125395d585b3d8efaddd57afeaafee53b21927"
     );
     assert_eq!(
         postcard::to_allocvec(&serde_json::from_str::<BindExpr>(&expression("Div", X, Y)).unwrap())
@@ -198,7 +200,7 @@ fn existing_arithmetic_control_vectors_and_tags_are_preserved() {
         program(&expression("Neg", X, Y), false)
             .digest()
             .to_string(),
-        "0012e0d54afcda4dc2032c202a36db071c681327fbcfdf269e89969e13c3b85c"
+        "01e7eb83d9572173b4a6fea90aaeae7111c276964fdffc66734136f32c2dde65"
     );
     assert_eq!(
         postcard::to_allocvec(&serde_json::from_str::<BindExpr>(&expression("Neg", X, Y)).unwrap())

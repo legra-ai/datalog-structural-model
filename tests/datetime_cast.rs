@@ -1,3 +1,5 @@
+// Program digest vectors below use the declared program-digest/v4 domain.
+// Operation tags are checked independently; historical v3 vectors remain in Git.
 //! Date-time casts retain scalar context and an exact capability distinct from string casts.
 use datalog_structural_model::{
     Atom, BindExpr, BindingKind, DatalogCapabilities, DatalogFeature, DatalogProfile, EqualityMode,
@@ -115,11 +117,11 @@ fn appended_datetime_cast_tag_and_independent_digest_vectors_are_frozen() {
     for (expression, expected) in [
         (
             CAST_DATETIME,
-            "96c4a468421244dcb7574fe8618b24a2de89c84f2251078d10134de29ad4fe67",
+            "884b6370246011c33b7e1dab87a8947261bebfddb84f3196ff3d60917144311c",
         ),
         (
             COALESCE,
-            "93b07ee5c78b9e1022bea75b38fb35d4240d6d46259878697f1fae65f05b7c14",
+            "27170c7e5084bff2786aff245d2fad6d4453bdde1e029c7e97183cc2ccc0ae1a",
         ),
     ] {
         assert_eq!(program(expression, false).digest().to_string(), expected);
@@ -131,7 +133,7 @@ fn existing_language_operation_keeps_its_identity() {
     let expression = r#"{"Lang":{"Term":{"Variable":"x"}}}"#;
     assert_eq!(
         program(expression, false).digest().to_string(),
-        "f38f27a6bc3541e2b3ebe856ca8a2556d1a8bb876928d5aab696b61baa3ccdc0"
+        "760750082892873d8c17f4500cee4b4bfacac20ce53545290bcc4829556e99e9"
     );
     assert_eq!(postcard::to_allocvec(&BindExpr::Now).unwrap(), [38]);
 }
