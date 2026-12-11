@@ -772,3 +772,30 @@ evaluation of both operands or base handling when the value is already absolute.
 Static scope, structural limits, capability discovery, invocation controls and
 identity conservatively traverse both operands, including a fallible base.
 Operand order and base value participate in the canonical program digest.
+
+## General term strings and URI escaping
+
+`BindExpr::TermString(value)` requests a string representation of an arbitrary
+RDF term, including a blank node. It is distinct from `Str` lexical extraction
+and `CastString` datatype conversion. The selected evaluator owns term
+classification, string formatting, blank-node scope and result encoding; the
+model's `Term::Display` is not the implementation or a serialization guarantee.
+
+`IriToUri(value)` records [XPath IRI-to-URI conversion](https://www.w3.org/TR/xpath-functions-31/#func-iri-to-uri).
+It preserves URI delimiters and percent signs while percent-encoding non-ASCII
+and characters invalid in URI/IRI strings. It does not establish IRI validity.
+`EscapeHtmlUri(value)` records [XPath HTML URI escaping](https://www.w3.org/TR/xpath-functions-31/#func-escape-html-uri),
+which preserves printable ASCII, including spaces, and escapes other characters
+as UTF-8 octets. This operation is distinct from HTML entity escaping.
+`EncodeForUri` remains component encoding, which also escapes URI delimiters.
+For example, these three operations treat spaces and delimiters differently;
+an adapter must preserve the selected operation rather than replace it with
+another encoding policy.
+
+Each conversion has its own `BindingKind` capability. Support for existing
+string operations does not admit these operations. Scope, structural limits,
+invocation controls and identity retain the nested operand. Undefined operands
+remain inside enclosing expression contexts; they are not implicitly converted
+to the XPath empty sequence or an empty string. Evaluators own source literal
+metadata, typed result encoding and error handling. This crate implements no
+term stringifier, parser, percent-encoding algorithm or expression evaluation.

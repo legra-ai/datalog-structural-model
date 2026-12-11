@@ -264,9 +264,13 @@ impl BindExpr {
             Self::BNode(a0) => {
                 a0.walk(visitor);
             }
-            Self::Datatype(a0) | Self::CastBoolean(a0) | Self::CastDateTime(a0) | Self::Pos(a0) => {
-                a0.walk(visitor)
-            }
+            Self::Datatype(a0)
+            | Self::CastBoolean(a0)
+            | Self::CastDateTime(a0)
+            | Self::Pos(a0)
+            | Self::TermString(a0)
+            | Self::IriToUri(a0)
+            | Self::EscapeHtmlUri(a0) => a0.walk(visitor),
             Self::StrDt(left, right)
             | Self::StrLang(left, right)
             | Self::IntegerDiv(left, right)
