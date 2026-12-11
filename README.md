@@ -632,7 +632,7 @@ datatypes, lexical validation, timezone treatment and result encoding under its
 [constructor contract](https://www.w3.org/TR/sparql11-query/#FunctionMapping).
 Casting reads no clock and inserts no implicit timezone. Nested clock operands
 still remain visible to conservative analysis. Together with the numeric,
-string and Boolean casts, this completes representation of the seven primitive
+string and Boolean casts, this completes representation of the seven
 constructor targets in the SPARQL 1.1 table; it does not certify their execution.
 
 ### Integer division, remainder and unary plus
@@ -799,3 +799,45 @@ remain inside enclosing expression contexts; they are not implicitly converted
 to the XPath empty sequence or an empty string. Evaluators own source literal
 metadata, typed result encoding and error handling. This crate implements no
 term stringifier, parser, percent-encoding algorithm or expression evaluation.
+
+## Datatype cast targets
+
+Every unary datatype cast records an exact target and retains its operand in
+place. Each needs its own `BindingKind`; support for one cast does not admit
+another. These targets follow the [XSD datatype vocabulary](https://www.w3.org/TR/xmlschema11-2/#built-in-datatypes)
+and the selected evaluator's [casting contract](https://www.w3.org/TR/xpath-functions-31/#casting).
+
+| Target | Binding expression |
+| --- | --- |
+| `xsd:integer` | `CastInteger(value)` |
+| `xsd:decimal` | `CastDecimal(value)` |
+| `xsd:double` | `CastDouble(value)` |
+| `xsd:float` | `CastFloat(value)` |
+| `xsd:string` | `CastString(value)` |
+| `xsd:boolean` | `CastBoolean(value)` |
+| `xsd:dateTime` | `CastDateTime(value)` |
+| `xsd:anyURI` | `CastAnyUri(value)` |
+| `xsd:date` | `CastDate(value)` |
+| `xsd:dateTimeStamp` | `CastDateTimeStamp(value)` |
+| `xsd:dayTimeDuration` | `CastDayTimeDuration(value)` |
+| `xsd:duration` | `CastDuration(value)` |
+| `xsd:gDay` | `CastGDay(value)` |
+| `xsd:gMonth` | `CastGMonth(value)` |
+| `xsd:gMonthDay` | `CastGMonthDay(value)` |
+| `xsd:gYear` | `CastGYear(value)` |
+| `xsd:gYearMonth` | `CastGYearMonth(value)` |
+| `xsd:time` | `CastTime(value)` |
+| `xsd:yearMonthDuration` | `CastYearMonthDuration(value)` |
+
+`CastAnyUri` selects a literal datatype, distinct from RDF IRI construction or
+URI character escaping. Date/time and duration targets remain distinct even
+when their admitted source types overlap. `dateTimeStamp` has a timezone-required
+value domain; the selected evaluator applies its source-to-target conversion rules.
+
+The evaluator owns admissible source-target pairs, lexical validation, numeric
+precision/range and special values, calendar/duration/timezone semantics, result
+encoding and undefined results. The model chooses neither machine integer width
+nor a decimal implementation. Cast nodes read no clock and insert no implicit
+timezone; explicit nested clock or generator operands retain their controls.
+Undefined results remain within enclosing scalar contexts. This crate records
+operations without implementing parsers, conversion algorithms or value membership.

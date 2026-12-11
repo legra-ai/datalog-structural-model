@@ -105,6 +105,18 @@ impl BindExpr {
             Self::TermString(..) => BindingKind::TermString,
             Self::IriToUri(..) => BindingKind::IriToUri,
             Self::EscapeHtmlUri(..) => BindingKind::EscapeHtmlUri,
+            Self::CastAnyUri(..) => BindingKind::CastAnyUri,
+            Self::CastDate(..) => BindingKind::CastDate,
+            Self::CastDateTimeStamp(..) => BindingKind::CastDateTimeStamp,
+            Self::CastDayTimeDuration(..) => BindingKind::CastDayTimeDuration,
+            Self::CastDuration(..) => BindingKind::CastDuration,
+            Self::CastGDay(..) => BindingKind::CastGDay,
+            Self::CastGMonth(..) => BindingKind::CastGMonth,
+            Self::CastGMonthDay(..) => BindingKind::CastGMonthDay,
+            Self::CastGYear(..) => BindingKind::CastGYear,
+            Self::CastGYearMonth(..) => BindingKind::CastGYearMonth,
+            Self::CastTime(..) => BindingKind::CastTime,
+            Self::CastYearMonthDuration(..) => BindingKind::CastYearMonthDuration,
         }
     }
 }
