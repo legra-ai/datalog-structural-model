@@ -372,4 +372,25 @@ pub enum BindExpr {
 
     /// Scalar maximum of the operands, distinct from aggregate maximum.
     MaxFn(Vec<BindExpr>),
+    /// Extract the signed year component of a duration.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    Years(Box<BindExpr>),
+    /// Extract the signed month component of a duration.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    Months(Box<BindExpr>),
+    /// Extract the signed day component of a duration.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    Days(Box<BindExpr>),
+    /// Extract the total month component of a duration value.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    DurationMonths(Box<BindExpr>),
+    /// Extract the total decimal-second component of a duration value.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    DurationSeconds(Box<BindExpr>),
+    /// Map a temporal value to decimal seconds from the calendar timeline origin.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    TimeOnTimeline(Box<BindExpr>),
+    /// Extract the local ISO weekday number (Monday 1 through Sunday 7).
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    DayOfWeek(Box<BindExpr>),
 }

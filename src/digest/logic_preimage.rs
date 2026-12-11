@@ -216,6 +216,13 @@ impl CanonicalPreimage for BindExpr {
             Self::Pow(left, right) => Self::write_binary(81, left, right, sink),
             Self::Hypot(left, right) => Self::write_binary(82, left, right, sink),
             Self::Atan2(left, right) => Self::write_binary(83, left, right, sink),
+            Self::Years(operand) => Self::write_unary(87, operand, sink),
+            Self::Months(operand) => Self::write_unary(88, operand, sink),
+            Self::Days(operand) => Self::write_unary(89, operand, sink),
+            Self::DurationMonths(operand) => Self::write_unary(90, operand, sink),
+            Self::DurationSeconds(operand) => Self::write_unary(91, operand, sink),
+            Self::TimeOnTimeline(operand) => Self::write_unary(92, operand, sink),
+            Self::DayOfWeek(operand) => Self::write_unary(93, operand, sink),
             Self::Pi => sink.tag(84),
             Self::MinFn(parts) => {
                 sink.tag(85);

@@ -63,7 +63,14 @@ impl BindExpr {
             Self::Term(a0) => {
                 a0.walk(visitor);
             }
-            Self::Sqrt(operand)
+            Self::Years(operand)
+            | Self::Months(operand)
+            | Self::Days(operand)
+            | Self::DurationMonths(operand)
+            | Self::DurationSeconds(operand)
+            | Self::TimeOnTimeline(operand)
+            | Self::DayOfWeek(operand)
+            | Self::Sqrt(operand)
             | Self::Cbrt(operand)
             | Self::Log(operand)
             | Self::Log10(operand)

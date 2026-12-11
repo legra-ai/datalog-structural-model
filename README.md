@@ -692,3 +692,17 @@ arithmetic support does not imply support for these operations. Consumers must
 update exhaustive matches or reject their exact capabilities. Existing expression
 and capability tags and existing program identities are preserved; new operations
 append tags 57 through 86.
+
+
+## Temporal accessors
+
+`Years`, `Months` and `Days` select duration components independently of the
+calendar `Year`, `Month` and `Day` operations. `DurationMonths` and
+`DurationSeconds` select the two total components of a duration value.
+`TimeOnTimeline` uses decimal seconds from the calendar timeline origin,
+and `DayOfWeek` selects the local ISO weekday (Monday 1 through Sunday 7).
+These unary expressions neither read a clock nor choose a timezone. Their
+selected evaluator owns admissible datatypes, the timeline mapping, timezone
+uncertainty, exact arithmetic and undefined results. All operand variables and
+features remain visible in nested Boolean, conditional and aggregate contexts.
+Structural representation does not provide temporal execution support.

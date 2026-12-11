@@ -181,6 +181,20 @@ pub enum BindingKind {
     MinFn,
     /// The `MaxFn` operation.
     MaxFn,
+    /// The `Years` operation.
+    Years,
+    /// The `Months` operation.
+    Months,
+    /// The `Days` operation.
+    Days,
+    /// The `DurationMonths` operation.
+    DurationMonths,
+    /// The `DurationSeconds` operation.
+    DurationSeconds,
+    /// The `TimeOnTimeline` operation.
+    TimeOnTimeline,
+    /// The `DayOfWeek` operation.
+    DayOfWeek,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -272,6 +286,13 @@ impl BindingKind {
         Self::Pi,
         Self::MinFn,
         Self::MaxFn,
+        Self::Years,
+        Self::Months,
+        Self::Days,
+        Self::DurationMonths,
+        Self::DurationSeconds,
+        Self::TimeOnTimeline,
+        Self::DayOfWeek,
     ];
 }
 /// An operation represented by [`BuiltinFilter`], independent of evaluator support.
