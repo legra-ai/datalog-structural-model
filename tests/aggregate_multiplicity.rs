@@ -121,8 +121,8 @@ fn historical_postcard_tags_keep_their_original_multiplicity() {
             operator
         );
     }
-    assert_eq!(Aggregator::ALL.len(), 12);
-    assert!(postcard::from_bytes::<Aggregator>(&[12]).is_err());
+    assert_eq!(Aggregator::ALL.len(), 16);
+    assert!(postcard::from_bytes::<Aggregator>(&[16]).is_err());
     assert!(serde_json::from_str::<Aggregator>("\"CountRelaxed\"").is_err());
 }
 

@@ -162,6 +162,10 @@ impl CanonicalPreimage for Aggregator {
             Self::AvgDistinct => 9,
             Self::ProductAll => 10,
             Self::ProductDistinct => 11,
+            Self::CountMinAll => 12,
+            Self::CountMinDistinct => 13,
+            Self::CountMaxAll => 14,
+            Self::CountMaxDistinct => 15,
         });
     }
 }

@@ -54,6 +54,10 @@ pub enum AggregateFunction {
     Avg,
     /// Numeric product of input values.
     Product,
+    /// Number of inputs equal to the minimum input value.
+    CountMin,
+    /// Number of inputs equal to the maximum input value.
+    CountMax,
 }
 
 /// An exact aggregate operation, including input multiplicity.
@@ -92,6 +96,14 @@ pub enum Aggregator {
     /// Numeric product after eliminating duplicate input values.
     /// Distinctness follows the evaluator's input-value identity contract.
     ProductDistinct,
+    /// Count all inputs equal to the minimum under the evaluator's ordering.
+    CountMinAll,
+    /// Count distinct inputs equal to the minimum under the evaluator's ordering.
+    CountMinDistinct,
+    /// Count all inputs equal to the maximum under the evaluator's ordering.
+    CountMaxAll,
+    /// Count distinct inputs equal to the maximum under the evaluator's ordering.
+    CountMaxDistinct,
 }
 
 impl Aggregator {
@@ -109,6 +121,10 @@ impl Aggregator {
         Self::AvgDistinct,
         Self::ProductAll,
         Self::ProductDistinct,
+        Self::CountMinAll,
+        Self::CountMinDistinct,
+        Self::CountMaxAll,
+        Self::CountMaxDistinct,
     ];
 
     /// Select an exact function and multiplicity combination.
@@ -127,6 +143,14 @@ impl Aggregator {
             (AggregateFunction::Avg, AggregateMultiplicity::Distinct) => Self::AvgDistinct,
             (AggregateFunction::Product, AggregateMultiplicity::All) => Self::ProductAll,
             (AggregateFunction::Product, AggregateMultiplicity::Distinct) => Self::ProductDistinct,
+            (AggregateFunction::CountMin, AggregateMultiplicity::All) => Self::CountMinAll,
+            (AggregateFunction::CountMin, AggregateMultiplicity::Distinct) => {
+                Self::CountMinDistinct
+            }
+            (AggregateFunction::CountMax, AggregateMultiplicity::All) => Self::CountMaxAll,
+            (AggregateFunction::CountMax, AggregateMultiplicity::Distinct) => {
+                Self::CountMaxDistinct
+            }
         }
     }
 
@@ -140,6 +164,8 @@ impl Aggregator {
             Self::MaxAll | Self::MaxDistinct => AggregateFunction::Max,
             Self::AvgAll | Self::AvgDistinct => AggregateFunction::Avg,
             Self::ProductAll | Self::ProductDistinct => AggregateFunction::Product,
+            Self::CountMinAll | Self::CountMinDistinct => AggregateFunction::CountMin,
+            Self::CountMaxAll | Self::CountMaxDistinct => AggregateFunction::CountMax,
         }
     }
 
@@ -152,13 +178,17 @@ impl Aggregator {
             | Self::MinAll
             | Self::MaxAll
             | Self::AvgAll
-            | Self::ProductAll => AggregateMultiplicity::All,
+            | Self::ProductAll
+            | Self::CountMinAll
+            | Self::CountMaxAll => AggregateMultiplicity::All,
             Self::CountDistinct
             | Self::SumDistinct
             | Self::MinDistinct
             | Self::MaxDistinct
             | Self::AvgDistinct
-            | Self::ProductDistinct => AggregateMultiplicity::Distinct,
+            | Self::ProductDistinct
+            | Self::CountMinDistinct
+            | Self::CountMaxDistinct => AggregateMultiplicity::Distinct,
         }
     }
 
@@ -178,6 +208,10 @@ impl Aggregator {
             Self::AvgDistinct => "AVG DISTINCT",
             Self::ProductAll => "PRODUCT",
             Self::ProductDistinct => "PRODUCT DISTINCT",
+            Self::CountMinAll => "COUNT_MIN",
+            Self::CountMinDistinct => "COUNT_MIN DISTINCT",
+            Self::CountMaxAll => "COUNT_MAX",
+            Self::CountMaxDistinct => "COUNT_MAX DISTINCT",
         }
     }
 }
