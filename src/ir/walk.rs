@@ -60,8 +60,16 @@ impl BindExpr {
     pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
         visitor.binding(self);
         match self {
-            Self::Term(a0) => {
-                a0.walk(visitor);
+            Self::Term(a0) => a0.walk(visitor),
+            Self::ConstructTemporal(constructor) => {
+                constructor
+                    .operands()
+                    .for_each(|operand| operand.walk(visitor));
+            }
+            Self::GeoDistance(distance) => {
+                for operand in distance.operands() {
+                    operand.walk(visitor);
+                }
             }
             Self::ToTimezone(adjustment) => {
                 for operand in adjustment.operands() {
@@ -264,9 +272,25 @@ impl BindExpr {
             Self::BNode(a0) => {
                 a0.walk(visitor);
             }
-            Self::Datatype(a0) | Self::CastBoolean(a0) | Self::CastDateTime(a0) | Self::Pos(a0) => {
-                a0.walk(visitor)
-            }
+            Self::Datatype(a0)
+            | Self::CastBoolean(a0)
+            | Self::CastDateTime(a0)
+            | Self::Pos(a0)
+            | Self::TermString(a0)
+            | Self::IriToUri(a0)
+            | Self::EscapeHtmlUri(a0)
+            | Self::CastAnyUri(a0)
+            | Self::CastDate(a0)
+            | Self::CastDateTimeStamp(a0)
+            | Self::CastDayTimeDuration(a0)
+            | Self::CastDuration(a0)
+            | Self::CastGDay(a0)
+            | Self::CastGMonth(a0)
+            | Self::CastGMonthDay(a0)
+            | Self::CastGYear(a0)
+            | Self::CastGYearMonth(a0)
+            | Self::CastTime(a0)
+            | Self::CastYearMonthDuration(a0) => a0.walk(visitor),
             Self::StrDt(left, right)
             | Self::StrLang(left, right)
             | Self::IntegerDiv(left, right)
@@ -344,9 +368,7 @@ impl<Operand> BuiltinFilter<Operand> {
                     item.walk_operand(visitor);
                 }
             }
-            Self::IsIri(a0) => {
-                a0.walk_operand(visitor);
-            }
+            Self::IsIri(a0) => a0.walk_operand(visitor),
             Self::IsLiteral(a0) => {
                 a0.walk_operand(visitor);
             }
