@@ -1,6 +1,8 @@
 //! Exact built-in operation identities used by capability declarations.
-use crate::{BindExpr, BuiltinFilter};
-/// An operation represented by [`BindExpr`], independent of evaluator support.
+use crate::BuiltinFilter;
+
+mod binding;
+/// An operation represented by [`crate::BindExpr`], independent of evaluator support.
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
@@ -119,6 +121,66 @@ pub enum BindingKind {
     StrUuid,
     /// The `FreshBNode` operation.
     FreshBNode,
+    /// The `Sqrt` operation.
+    Sqrt,
+    /// The `Cbrt` operation.
+    Cbrt,
+    /// The `Log` operation.
+    Log,
+    /// The `Log10` operation.
+    Log10,
+    /// The `Log2` operation.
+    Log2,
+    /// The `Exp` operation.
+    Exp,
+    /// The `Exp10` operation.
+    Exp10,
+    /// The `Exp2` operation.
+    Exp2,
+    /// The `Sin` operation.
+    Sin,
+    /// The `Cos` operation.
+    Cos,
+    /// The `Asin` operation.
+    Asin,
+    /// The `Acos` operation.
+    Acos,
+    /// The `Tan` operation.
+    Tan,
+    /// The `Atan` operation.
+    Atan,
+    /// The `Sinh` operation.
+    Sinh,
+    /// The `Cosh` operation.
+    Cosh,
+    /// The `Tanh` operation.
+    Tanh,
+    /// The `Asinh` operation.
+    Asinh,
+    /// The `Acosh` operation.
+    Acosh,
+    /// The `Atanh` operation.
+    Atanh,
+    /// The `Erf` operation.
+    Erf,
+    /// The `Erfc` operation.
+    Erfc,
+    /// The `Gamma` operation.
+    Gamma,
+    /// The `Lgamma` operation.
+    Lgamma,
+    /// The `Pow` operation.
+    Pow,
+    /// The `Hypot` operation.
+    Hypot,
+    /// The `Atan2` operation.
+    Atan2,
+    /// The `Pi` operation.
+    Pi,
+    /// The `MinFn` operation.
+    MinFn,
+    /// The `MaxFn` operation.
+    MaxFn,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -180,72 +242,37 @@ impl BindingKind {
         Self::Uuid,
         Self::StrUuid,
         Self::FreshBNode,
+        Self::Sqrt,
+        Self::Cbrt,
+        Self::Log,
+        Self::Log10,
+        Self::Log2,
+        Self::Exp,
+        Self::Exp10,
+        Self::Exp2,
+        Self::Sin,
+        Self::Cos,
+        Self::Asin,
+        Self::Acos,
+        Self::Tan,
+        Self::Atan,
+        Self::Sinh,
+        Self::Cosh,
+        Self::Tanh,
+        Self::Asinh,
+        Self::Acosh,
+        Self::Atanh,
+        Self::Erf,
+        Self::Erfc,
+        Self::Gamma,
+        Self::Lgamma,
+        Self::Pow,
+        Self::Hypot,
+        Self::Atan2,
+        Self::Pi,
+        Self::MinFn,
+        Self::MaxFn,
     ];
-}
-impl BindExpr {
-    /// Return this expression’s operation identity.
-    #[must_use]
-    pub fn kind(&self) -> BindingKind {
-        match self {
-            Self::Term(..) => BindingKind::Term,
-            Self::Add(..) => BindingKind::Add,
-            Self::Sub(..) => BindingKind::Sub,
-            Self::Mul(..) => BindingKind::Mul,
-            Self::Div(..) => BindingKind::Div,
-            Self::Neg(..) => BindingKind::Neg,
-            Self::Abs(..) => BindingKind::Abs,
-            Self::Ceil(..) => BindingKind::Ceil,
-            Self::Floor(..) => BindingKind::Floor,
-            Self::Round(..) => BindingKind::Round,
-            Self::Str(..) => BindingKind::Str,
-            Self::StrLen(..) => BindingKind::StrLen,
-            Self::UCase(..) => BindingKind::UCase,
-            Self::LCase(..) => BindingKind::LCase,
-            Self::Concat(..) => BindingKind::Concat,
-            Self::SubStr { .. } => BindingKind::SubStr,
-            Self::StrBefore(..) => BindingKind::StrBefore,
-            Self::StrAfter(..) => BindingKind::StrAfter,
-            Self::Replace { .. } => BindingKind::Replace,
-            Self::EncodeForUri(..) => BindingKind::EncodeForUri,
-            Self::Md5(..) => BindingKind::Md5,
-            Self::Sha1(..) => BindingKind::Sha1,
-            Self::Sha256(..) => BindingKind::Sha256,
-            Self::Sha384(..) => BindingKind::Sha384,
-            Self::Sha512(..) => BindingKind::Sha512,
-            Self::CastInteger(..) => BindingKind::CastInteger,
-            Self::CastDecimal(..) => BindingKind::CastDecimal,
-            Self::CastDouble(..) => BindingKind::CastDouble,
-            Self::CastFloat(..) => BindingKind::CastFloat,
-            Self::CastString(..) => BindingKind::CastString,
-            Self::Year(..) => BindingKind::Year,
-            Self::Month(..) => BindingKind::Month,
-            Self::Day(..) => BindingKind::Day,
-            Self::Hours(..) => BindingKind::Hours,
-            Self::Minutes(..) => BindingKind::Minutes,
-            Self::Seconds(..) => BindingKind::Seconds,
-            Self::Timezone(..) => BindingKind::Timezone,
-            Self::Tz(..) => BindingKind::Tz,
-            Self::Now => BindingKind::Now,
-            Self::Lang(..) => BindingKind::Lang,
-            Self::Iri(..) => BindingKind::Iri,
-            Self::BNode(..) => BindingKind::BNode,
-            Self::Coalesce(..) => BindingKind::Coalesce,
-            Self::Boolean(..) => BindingKind::Boolean,
-            Self::If { .. } => BindingKind::If,
-            Self::Datatype(..) => BindingKind::Datatype,
-            Self::StrDt(..) => BindingKind::StrDt,
-            Self::StrLang(..) => BindingKind::StrLang,
-            Self::CastBoolean(..) => BindingKind::CastBoolean,
-            Self::CastDateTime(..) => BindingKind::CastDateTime,
-            Self::IntegerDiv(..) => BindingKind::IntegerDiv,
-            Self::Mod(..) => BindingKind::Mod,
-            Self::Pos(..) => BindingKind::Pos,
-            Self::Rand => BindingKind::Rand,
-            Self::Uuid => BindingKind::Uuid,
-            Self::StrUuid => BindingKind::StrUuid,
-            Self::FreshBNode => BindingKind::FreshBNode,
-        }
-    }
 }
 /// An operation represented by [`BuiltinFilter`], independent of evaluator support.
 #[derive(

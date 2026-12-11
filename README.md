@@ -665,3 +665,30 @@ not proof that every execution diverges. Lazy expression contexts stay authored.
 Certificates and violations require law 6 and reject law-5 evidence. Contract
 digests change because the law is an explicit input; historical law vectors stay
 frozen. Existing program/ground preimages and operation tags are unchanged.
+
+## Mathematical scalar expressions
+
+The IR declares 30 additional operations with exact `BindingKind` capabilities:
+
+- Unary: `Sqrt`, `Cbrt`, `Log`, `Log10`, `Log2`, `Exp`, `Exp10`, `Exp2`,
+  `Sin`, `Cos`, `Asin`, `Acos`, `Tan`, `Atan`, `Sinh`, `Cosh`, `Tanh`,
+  `Asinh`, `Acosh`, `Atanh`, `Erf`, `Erfc`, `Gamma`, and `Lgamma`.
+- Binary: `Pow(base, exponent)`, `Hypot(left, right)`, and
+  `Atan2(vertical, horizontal)`.
+- Constant: `Pi`.
+- Variadic scalar extrema: `MinFn` and `MaxFn`. These inspect expression
+  operands; aggregate `Min`/`Max` fold relation groups instead.
+
+Fixed operand counts are part of the Rust and Serde shapes. Empty scalar-extrema
+lists remain authored expressions whose undefined-result behavior belongs to the
+selected evaluator. Nested operands retain their variable scope, precise feature
+requirements and surrounding lazy/Boolean context. Recursive numeric invention
+and nested per-call generators remain subject to the existing termination law;
+`Pi` is a fixed mathematical constant, not a volatile generator.
+
+This crate does not perform numeric evaluation. The consumer owns numeric domains,
+precision, promotion, ordering, domain errors and result encoding. Existing
+arithmetic support does not imply support for these operations. Consumers must
+update exhaustive matches or reject their exact capabilities. Existing expression
+and capability tags and existing program identities are preserved; new operations
+append tags 57 through 86.
