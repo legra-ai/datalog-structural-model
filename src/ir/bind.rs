@@ -84,15 +84,25 @@ pub enum BindExpr {
         /// "until end".
         len: Option<Box<BindExpr>>,
     },
-    /// `STRBEFORE(value, needle)` — substring of `value` before
-    /// the first occurrence of `needle`. Per SPARQL 1.1: empty
-    /// plain literal when `needle` is not found, and an empty
-    /// plain literal when `needle` itself is empty.
+    /// `STRBEFORE(value, needle)` — substring before the first match.
+    /// Under [SPARQL string semantics], operands must be compatible string
+    /// literals; incompatible operands make the expression undefined. A match
+    /// retains the first literal's kind and metadata. An empty needle matches
+    /// at the start, producing an empty literal of that same kind. A missing
+    /// match produces an empty plain literal instead.
+    ///
+    /// Operand classification and literal metadata representation belong to
+    /// the selected evaluator; this model does not evaluate string payloads.
+    ///
+    /// [SPARQL string semantics]: https://www.w3.org/TR/sparql11-query/#func-strbefore
     StrBefore(Box<BindExpr>, Box<BindExpr>),
-    /// `STRAFTER(value, needle)` — substring of `value` after
-    /// the first occurrence of `needle`. Per SPARQL 1.1: empty
-    /// plain literal when `needle` is not found, and the full
-    /// `value` when `needle` is empty.
+    /// `STRAFTER(value, needle)` — substring after the first match.
+    /// Uses the same operand compatibility and result-kind rules as
+    /// [`Self::StrBefore`]. An empty needle matches at the start and returns
+    /// the full first string, retaining its kind and metadata. A missing
+    /// match produces an empty plain literal.
+    ///
+    /// See [SPARQL STRAFTER](https://www.w3.org/TR/sparql11-query/#func-strafter).
     StrAfter(Box<BindExpr>, Box<BindExpr>),
     /// `REPLACE(value, pattern, replacement, flags?)` — regular-expression
     /// replacement. Pattern syntax, supported flags and replacement interpretation
