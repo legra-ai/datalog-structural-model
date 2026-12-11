@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 94] {
+fn binding_cases() -> [BindExpr; 95] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -139,9 +139,10 @@ fn binding_cases() -> [BindExpr; 94] {
         BindExpr::DurationSeconds(expr()),
         BindExpr::TimeOnTimeline(expr()),
         BindExpr::DayOfWeek(expr()),
+        BindExpr::ToTimezone(TimezoneAdjustment::new(*expr(), Some(*expr()))),
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 19] {
+fn filter_cases() -> [BuiltinFilter; 21] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -172,6 +173,8 @@ fn filter_cases() -> [BuiltinFilter; 19] {
         ),
         BuiltinFilter::Not(Box::new(BuiltinFilter::IsLiteral(term()))),
         BuiltinFilter::SameTerm(term(), term()),
+        BuiltinFilter::IsInteger(term()),
+        BuiltinFilter::IsDecimal(term()),
     ]
 }
 

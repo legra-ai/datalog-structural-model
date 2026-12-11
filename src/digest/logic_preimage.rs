@@ -64,6 +64,8 @@ impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
             Self::IsLiteral(a) => Self::write_unary(11, a, sink),
             Self::IsBlank(a) => Self::write_unary(12, a, sink),
             Self::IsNumeric(a) => Self::write_unary(13, a, sink),
+            Self::IsInteger(a) => Self::write_unary(19, a, sink),
+            Self::IsDecimal(a) => Self::write_unary(20, a, sink),
             Self::LangMatches(a, b) => Self::write_pair(14, a, b, sink),
             Self::And(a, b) => {
                 sink.tag(15);
@@ -223,6 +225,11 @@ impl CanonicalPreimage for BindExpr {
             Self::DurationSeconds(operand) => Self::write_unary(91, operand, sink),
             Self::TimeOnTimeline(operand) => Self::write_unary(92, operand, sink),
             Self::DayOfWeek(operand) => Self::write_unary(93, operand, sink),
+            Self::ToTimezone(adjustment) => {
+                sink.tag(94);
+                adjustment.value().write_preimage(sink);
+                write_optional(adjustment.timezone(), sink);
+            }
             Self::Pi => sink.tag(84),
             Self::MinFn(parts) => {
                 sink.tag(85);

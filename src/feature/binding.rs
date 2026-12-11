@@ -100,6 +100,7 @@ impl BindExpr {
             Self::DurationSeconds(..) => BindingKind::DurationSeconds,
             Self::TimeOnTimeline(..) => BindingKind::TimeOnTimeline,
             Self::DayOfWeek(..) => BindingKind::DayOfWeek,
+            Self::ToTimezone(..) => BindingKind::ToTimezone,
         }
     }
 }

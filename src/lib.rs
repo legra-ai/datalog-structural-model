@@ -24,7 +24,7 @@ pub use ir::{
     BuiltinFilter, ConstantSymbol, EmptyHeadCollection, EqualityMode, ExistentialVariables,
     GroundAtom, GroundTerm, HeadCollectionKind, HeadConjunction, HeadDisjunction, HeadForm,
     Literal, PredicateSymbol, Program, ProgramValidationError, Rule, RuleHead, Term,
-    TermShapeError, VariableSymbol,
+    TermShapeError, TimezoneAdjustment, VariableSymbol,
 };
 pub use limits::ValidationLimits;
 pub use position::{

@@ -7,8 +7,7 @@
 
 mod variables;
 
-use super::filter::BuiltinFilter;
-use super::term::Term;
+use super::{filter::BuiltinFilter, term::Term, timezone::TimezoneAdjustment};
 
 /// Expression carried by a
 /// [`Literal::Bind`](super::literal::Literal::Bind) body literal.
@@ -393,4 +392,7 @@ pub enum BindExpr {
     /// Extract the local ISO weekday number (Monday 1 through Sunday 7).
     /// Supported datatypes, precision and undefined results are evaluator-owned.
     DayOfWeek(Box<BindExpr>),
+    /// Explicit target-timezone adjustment or local-value offset removal.
+    /// See [`TimezoneAdjustment`] for operand and evaluator contracts.
+    ToTimezone(TimezoneAdjustment),
 }
