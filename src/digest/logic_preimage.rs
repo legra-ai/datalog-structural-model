@@ -185,6 +185,10 @@ impl CanonicalPreimage for BindExpr {
             Self::IntegerDiv(left, right) => Self::write_binary(50, left, right, sink),
             Self::Mod(left, right) => Self::write_binary(51, left, right, sink),
             Self::Pos(operand) => Self::write_unary(52, operand, sink),
+            Self::Rand => sink.tag(53),
+            Self::Uuid => sink.tag(54),
+            Self::StrUuid => sink.tag(55),
+            Self::FreshBNode => sink.tag(56),
         }
     }
 }

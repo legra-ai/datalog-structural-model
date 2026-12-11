@@ -111,6 +111,14 @@ pub enum BindingKind {
     Mod,
     /// Unary arithmetic plus.
     Pos,
+    /// The `Rand` operation.
+    Rand,
+    /// The `Uuid` operation.
+    Uuid,
+    /// The `StrUuid` operation.
+    StrUuid,
+    /// The `FreshBNode` operation.
+    FreshBNode,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -168,6 +176,10 @@ impl BindingKind {
         Self::IntegerDiv,
         Self::Mod,
         Self::Pos,
+        Self::Rand,
+        Self::Uuid,
+        Self::StrUuid,
+        Self::FreshBNode,
     ];
 }
 impl BindExpr {
@@ -228,6 +240,10 @@ impl BindExpr {
             Self::IntegerDiv(..) => BindingKind::IntegerDiv,
             Self::Mod(..) => BindingKind::Mod,
             Self::Pos(..) => BindingKind::Pos,
+            Self::Rand => BindingKind::Rand,
+            Self::Uuid => BindingKind::Uuid,
+            Self::StrUuid => BindingKind::StrUuid,
+            Self::FreshBNode => BindingKind::FreshBNode,
         }
     }
 }
