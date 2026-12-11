@@ -223,3 +223,50 @@ fn existing_literal_test_is_the_positive_control() {
     verify(&program(expr("IsLiteral", X), false));
     assert_eq!(postcard::to_allocvec(&FilterKind::IsLiteral).unwrap(), [11]);
 }
+
+#[test]
+fn independent_definedness_program_identities_are_frozen() {
+    for line in include_str!("golden/definedness_programs.txt").lines() {
+        let (label, expected) = line.split_once(' ').expect("named definedness vector");
+        let style = label.strip_prefix("Bound-").unwrap();
+        let operand = match style {
+            "Div" => format!(r#"{{"Div":[{X},{Y}]}}"#),
+            "Undefined" => r#"{"Coalesce":[]}"#.to_owned(),
+            "False" => r#"{"Term":{"Constant":"false"}}"#.to_owned(),
+            "Zero" => r#"{"Term":{"Constant":"0"}}"#.to_owned(),
+            "Iri" => r#"{"Term":{"Constant":"urn:example:value"}}"#.to_owned(),
+            "ZonedUndefined" => {
+                format!(r#"{{"ToTimezone":{{"value":{FIXED},"timezone":{{"Coalesce":[]}}}}}}"#)
+            }
+            _ => X.to_owned(),
+        };
+        let mut scalar = expr("Bound", &operand);
+        if style == "Not" {
+            let BindExpr::Boolean(inner) = scalar else {
+                panic!("Boolean")
+            };
+            scalar = BindExpr::Boolean(Box::new(BuiltinFilter::Not(inner)));
+        }
+        if style == "Coalesce" {
+            scalar = BindExpr::Coalesce(vec![
+                scalar,
+                BindExpr::Term(Term::Constant(ConstantSymbol::new("fallback"))),
+            ]);
+        }
+        let mut p = program(scalar, false);
+        if style == "Body" {
+            p.rules[0].body[1] =
+                Literal::Filter(serde_json::from_str(r#"{"Bound":{"Variable":"x"}}"#).unwrap());
+            p.rules[0].head = RuleHead::Atom(Atom {
+                predicate: PredicateSymbol::new("output"),
+                terms: vec![Term::Variable(VariableSymbol::new("x"))],
+            });
+        } else {
+            let RuleHead::Atom(head) = &mut p.rules[0].head else {
+                panic!("atomic head")
+            };
+            head.terms.pop();
+        }
+        assert_eq!(p.digest().to_string(), expected, "{label}");
+    }
+}
