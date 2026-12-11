@@ -95,6 +95,22 @@ pub enum BindingKind {
     Boolean,
     /// Conditional selection of one expression branch.
     If,
+    /// Read the datatype IRI of a literal expression.
+    Datatype,
+    /// Construct a literal with an explicit datatype IRI.
+    StrDt,
+    /// Construct a literal with a language tag.
+    StrLang,
+    /// Convert a value to the Boolean datatype.
+    CastBoolean,
+    /// Convert a value to the date-time datatype.
+    CastDateTime,
+    /// Integer quotient of two operands.
+    IntegerDiv,
+    /// Numeric remainder.
+    Mod,
+    /// Unary arithmetic plus.
+    Pos,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -144,6 +160,14 @@ impl BindingKind {
         Self::Coalesce,
         Self::Boolean,
         Self::If,
+        Self::Datatype,
+        Self::StrDt,
+        Self::StrLang,
+        Self::CastBoolean,
+        Self::CastDateTime,
+        Self::IntegerDiv,
+        Self::Mod,
+        Self::Pos,
     ];
 }
 impl BindExpr {
@@ -196,6 +220,14 @@ impl BindExpr {
             Self::Coalesce(..) => BindingKind::Coalesce,
             Self::Boolean(..) => BindingKind::Boolean,
             Self::If { .. } => BindingKind::If,
+            Self::Datatype(..) => BindingKind::Datatype,
+            Self::StrDt(..) => BindingKind::StrDt,
+            Self::StrLang(..) => BindingKind::StrLang,
+            Self::CastBoolean(..) => BindingKind::CastBoolean,
+            Self::CastDateTime(..) => BindingKind::CastDateTime,
+            Self::IntegerDiv(..) => BindingKind::IntegerDiv,
+            Self::Mod(..) => BindingKind::Mod,
+            Self::Pos(..) => BindingKind::Pos,
         }
     }
 }

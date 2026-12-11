@@ -27,6 +27,11 @@ def test_vectors(directory, target, environment):
          "--test", "seeded_blank_nodes",
          "--test", "expression_composition",
          "--test", "aggregate_extrema",
+         "--test", "datatype_binding",
+         "--test", "literal_construction",
+         "--test", "boolean_cast",
+         "--test", "datetime_cast",
+         "--test", "arithmetic_operators",
          "--", "--nocapture", "--test-threads=1"]
     summary = re.compile(
         r"^test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored; "

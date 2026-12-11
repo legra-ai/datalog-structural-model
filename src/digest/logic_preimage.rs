@@ -177,6 +177,14 @@ impl CanonicalPreimage for BindExpr {
                 sink.tag(42);
                 Self::write_sequence(parts, sink);
             }
+            Self::Datatype(operand) => Self::write_unary(45, operand, sink),
+            Self::StrDt(left, right) => Self::write_binary(46, left, right, sink),
+            Self::StrLang(left, right) => Self::write_binary(47, left, right, sink),
+            Self::CastBoolean(operand) => Self::write_unary(48, operand, sink),
+            Self::CastDateTime(operand) => Self::write_unary(49, operand, sink),
+            Self::IntegerDiv(left, right) => Self::write_binary(50, left, right, sink),
+            Self::Mod(left, right) => Self::write_binary(51, left, right, sink),
+            Self::Pos(operand) => Self::write_unary(52, operand, sink),
         }
     }
 }

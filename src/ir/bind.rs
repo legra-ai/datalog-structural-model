@@ -239,6 +239,43 @@ pub enum BindExpr {
         /// Selected when the condition's effective Boolean value is false.
         else_branch: Box<BindExpr>,
     },
+    /// `DATATYPE(value)` — the datatype IRI of a literal operand.
+    /// The evaluator owns literal recognition, datatype metadata and IRI
+    /// encoding. A nonliteral or undefined operand makes the result undefined.
+    /// Static checks inspect the complete operand; this variant does not
+    /// implement metadata lookup or datatype lexical validation.
+    Datatype(Box<BindExpr>),
+    /// `STRDT(lexical, datatype)` — construct a typed literal. The evaluator
+    /// checks the string and IRI argument kinds and owns literal encoding.
+    /// Construction does not interpret or validate the datatype's value space.
+    StrDt(Box<BindExpr>, Box<BindExpr>),
+    /// `STRLANG(lexical, language)` — construct a language-tagged literal.
+    /// The evaluator checks string operands and the language tag and owns
+    /// literal encoding. Both operands remain visible to static analysis.
+    StrLang(Box<BindExpr>, Box<BindExpr>),
+    /// `xsd:boolean(value)` — Boolean datatype conversion under the selected
+    /// evaluator contract. This differs from effective Boolean value and from
+    /// materializing a predicate result. The evaluator owns supported source
+    /// datatypes, lexical validation and result encoding; undefined conversion
+    /// remains inside its enclosing scalar expression.
+    CastBoolean(Box<BindExpr>),
+    /// `xsd:dateTime(value)` — date-time datatype conversion under the selected
+    /// evaluator contract. The evaluator owns admissible source datatypes,
+    /// lexical validation, timezone semantics and result encoding. This neither
+    /// reads a clock nor chooses a timezone; undefined conversion remains in
+    /// its enclosing scalar expression.
+    CastDateTime(Box<BindExpr>),
+    /// `idiv(left, right)` — integer quotient with the fractional part
+    /// discarded toward zero. The evaluator owns supported numeric domains,
+    /// precision, error handling and integer term encoding.
+    IntegerDiv(Box<BindExpr>, Box<BindExpr>),
+    /// `mod(left, right)` — numeric remainder. Promotion, special values and
+    /// undefined results follow the evaluator's selected arithmetic contract.
+    Mod(Box<BindExpr>, Box<BindExpr>),
+    /// Unary arithmetic plus. The evaluator validates the arithmetic domain
+    /// and owns promotion and result encoding; this is not unconditional
+    /// term assignment.
+    Pos(Box<BindExpr>),
 }
 
 impl BindExpr {
@@ -258,11 +295,16 @@ impl BindExpr {
             Self::Add(lhs, rhs)
             | Self::Sub(lhs, rhs)
             | Self::Mul(lhs, rhs)
-            | Self::Div(lhs, rhs) => {
+            | Self::Div(lhs, rhs)
+            | Self::IntegerDiv(lhs, rhs)
+            | Self::Mod(lhs, rhs)
+            | Self::StrDt(lhs, rhs)
+            | Self::StrLang(lhs, rhs) => {
                 lhs.collect_variables(out);
                 rhs.collect_variables(out);
             }
             Self::Neg(inner)
+            | Self::Pos(inner)
             | Self::Abs(inner)
             | Self::Ceil(inner)
             | Self::Floor(inner)
@@ -292,6 +334,9 @@ impl BindExpr {
             | Self::Tz(inner)
             | Self::Lang(inner)
             | Self::Iri(inner)
+            | Self::Datatype(inner)
+            | Self::CastBoolean(inner)
+            | Self::CastDateTime(inner)
             | Self::BNode(inner) => inner.collect_variables(out),
             Self::If {
                 condition,

@@ -671,6 +671,32 @@ transport, scope, exact requirements, structural limits and conservative
 termination. They establish representability; evaluators still own Boolean
 semantics and execution.
 
+## Literal metadata and construction
+
+`BindExpr::Datatype(operand)` represents the datatype IRI of a literal
+expression, following the [DATATYPE functional contract](https://www.w3.org/TR/sparql11-query/#func-datatype).
+An implementing evaluator recognizes literals, obtains their datatype metadata,
+and encodes the resulting IRI. Nonliteral or undefined operands give an undefined
+result. This operation reads metadata; it does not validate lexical forms or
+interpret datatype values.
+
+Profiles require the exact `BindingKind::Datatype` capability and every nested
+operation. `Lang` support does not admit datatype access. Variable safety,
+structural limits and conservative termination analysis inspect the complete
+operand, including inside a `Coalesce` expression. Existing tags and digests
+remain unchanged. Exhaustive binding consumers must handle the appended variant
+or reject it explicitly; representation does not establish runtime support.
+
+`BindExpr::StrDt(lexical, datatype)` and `BindExpr::StrLang(lexical, language)`
+represent [typed](https://www.w3.org/TR/sparql11-query/#func-strdt) and
+[language-tagged](https://www.w3.org/TR/sparql11-query/#func-strlang) literal
+construction. Each requires its exact `BindingKind` and both operands' nested
+capabilities. Evaluators check argument kinds, IRI/language metadata and result
+encoding. Constructing a typed literal does not assert lexical membership in
+its datatype's value space. Both operands participate in safety and termination
+analysis, including when nested under `Datatype` or `Coalesce`. Existing `Lang`,
+`Iri`, or `Datatype` support does not admit these constructors.
+
 ## Explicit Datalog language profiles
 
 `DatalogProfile::positive()` describes positive flat Datalog without extension
@@ -718,3 +744,35 @@ Licensed under either of:
 - MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
 at your option.
+
+### Boolean datatype conversion
+
+`BindExpr::CastBoolean(operand)` records Boolean datatype conversion with its
+own `BindingKind::CastBoolean` capability. It retains nested scalar context and
+is distinct from `Boolean` predicate materialization and `If` effective Boolean
+value. Testing a nonempty string and converting its lexical value to a Boolean
+are different operations. The selected evaluator owns admissible source
+datatypes, lexical validation and Boolean term encoding under its
+[constructor contract](https://www.w3.org/TR/sparql11-query/#FunctionMapping).
+The model does not execute conversions or establish datatype value membership.
+
+### Date-time datatype conversion
+
+`BindExpr::CastDateTime(operand)` records date-time datatype conversion with its
+own `BindingKind::CastDateTime` capability. The evaluator owns supported source
+datatypes, lexical validation, timezone treatment and result encoding under its
+[constructor contract](https://www.w3.org/TR/sparql11-query/#FunctionMapping).
+Casting reads no clock and inserts no implicit timezone. Nested clock operands
+still remain visible to conservative analysis. Together with the numeric,
+string and Boolean casts, this completes representation of the seven primitive
+constructor targets in the SPARQL 1.1 table; it does not certify their execution.
+
+### Integer division, remainder and unary plus
+
+`BindExpr::IntegerDiv`, `Mod` and `Pos` record separate arithmetic operations
+and exact capabilities. Integer division produces an integer quotient;
+remainder and unary plus retain their distinct arithmetic contracts. Ordinary
+`Div`, `Neg` or `Term` support does not admit these operations. Evaluators own
+supported datatypes, precision, special values, undefined results and encoding
+under the [arithmetic operator contracts](https://www.w3.org/TR/xpath-functions-31/#op.numeric).
+Operands retain nested scalar context; validation does not execute arithmetic.
