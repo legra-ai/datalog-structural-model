@@ -171,7 +171,7 @@ fn unknown_equality_modes_fail_in_both_evidence_formats() {
         (WireMode::Unknown, false),
     ] {
         let wire = WireCertificate {
-            law_version: 5,
+            law_version: 6,
             equality_mode: mode,
             positions: 0,
             special_edges: 0,

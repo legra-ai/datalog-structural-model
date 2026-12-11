@@ -23,10 +23,11 @@ pub use ir::{
     AggregateBinding, AggregateBody, AggregateComputation, AggregateContractError,
     AggregateFunction, AggregateGrouping, AggregateMode, AggregateMultiplicity, Aggregator, Atom,
     BindExpr, BuiltinFilter, ConstantSymbol, CountTuple, EmptyGroupPolicy, EmptyHeadCollection,
-    EqualityMode, ExistentialVariables, GroundAtom, GroundTerm, GroupKeys, HeadCollectionKind,
-    HeadConjunction, HeadDisjunction, HeadForm, KeyedAggregateFunction, KeyedAggregator, Literal,
-    Percentile, PercentileAggregator, PercentileFunction, PredicateSymbol, Program,
-    ProgramValidationError, Rule, RuleHead, Term, TermShapeError, VariableSymbol,
+    EqualityMode, ExistentialVariables, GeographicDistance, GroundAtom, GroundTerm, GroupKeys,
+    HeadCollectionKind, HeadConjunction, HeadDisjunction, HeadForm, KeyedAggregateFunction,
+    KeyedAggregator, Literal, Percentile, PercentileAggregator, PercentileFunction,
+    PredicateSymbol, Program, ProgramValidationError, Rule, RuleHead, TemporalConstructor, Term,
+    TermShapeError, TimezoneAdjustment, VariableSymbol,
 };
 pub use limits::ValidationLimits;
 pub use position::{

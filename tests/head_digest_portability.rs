@@ -9,7 +9,7 @@ use support::build::{atom, conjunction, constant, disjunction, existential, var}
 
 #[test]
 fn authored_head_vectors_use_fixed_width_markers() {
-    // These are independently encoded program-domain v2 head vectors.
+    // These are independently encoded program-domain v3 head vectors.
     let cases = [
         (
             "atomic",
@@ -62,7 +62,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
         ValidationLimits::standard(),
         TerminationCriterion::WeaklyAcyclic,
     );
-    // Historical laws remain frozen inputs; law 5 is a different contract.
+    // Historical laws remain frozen inputs; law 6 is a different contract.
     assert_eq!(
         support::contract_preimage::digest(
             &program,
@@ -100,8 +100,17 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
         "2d0c36f5f199cdacfda602aa8417f7235b755b3893a704e547a576099425eaf6"
     );
     assert_eq!(
+        support::contract_preimage::digest(
+            &program,
+            EqualityMode::Default,
+            ValidationLimits::standard(),
+            5
+        ),
+        "9663c82a37945008674e7e3c711b1a3d8a6a47c51541e61ab73b1e6648b7b569"
+    );
+    assert_eq!(
         contract.digest_for(&program).to_string(),
-        "9663c82a37945008674e7e3c711b1a3d8a6a47c51541e61ab73b1e6648b7b569",
+        "b0510ac09631d32ff4341b0b4103cedf40aa0f19b67494f646a74555907fdca0",
         "contract on {}-bit target",
         usize::BITS,
     );
