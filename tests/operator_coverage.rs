@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 111] {
+fn binding_cases() -> [BindExpr; 112] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -156,6 +156,7 @@ fn binding_cases() -> [BindExpr; 111] {
         BindExpr::CastGYearMonth(expr()),
         BindExpr::CastTime(expr()),
         BindExpr::CastYearMonthDuration(expr()),
+        BindExpr::GeoDistance(GeographicDistance::new(*expr(), *expr(), *expr(), *expr())),
     ]
 }
 fn filter_cases() -> [BuiltinFilter; 22] {

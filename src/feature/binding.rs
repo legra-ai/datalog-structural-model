@@ -7,6 +7,7 @@ impl BindExpr {
     pub fn kind(&self) -> BindingKind {
         match self {
             Self::Term(..) => BindingKind::Term,
+            Self::GeoDistance(..) => BindingKind::GeoDistance,
             Self::Add(..) => BindingKind::Add,
             Self::Sub(..) => BindingKind::Sub,
             Self::Mul(..) => BindingKind::Mul,
