@@ -21,6 +21,7 @@ def test_vectors(directory, target, environment):
          "--test", "aggregate_multiplicity", "--test", "coalesce_expression",
          "--test", "boolean_binding", "--test", "boolean_scalar_operands",
          "--test", "conditional_expression",
+         "--test", "filter_expression_normalization",
          "--test", "term_identity",
          "--test", "expression_composition",
          "--test", "aggregate_extrema",

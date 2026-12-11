@@ -598,6 +598,57 @@ canonical digests preserve the operation and operand order. Existing operation
 identities remain unchanged. Exhaustive filter consumers must handle the new
 variant and reject it when unsupported.
 
+## Compiling complete filter expressions
+
+A source filter can test an arbitrary scalar's
+[effective Boolean value](https://www.w3.org/TR/sparql11-query/#ebv).
+An adapter can use the existing `If` operation to materialize that condition,
+then guard its fresh result with `SameTerm`:
+
+```rust
+use datalog_structural_model::{BindExpr, BuiltinFilter, Literal, Term, VariableSymbol};
+
+fn condition_guard(
+    expression: BindExpr,
+    target: VariableSymbol,
+    true_value: Term,
+    false_value: Term,
+) -> [Literal; 2] {
+    [
+        Literal::Bind {
+            var: target.clone(),
+            expr: BindExpr::If {
+                condition: Box::new(expression),
+                then_branch: Box::new(BindExpr::Term(true_value.clone())),
+                else_branch: Box::new(BindExpr::Term(false_value)),
+            },
+        },
+        Literal::Filter(BuiltinFilter::SameTerm(Term::Variable(target), true_value)),
+    ]
+}
+```
+
+The adapter supplies its actual Boolean true/false terms; this model does not
+interpret constant payloads. The target must be fresh. Insert materialization after any derived `BIND`
+outputs or aggregate exports referenced by the condition; positive body atoms
+remain visible throughout their scope. An undefined condition remains
+undefined. Boolean datatype casting is a different operation.
+
+For compound conditions, keep every fallible scalar inside its complete
+`Boolean` predicate tree. A scalar used as a Boolean operand can be represented
+by `SameTerm(If(scalar, true_value, false_value), true_value)` within that tree.
+Materialize the whole expression once before the final guard. Hoisting an
+individual fallible operand into an earlier body binding can remove a candidate
+before an enclosing `Or` handles its undefined result: the standard
+[logical error table](https://www.w3.org/TR/sparql11-query/#evaluation) permits
+`error || true` to be true.
+
+Profiles must support `If`, `SameTerm` and every operation in the complete
+expression. The packaged `filter_expression_normalization` tests check
+transport, scope, exact requirements, structural limits and conservative
+termination. They establish representability; evaluators still own Boolean
+semantics and execution.
+
 ## Explicit Datalog language profiles
 
 `DatalogProfile::positive()` describes positive flat Datalog without extension
