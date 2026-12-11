@@ -1,6 +1,6 @@
 [package]
 name = "datalog-structural-model"
-version = "3.2.25"
+version = "3.2.26"
 description = "Typed Datalog rule IR, validation, and stratification"
 authors = ["Jacobus Geluk <jacobus.geluk@dataroad.com>"]
 edition = "2024"
