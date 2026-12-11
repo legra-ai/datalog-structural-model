@@ -222,7 +222,7 @@ fn malformed_descriptors_and_truncated_binary_inputs_are_rejected() {
         r#"{"ToTimezone":{}}"#.to_owned(),
         format!(r#"{{"ToTimezone":{{"timezone":{Y}}}}}"#),
         r#"{"ToTimezone":{"value":null}}"#.to_owned(),
-        format!(r#"{{"ToTimezone":[{X},{Y}]}}"#),
+        format!(r#"{{"ToTimezone":[{X},{Y},{FIXED}]}}"#),
         format!(r#"{{"ToTimezone":{{"value":{X},"timezone":true}}}}"#),
         format!(r#"{{"ToTimezone":{{"value":{X},"timezone":{Y},"fallback":{FIXED}}}}}"#),
     ] {
