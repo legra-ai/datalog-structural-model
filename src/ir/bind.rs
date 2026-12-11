@@ -2,6 +2,7 @@
 
 mod variables;
 
+use super::{GeographicDistance, TemporalConstructor};
 use super::{filter::BuiltinFilter, term::Term, timezone::TimezoneAdjustment};
 
 /// Expression carried by [`Literal::Bind`](super::literal::Literal::Bind).
@@ -15,8 +16,7 @@ use super::{filter::BuiltinFilter, term::Term, timezone::TimezoneAdjustment};
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum BindExpr {
-    /// Identity — bind the variable to the term itself (typically
-    /// useful in the form `BIND(?x AS ?y)` for renaming).
+    /// Identity binding, including variable renaming such as `BIND(?x AS ?y)`.
     Term(Term),
     /// Addition. The selected evaluator owns supported operand domains,
     /// datatype promotion, result encoding and undefined-result handling.
@@ -31,8 +31,7 @@ pub enum BindExpr {
     Div(Box<BindExpr>, Box<BindExpr>),
     /// Numeric negation; the evaluator determines the supported value domain.
     Neg(Box<BindExpr>),
-    /// `ABS(numeric)` — absolute value under the selected numeric contract.
-    /// An unsupported operand makes this expression undefined.
+    /// `ABS(numeric)` — absolute value; unsupported operands are undefined.
     Abs(Box<BindExpr>),
     /// `CEIL(numeric)` — smallest integer-valued result ≥ the input,
     /// preserving the input's SPARQL numeric datatype. For an
@@ -42,8 +41,7 @@ pub enum BindExpr {
     /// `xsd:decimal` per SPARQL 1.1 §17.4.4.4.
     Ceil(Box<BindExpr>),
     /// `FLOOR(numeric)` — largest integer-valued result ≤ the input,
-    /// preserving the input's SPARQL numeric datatype. Symmetric to
-    /// [`Self::Ceil`].
+    /// preserving the input's SPARQL numeric datatype; symmetric to [`Self::Ceil`].
     Floor(Box<BindExpr>),
     /// `ROUND(numeric)` — round half toward positive infinity
     /// (`XPath` `fn:round` semantics, matching SPARQL 1.1
@@ -52,8 +50,7 @@ pub enum BindExpr {
     /// `STR(value)` — string conversion. The selected evaluator owns
     /// admissible term kinds, lexical extraction and string-literal encoding.
     Str(Box<BindExpr>),
-    /// `STRLEN(?x)` — number of Unicode scalar values in the
-    /// lexical form. Result is an `xsd:integer` literal.
+    /// `STRLEN(?x)` — lexical Unicode scalar count as an `xsd:integer` literal.
     StrLen(Box<BindExpr>),
     /// `UCASE(?x)` — uppercase the lexical form (Unicode-aware).
     UCase(Box<BindExpr>),
@@ -361,8 +358,7 @@ pub enum BindExpr {
     /// Extract the local ISO weekday number (Monday 1 through Sunday 7).
     /// Supported datatypes, precision and undefined results are evaluator-owned.
     DayOfWeek(Box<BindExpr>),
-    /// Explicit target-timezone adjustment or local-value offset removal.
-    /// See [`TimezoneAdjustment`] for operand and evaluator contracts.
+    /// Explicit timezone adjustment or offset removal; see [`TimezoneAdjustment`].
     ToTimezone(TimezoneAdjustment),
     /// IRI construction with independent value and explicit base expressions.
     IriWithBase(Box<BindExpr>, Box<BindExpr>),
@@ -396,4 +392,8 @@ pub enum BindExpr {
     CastTime(Box<BindExpr>),
     /// `xsd:yearMonthDuration(value)` datatype conversion.
     CastYearMonthDuration(Box<BindExpr>),
+    /// Great-circle distance from explicit coordinates; see [`GeographicDistance`].
+    GeoDistance(GeographicDistance),
+    /// Component construction with target-specific arity; see [`TemporalConstructor`].
+    ConstructTemporal(TemporalConstructor),
 }

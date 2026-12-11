@@ -230,6 +230,32 @@ pub enum BindingKind {
     CastTime,
     /// Datatype conversion to `xsd:yearMonthDuration`.
     CastYearMonthDuration,
+    /// Great-circle distance from two explicit latitude/longitude pairs.
+    GeoDistance,
+    /// Component-based `xsd:duration` construction.
+    ConstructDuration,
+    /// Component-based `xsd:yearMonthDuration` construction.
+    ConstructYearMonthDuration,
+    /// Component-based `xsd:dayTimeDuration` construction.
+    ConstructDayTimeDuration,
+    /// Component-based `xsd:dateTime` construction.
+    ConstructDateTime,
+    /// Component-based `xsd:dateTimeStamp` construction.
+    ConstructDateTimeStamp,
+    /// Component-based `xsd:time` construction.
+    ConstructTime,
+    /// Component-based `xsd:date` construction.
+    ConstructDate,
+    /// Component-based `xsd:gDay` construction.
+    ConstructGDay,
+    /// Component-based `xsd:gMonth` construction.
+    ConstructGMonth,
+    /// Component-based `xsd:gMonthDay` construction.
+    ConstructGMonthDay,
+    /// Component-based `xsd:gYearMonth` construction.
+    ConstructGYearMonth,
+    /// Component-based `xsd:gYear` construction.
+    ConstructGYear,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -345,5 +371,18 @@ impl BindingKind {
         Self::CastGYearMonth,
         Self::CastTime,
         Self::CastYearMonthDuration,
+        Self::GeoDistance,
+        Self::ConstructDuration,
+        Self::ConstructYearMonthDuration,
+        Self::ConstructDayTimeDuration,
+        Self::ConstructDateTime,
+        Self::ConstructDateTimeStamp,
+        Self::ConstructTime,
+        Self::ConstructDate,
+        Self::ConstructGDay,
+        Self::ConstructGMonth,
+        Self::ConstructGMonthDay,
+        Self::ConstructGYearMonth,
+        Self::ConstructGYear,
     ];
 }

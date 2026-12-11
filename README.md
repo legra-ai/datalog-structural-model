@@ -841,3 +841,56 @@ nor a decimal implementation. Cast nodes read no clock and insert no implicit
 timezone; explicit nested clock or generator operands retain their controls.
 Undefined results remain within enclosing scalar contexts. This crate records
 operations without implementing parsers, conversion algorithms or value membership.
+
+### Geographic distance expression
+
+`BindExpr::GeoDistance(GeographicDistance::new(latitude_a, longitude_a,
+latitude_b, longitude_b))` records two latitude/longitude pairs in decimal
+degrees and a great-circle distance in metres using the Haversine formula.
+`BindingKind::GeoDistance` is a separate exact capability; numeric or
+trigonometric capabilities alone do not admit this expression. Every coordinate
+remains an independent scalar operand for scope, validation, nested requirements,
+invocation controls, and canonical structural identity. Operand roles and order
+are retained even though a selected value-level distance function may be symmetric.
+
+The evaluator selects the Earth radius, supported numeric types, coordinate
+range checks, precision, result datatype and encoding, and undefined-result
+policy. The structural model preserves opaque and fallible operands inside lazy
+contexts; it performs no coordinate parsing or geographic calculation. Exhaustive
+`BindExpr` and `BindingKind` matches must add this variant before adoption.
+
+### Temporal component construction
+
+`BindExpr::ConstructTemporal(TemporalConstructor::...)` records calendar or
+duration construction from named scalar component expressions, separately from
+unary `Cast...` conversions. Each target requires its own
+`BindingKind::Construct...` capability; support for a cast or a different target
+does not admit it.
+
+| Constructor | Required components | Optional component |
+| --- | --- | --- |
+| `Duration` | `years`, `months`, `days`, `hours`, `minutes`, `seconds` | none |
+| `YearMonthDuration` | `years`, `months` | none |
+| `DayTimeDuration` | `days`, `hours`, `minutes`, `seconds` | none |
+| `DateTime` | `year`, `month`, `day`, `hour`, `minute`, `second` | `offset` |
+| `DateTimeStamp` | `year`, `month`, `day`, `hour`, `minute`, `second`, `offset` | none |
+| `Time` | `hour`, `minute`, `second` | `offset` |
+| `Date` | `year`, `month`, `day` | `offset` |
+| `GDay` | `day` | `offset` |
+| `GMonth` | `month` | `offset` |
+| `GMonthDay` | `month`, `day` | `offset` |
+| `GYearMonth` | `year`, `month` | `offset` |
+| `GYear` | `year` | `offset` |
+
+An omitted calendar offset (`None`) represents an unzoned local value, with no
+implicit timezone lookup. `DateTimeStamp` requires a non-null offset expression.
+A present expression that evaluates to undefined differs from omission and stays
+inside its enclosing lazy expression. All required components, and any present
+offset, participate in scope, exact capability discovery, limits, invocation
+controls and ordered structural identity.
+
+Evaluators own component/offset value types and ranges, calendar validity,
+normalization, duration sign rules, precision, result datatype/encoding and
+undefined or operational-error handling. This model neither parses components
+nor computes temporal values. Exhaustive `BindExpr`, `BindingKind` and
+`TemporalConstructor` matches must handle the new contracts before adoption.
