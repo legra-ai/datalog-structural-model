@@ -197,6 +197,7 @@ impl Rule {
             };
             let inner_bound = agg.inner_bound_variables();
             let mut errors: BTreeSet<VariableSymbol> = BTreeSet::new();
+            // bounded: result targets declared by one finite authored aggregate group.
             let mut targets = BTreeSet::new();
             for binding in &agg.bindings {
                 errors.extend(

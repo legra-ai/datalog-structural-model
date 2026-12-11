@@ -45,6 +45,10 @@ fn rejected(p: &Program) {
 }
 #[test]
 fn zero_results_require_grouping_support_without_dummy_function_or_mode() {
+    assert_eq!(
+        postcard::to_allocvec(&DatalogFeature::AggregateGroups).unwrap(),
+        [16]
+    );
     let p = raw("", r#"{"Keys":["x"]}"#, &["x"]);
     verify(&p);
     assert_eq!(
@@ -236,4 +240,28 @@ fn valid_opaque_and_fallible_inputs_are_not_hoisted_out_of_the_group() {
     );
     verify(&p);
     assert_eq!(p.rules[0].body.len(), 1);
+}
+
+#[test]
+fn malformed_binding_entries_and_implicit_group_shapes_are_rejected() {
+    for body in [
+        r#"{"grouping":{"Global":{"empty":"Emit"}},"inner_body":[]}"#,
+        r#"{"bindings":null,"grouping":{"Global":{"empty":"Emit"}},"inner_body":[]}"#,
+        r#"{"bindings":[],"mode":"Stable","grouping":{"Global":{"empty":"Emit"}},"inner_body":[]}"#,
+    ] {
+        assert!(serde_json::from_str::<AggregateBody>(body).is_err());
+    }
+    let valid = binding("a", MIN, "Stable");
+    for field in [
+        r#""result_var":"a","#.to_owned(),
+        format!(r#""computation":{MIN},"#),
+        r#","mode":"Stable""#.to_owned(),
+    ] {
+        let bad = valid.replace(&field, "");
+        assert_ne!(bad, valid);
+        assert!(serde_json::from_str::<AggregateBinding>(&bad).is_err());
+    }
+    assert!(serde_json::from_str::<AggregateBinding>(&binding("a", MIN, "Implicit")).is_err());
+    let extra = valid.replacen('{', r#"{"discardedMeaning":true,"#, 1);
+    assert!(serde_json::from_str::<AggregateBinding>(&extra).is_err());
 }
