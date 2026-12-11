@@ -64,6 +64,8 @@ impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
             Self::IsLiteral(a) => Self::write_unary(11, a, sink),
             Self::IsBlank(a) => Self::write_unary(12, a, sink),
             Self::IsNumeric(a) => Self::write_unary(13, a, sink),
+            Self::IsInteger(a) => Self::write_unary(19, a, sink),
+            Self::IsDecimal(a) => Self::write_unary(20, a, sink),
             Self::LangMatches(a, b) => Self::write_pair(14, a, b, sink),
             Self::And(a, b) => {
                 sink.tag(15);
