@@ -210,3 +210,41 @@ fn existing_context_based_iri_is_the_positive_control() {
     );
     verify(&p);
 }
+
+#[test]
+fn independent_explicit_base_program_identities_are_frozen() {
+    for line in include_str!("golden/iri_base_programs.txt").lines() {
+        let (label, expected) = line.split_once(' ').unwrap();
+        let style = label.strip_prefix("IriBase-").unwrap();
+        let undefined = r#"{"Coalesce":[]}"#;
+        let other = r#"{"Term":{"Constant":"https://other.example/"}}"#;
+        let (value, base) = match style {
+            "Reverse" => (Y, X),
+            "ValueFixed" => (FIXED, Y),
+            "BaseFixed" => (X, FIXED),
+            "BothFixed" => (FIXED, FIXED),
+            "OtherBase" => (X, other),
+            "ValueUndefined" => (undefined, Y),
+            "BaseUndefined" => (X, undefined),
+            "Forward" | "Coalesce" | "Bound" => (X, Y),
+            _ => panic!("unknown independent vector"),
+        };
+        let mut scalar = expression(value, base);
+        if style == "Coalesce" {
+            scalar = BindExpr::Coalesce(vec![
+                scalar,
+                BindExpr::Term(Term::Constant(ConstantSymbol::new("fallback"))),
+            ]);
+        }
+        if style == "Bound" {
+            scalar = BindExpr::Boolean(Box::new(BuiltinFilter::Bound(scalar)));
+        }
+        let mut p = program(scalar, false);
+        let RuleHead::Atom(head) = &mut p.rules[0].head else {
+            panic!("atomic head")
+        };
+        head.terms.pop();
+        assert_eq!(p.digest().to_string(), expected, "{label}");
+        verify(&p);
+    }
+}
