@@ -102,6 +102,9 @@ impl BindExpr {
             Self::DayOfWeek(..) => BindingKind::DayOfWeek,
             Self::ToTimezone(..) => BindingKind::ToTimezone,
             Self::IriWithBase(..) => BindingKind::IriWithBase,
+            Self::TermString(..) => BindingKind::TermString,
+            Self::IriToUri(..) => BindingKind::IriToUri,
+            Self::EscapeHtmlUri(..) => BindingKind::EscapeHtmlUri,
         }
     }
 }

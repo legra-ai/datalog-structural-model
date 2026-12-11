@@ -9,22 +9,15 @@ mod variables;
 
 use super::{filter::BuiltinFilter, term::Term, timezone::TimezoneAdjustment};
 
-/// Expression carried by a
-/// [`Literal::Bind`](super::literal::Literal::Bind) body literal.
+/// Expression carried by [`Literal::Bind`](super::literal::Literal::Bind).
 ///
-/// Represents identity assignment, arithmetic, strings, casts, and date/time
-/// operations over terms and nested expressions. Variables are resolved by
-/// the evaluator against its current binding.
-///
-/// This model validates variable scope and records exact operation
-/// requirements. It does not parse constant payloads or evaluate expressions.
-/// The selected evaluator owns supported datatypes, numeric promotion,
-/// literal encoding, and undefined-result handling. Representing an operation
-/// does not certify that an evaluator implements it.
-///
-/// An undefined operand is an expression result. Enclosing operations can
-/// select, propagate or handle it according to their contract. This IR does
-/// not discard a rule candidate or choose the evaluator's top-level BIND policy.
+/// Records identity, arithmetic, strings, casts and temporal operations over
+/// terms and nested expressions; evaluators resolve variables from bindings.
+/// Validates scope and exact requirements without parsing or evaluating payloads.
+/// Evaluators own datatypes, promotion, encoding and undefined-result handling.
+/// Representation does not certify execution. Undefined operands remain results
+/// for enclosing operations to select, propagate or handle; this model neither
+/// discards rule candidates nor selects the evaluator's top-level BIND policy.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum BindExpr {
@@ -396,4 +389,10 @@ pub enum BindExpr {
     ToTimezone(TimezoneAdjustment),
     /// IRI construction with independent value and explicit base expressions.
     IriWithBase(Box<BindExpr>, Box<BindExpr>),
+    /// String representation of arbitrary RDF terms, including blank nodes.
+    TermString(Box<BindExpr>),
+    /// XPath IRI-to-URI character escaping; does not validate IRI syntax.
+    IriToUri(Box<BindExpr>),
+    /// XPath HTML URI escaping; preserves printable ASCII, not markup escaping.
+    EscapeHtmlUri(Box<BindExpr>),
 }

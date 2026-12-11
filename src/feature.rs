@@ -200,6 +200,12 @@ pub enum BindingKind {
     ToTimezone,
     /// IRI construction with an explicit base operand.
     IriWithBase,
+    /// General RDF-term stringification.
+    TermString,
+    /// XPath IRI-to-URI character escaping.
+    IriToUri,
+    /// XPath HTML URI character escaping.
+    EscapeHtmlUri,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -300,5 +306,8 @@ impl BindingKind {
         Self::DayOfWeek,
         Self::ToTimezone,
         Self::IriWithBase,
+        Self::TermString,
+        Self::IriToUri,
+        Self::EscapeHtmlUri,
     ];
 }

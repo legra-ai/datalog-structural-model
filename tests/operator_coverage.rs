@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 96] {
+fn binding_cases() -> [BindExpr; 99] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -141,6 +141,9 @@ fn binding_cases() -> [BindExpr; 96] {
         BindExpr::DayOfWeek(expr()),
         BindExpr::ToTimezone(TimezoneAdjustment::new(*expr(), Some(*expr()))),
         BindExpr::IriWithBase(expr(), expr()),
+        BindExpr::TermString(expr()),
+        BindExpr::IriToUri(expr()),
+        BindExpr::EscapeHtmlUri(expr()),
     ]
 }
 fn filter_cases() -> [BuiltinFilter; 22] {
