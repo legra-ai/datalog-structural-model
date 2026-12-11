@@ -23,6 +23,7 @@ def test_vectors(directory, target, environment):
          "--test", "conditional_expression",
          "--test", "filter_expression_normalization",
          "--test", "term_identity",
+         "--test", "seeded_blank_nodes",
          "--test", "expression_composition",
          "--test", "aggregate_extrema",
          "--", "--nocapture", "--test-threads=1"],
