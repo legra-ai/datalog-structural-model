@@ -142,7 +142,7 @@ fn binding_cases() -> [BindExpr; 95] {
         BindExpr::ToTimezone(TimezoneAdjustment::new(*expr(), Some(*expr()))),
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 21] {
+fn filter_cases() -> [BuiltinFilter; 22] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -175,6 +175,7 @@ fn filter_cases() -> [BuiltinFilter; 21] {
         BuiltinFilter::SameTerm(term(), term()),
         BuiltinFilter::IsInteger(term()),
         BuiltinFilter::IsDecimal(term()),
+        BuiltinFilter::Bound(term()),
     ]
 }
 
