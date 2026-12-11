@@ -206,6 +206,30 @@ pub enum BindingKind {
     IriToUri,
     /// XPath HTML URI character escaping.
     EscapeHtmlUri,
+    /// Datatype conversion to `xsd:anyURI`.
+    CastAnyUri,
+    /// Datatype conversion to `xsd:date`.
+    CastDate,
+    /// Datatype conversion to `xsd:dateTimeStamp`.
+    CastDateTimeStamp,
+    /// Datatype conversion to `xsd:dayTimeDuration`.
+    CastDayTimeDuration,
+    /// Datatype conversion to `xsd:duration`.
+    CastDuration,
+    /// Datatype conversion to `xsd:gDay`.
+    CastGDay,
+    /// Datatype conversion to `xsd:gMonth`.
+    CastGMonth,
+    /// Datatype conversion to `xsd:gMonthDay`.
+    CastGMonthDay,
+    /// Datatype conversion to `xsd:gYear`.
+    CastGYear,
+    /// Datatype conversion to `xsd:gYearMonth`.
+    CastGYearMonth,
+    /// Datatype conversion to `xsd:time`.
+    CastTime,
+    /// Datatype conversion to `xsd:yearMonthDuration`.
+    CastYearMonthDuration,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -309,5 +333,17 @@ impl BindingKind {
         Self::TermString,
         Self::IriToUri,
         Self::EscapeHtmlUri,
+        Self::CastAnyUri,
+        Self::CastDate,
+        Self::CastDateTimeStamp,
+        Self::CastDayTimeDuration,
+        Self::CastDuration,
+        Self::CastGDay,
+        Self::CastGMonth,
+        Self::CastGMonthDay,
+        Self::CastGYear,
+        Self::CastGYearMonth,
+        Self::CastTime,
+        Self::CastYearMonthDuration,
     ];
 }
