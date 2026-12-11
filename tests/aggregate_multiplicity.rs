@@ -7,8 +7,8 @@ use serde_json::{Value, json};
 
 fn aggregate(operator: &str) -> Value {
     json!({
-        "result_var": "out", "computation": {"Fold": {"aggregator": operator, "input": {"Term": {"Variable": "value"}}}},
-        "mode":"Stable","grouping":{"Global":{"empty":"Omit"}}, "inner_body": [{"Positive": {
+        "bindings": [{"result_var": "out", "computation": {"Fold": {"aggregator": operator, "input": {"Term": {"Variable": "value"}}}},
+        "mode":"Stable"}],"grouping":{"Global":{"empty":"Omit"}}, "inner_body": [{"Positive": {
             "predicate": "input", "terms": [{"Variable": "row"}, {"Variable": "value"}]
         }}]
     })
@@ -67,6 +67,7 @@ fn all_and_distinct_programs_have_different_identities() {
 #[test]
 fn exact_aggregate_capabilities_do_not_imply_other_modes() {
     let capabilities = DatalogCapabilities::positive()
+        .with(DatalogFeature::AggregateGroups)
         .with(DatalogFeature::AggregateMode(
             datalog_structural_model::AggregateMode::Stable,
         ))
@@ -132,7 +133,7 @@ fn historical_postcard_tags_keep_their_original_multiplicity() {
     assert!(serde_json::from_str::<Aggregator>("\"CountRelaxed\"").is_err());
 }
 
-/// Current program-domain-v2 vectors use an independent encoder that first
+/// Current program-domain-v4 vectors use an independent encoder that first
 /// reproduces every previous v1 vector before applying the schema change.
 #[test]
 fn exact_aggregate_digest_meanings_are_frozen() {
@@ -202,6 +203,7 @@ fn product_capabilities_require_the_exact_multiplicity() {
         assert_eq!(operator.name(), diagnostic);
         let profile = DatalogProfile::new(
             DatalogCapabilities::positive()
+                .with(DatalogFeature::AggregateGroups)
                 .with(DatalogFeature::AggregateMode(
                     datalog_structural_model::AggregateMode::Stable,
                 ))

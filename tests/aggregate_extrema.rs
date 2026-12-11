@@ -42,6 +42,7 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
             .into_iter()
             .fold(
                 DatalogCapabilities::positive()
+                    .with(DatalogFeature::AggregateGroups)
                     .with(DatalogFeature::AggregateMode(
                         datalog_structural_model::AggregateMode::Stable,
                     ))
@@ -60,6 +61,7 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
         }
         p.validate_for(&DatalogProfile::new(
             DatalogCapabilities::positive()
+                .with(DatalogFeature::AggregateGroups)
                 .with(DatalogFeature::AggregateMode(
                     datalog_structural_model::AggregateMode::Stable,
                 ))

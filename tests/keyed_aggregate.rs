@@ -65,6 +65,7 @@ fn keyed_operations_round_trip_without_operand_hoisting() {
 fn existing_extrema_capabilities_do_not_admit_keyed_selection() {
     let p = keyed("MinArgMaxAll", VALUE, KEY);
     let old = DatalogCapabilities::positive()
+        .with(DatalogFeature::AggregateGroups)
         .with(DatalogFeature::AggregateMode(
             datalog_structural_model::AggregateMode::Stable,
         ))

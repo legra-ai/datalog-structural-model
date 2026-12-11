@@ -70,7 +70,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             1,
         ),
-        "bed7ccd170d15b199ac53fa0647f5b0685cc81322229af1493b52735ac335973"
+        "6a4e9423cf906f2bac9a5a2d02c6da20156baefd983632cd56d2e36affb6ed7a"
     );
     assert_eq!(
         support::contract_preimage::digest(
@@ -79,7 +79,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             2
         ),
-        "d2bdeda314d47146579f734c4bbca25955a3f2379067db59498612f7b9c1365c"
+        "afb1e3e2dccc31684232bcaaf1fe4fa2f615633aefdac3fc1c05223397504ce1"
     );
     assert_eq!(
         support::contract_preimage::digest(
@@ -88,7 +88,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             3
         ),
-        "706db56f9a159a169ca62245811040988e071d4ec2f3cb816461c6c5c412edcc"
+        "1b602889950cc622b66a24abea51f01a9e0d65b2af6c540cc9f3b188dcff6fb1"
     );
     assert_eq!(
         support::contract_preimage::digest(
@@ -97,7 +97,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             4
         ),
-        "1602d786ba7ad6fabe5e89ab4a596f0cd1906a9ad88ad9dd4cf0809ea64ad984"
+        "2d0c36f5f199cdacfda602aa8417f7235b755b3893a704e547a576099425eaf6"
     );
     assert_eq!(
         contract.digest_for(&program).to_string(),
