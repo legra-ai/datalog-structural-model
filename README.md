@@ -522,6 +522,28 @@ children, including a branch that execution might skip. JSON/Postcard and the
 program digest retain condition and branch order. Exhaustive consumers must
 handle the new operation and reject it when unsupported.
 
+## Deterministic seeded blank nodes
+
+`BindExpr::BNode(seed)` describes deterministic blank-node construction from a
+string seed. Equal seed values identify the same result across rule firings
+within one materialization scope. The evaluator owns seed validation,
+separation between scopes and term encoding; the model does not allocate nodes.
+
+[SPARQL `BNODE(string)`](https://www.w3.org/TR/sparql11-query/#func-bnode)
+shares an identity for equal strings within one solution mapping and separates
+identities belonging to different query solutions. A query adapter must supply
+that solution scope explicitly. It cannot assume that the seeded rule
+constructor already implements that lifecycle, or reinterpret a fixed seed as
+per-call allocation under the same capability.
+
+Conservative analysis treats seed-dependent results as ordinary `BIND`
+invention. A fixed seed adds no invocation-control edge; a nested clock still
+contributes its control edges. Rejection for a recursive changing seed is a
+sufficient-criterion failure, not proof that every evaluator diverges. The
+packaged `seeded_blank_nodes` tests retain checked transport, exact capability,
+variable scope, operation tag and analysis behavior. They do not execute an
+allocator or establish a query engine's blank-node lifecycle.
+
 ## Exact term identity
 
 `BuiltinFilter::SameTerm(left, right)` represents exact identity of resolved

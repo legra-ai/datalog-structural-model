@@ -22,6 +22,7 @@ def test_vectors(directory, target, environment):
          "--test", "boolean_binding", "--test", "boolean_scalar_operands",
          "--test", "conditional_expression",
          "--test", "term_identity",
+         "--test", "seeded_blank_nodes",
          "--test", "expression_composition",
          "--", "--nocapture", "--test-threads=1"],
         cwd=directory, env=environment, check=True,

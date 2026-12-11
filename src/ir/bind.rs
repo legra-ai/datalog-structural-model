@@ -188,15 +188,14 @@ pub enum BindExpr {
     /// `IRI(value)` — IRI construction or conversion. The evaluator owns
     /// admissible source terms, IRI validation and output representation.
     Iri(Box<BindExpr>),
-    /// `BNODE(?seed)` — construct a blank node deterministically
-    /// from a string seed. Multiple calls with the same seed
-    /// yield the same blank-node label, which matches SPARQL 1.1
-    /// §17.4.2.4 "two calls with the same string return the same
-    /// blank node within one solution sequence" and gives rules
-    /// reproducible blank-node identity across firings. The
-    /// 0-arg `BNODE()` / `UUID()` / `STRUUID()` forms remain
-    /// non-deterministic and stay out of `BindExpr` (they require
-    /// the extension skolemization track).
+    /// Deterministic blank-node construction from a string seed.
+    /// Equal seeds name the same blank node across rule firings within one
+    /// materialization scope. The evaluator owns seed validation, scope
+    /// separation and result encoding.
+    /// This differs from [SPARQL `BNODE(string)`](https://www.w3.org/TR/sparql11-query/#func-bnode),
+    /// whose identities are scoped to individual solution mappings.
+    /// Per-call allocation needs its own generator contract; it must not
+    /// silently replace this deterministic operation.
     BNode(Box<BindExpr>),
     /// Ordered `COALESCE` operands. Evaluation selects the first operand that
     /// succeeds and does not evaluate later operands. If every operand is
