@@ -233,3 +233,32 @@ fn lexical_string_and_component_encoding_are_existing_positive_controls() {
         verify(&program(expression(name, X), false));
     }
 }
+
+#[test]
+fn independent_term_string_program_identities_are_frozen() {
+    for line in include_str!("golden/term_string_programs.txt").lines() {
+        let (label, expected) = line.split_once(' ').unwrap();
+        let (name, style) = label.split_once('-').unwrap();
+        assert!(NAMES.contains(&name));
+        let operand = match style {
+            "Direct" | "Coalesce" => X.to_owned(),
+            "Undefined" => r#"{"Coalesce":[]}"#.to_owned(),
+            "IriBase" => format!(r#"{{"IriWithBase":[{X},{{"Term":{{"Variable":"y"}}}}]}}"#),
+            _ => panic!("unknown independent vector"),
+        };
+        let mut scalar = expression(name, &operand);
+        if style == "Coalesce" {
+            scalar = BindExpr::Coalesce(vec![
+                scalar,
+                BindExpr::Term(Term::Constant(ConstantSymbol::new("fallback"))),
+            ]);
+        }
+        let mut p = program(scalar, false);
+        let RuleHead::Atom(head) = &mut p.rules[0].head else {
+            panic!("atomic head")
+        };
+        head.terms.pop();
+        assert_eq!(p.digest().to_string(), expected, "{label}");
+        verify(&p);
+    }
+}
