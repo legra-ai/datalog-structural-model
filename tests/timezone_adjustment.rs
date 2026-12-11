@@ -214,3 +214,67 @@ fn existing_timezone_extraction_is_the_positive_control() {
     );
     verify(&p);
 }
+
+#[test]
+fn malformed_descriptors_and_truncated_binary_inputs_are_rejected() {
+    for invalid in [
+        "\"ToTimezone\"".to_owned(),
+        r#"{"ToTimezone":{}}"#.to_owned(),
+        format!(r#"{{"ToTimezone":{{"timezone":{Y}}}}}"#),
+        r#"{"ToTimezone":{"value":null}}"#.to_owned(),
+        format!(r#"{{"ToTimezone":[{X},{Y}]}}"#),
+        format!(r#"{{"ToTimezone":{{"value":{X},"timezone":true}}}}"#),
+        format!(r#"{{"ToTimezone":{{"value":{X},"timezone":{Y},"fallback":{FIXED}}}}}"#),
+    ] {
+        assert!(
+            serde_json::from_str::<BindExpr>(&invalid).is_err(),
+            "{invalid}"
+        );
+    }
+    let expr = expression(X, Some(Y));
+    let bytes = postcard::to_allocvec(&expr).unwrap();
+    for length in 0..bytes.len() {
+        assert!(postcard::from_bytes::<BindExpr>(&bytes[..length]).is_err());
+    }
+    let value: BindExpr = serde_json::from_str(X).unwrap();
+    let mut invalid = bytes;
+    invalid[1 + postcard::to_allocvec(&value).unwrap().len()] = 2;
+    assert!(postcard::from_bytes::<BindExpr>(&invalid).is_err());
+}
+#[test]
+fn typed_construction_preserves_borrowed_operands_and_removal() {
+    let value: BindExpr = serde_json::from_str(X).unwrap();
+    let target: BindExpr = serde_json::from_str(Y).unwrap();
+    for timezone in [None, Some(target.clone())] {
+        let adjustment = TimezoneAdjustment::new(value.clone(), timezone.clone());
+        assert_eq!(adjustment.value(), &value);
+        assert_eq!(adjustment.timezone(), timezone.as_ref());
+        let expr = BindExpr::ToTimezone(adjustment);
+        assert_eq!(expr, expression(X, timezone.as_ref().map(|_| Y)));
+    }
+}
+#[test]
+fn unused_adjustment_generators_do_not_taint_copied_head_values() {
+    for generator in ["Now", "Rand", "Uuid", "StrUuid", "FreshBNode"] {
+        let generated = format!("\"{generator}\"");
+        for (value, target) in [
+            (generated.as_str(), Some(FIXED)),
+            (FIXED, Some(generated.as_str())),
+        ] {
+            let mut p = program(expression(value, target), true);
+            let RuleHead::Atom(head) = &mut p.rules[0].head else {
+                panic!("atomic head")
+            };
+            head.terms[0] = Term::Variable(VariableSymbol::new("x"));
+            for mode in [EqualityMode::Default, EqualityMode::SameAs] {
+                assert_eq!(
+                    p.check_weak_acyclicity_with_equality_mode(mode)
+                        .unwrap()
+                        .special_edges(),
+                    0
+                );
+            }
+            verify(&p);
+        }
+    }
+}
