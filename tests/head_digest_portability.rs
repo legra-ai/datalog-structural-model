@@ -14,7 +14,7 @@ fn authored_head_vectors_use_fixed_width_markers() {
         (
             "atomic",
             RuleHead::Atom(atom("p", vec![constant("a")])),
-            "7e1bd4da49613de71c0fe19354645597b8923ab376ecb5142e5c9acbd1ae6101",
+            "b7d2211a6a38eef571ce9e39b24e14c04b650d5e9899f33dee23861eb6415766",
         ),
         (
             "conjunction",
@@ -22,12 +22,12 @@ fn authored_head_vectors_use_fixed_width_markers() {
                 atom("p", vec![constant("a")]),
                 atom("q", vec![constant("a")]),
             ])),
-            "065bdb2c8895526b829ca46acfd7c71196565fc0e95e7bac91a6824e4e4fb223",
+            "aa90767b7a8b2b60f7218a5d3a88dec2118ae1c6569cb4a79e8dc6d1ac3b403c",
         ),
         (
             "existential",
             existential(&["z"], vec![atom("p", vec![var("z")])]),
-            "a350a9c6f65a9254cf5686bacc9afab1e31247c52455a9957e1df82ed552f61e",
+            "daaa52957f0308f3dfed990a4e7e7d69d26ca27032bfba4e97fd20017baefa96",
         ),
         (
             "disjunction",
@@ -35,12 +35,12 @@ fn authored_head_vectors_use_fixed_width_markers() {
                 vec![atom("p", vec![constant("a")])],
                 vec![atom("q", vec![constant("a")])],
             ]),
-            "16fc40fbec0a23abecdaf6db6830e52d55e533ab73a5818265a4e1a075e8d8f8",
+            "c92bb240006ce0711569b96d5169f117519af3715393f71366abc3180ad27eb8",
         ),
         (
             "falsum",
             RuleHead::Falsum,
-            "2681d85acdc5e509ca4b9b0d4451e5a152208198e46298cb34c4d07d0a690f97",
+            "fed7eeb8bc476b9c14316b840ecc62c4eed8116c1765ad7cf127e464ed343d9e",
         ),
     ];
     for (name, head, expected) in cases {
@@ -101,7 +101,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
     );
     assert_eq!(
         contract.digest_for(&program).to_string(),
-        "1f8f3793853e39d568b1e27d0dca66d62dec1d97bae8696103c01d35a9e87936",
+        "9663c82a37945008674e7e3c711b1a3d8a6a47c51541e61ab73b1e6648b7b569",
         "contract on {}-bit target",
         usize::BITS,
     );

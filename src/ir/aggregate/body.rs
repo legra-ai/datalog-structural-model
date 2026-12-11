@@ -1,52 +1,25 @@
 //! Aggregate scope and grouping descriptors.
-use crate::ir::{AggregateComputation, AggregateGrouping, AggregateMode, Literal, VariableSymbol};
+use crate::ir::{AggregateBinding, AggregateGrouping, Literal, VariableSymbol};
 use std::collections::BTreeSet;
-/// An aggregation sub-query inside a rule body.
+/// One shared inner scope and grouping context with zero or more result bindings.
 ///
-/// Semantically equivalent to a SPARQL `Group { ... } over { ... }`
-/// projection: evaluate `inner_body` as a sub-query, group the
-/// results by `group_by`, evaluate `computation` in each group, and bind the per-group result to
-/// `result_var`. The aggregate then participates in the outer
-/// rule body as if `result_var` were produced by a positive
-/// atom that ranges over the per-group results.
+/// Evaluate `inner_body` once as a sub-query, group its rows, and evaluate every
+/// binding over each group with its own processing mode. Export only grouping
+/// keys and result targets. Zero bindings projects the group keys; a global group
+/// projects an empty tuple with the explicit empty-group policy.
 ///
-/// # Variable scoping
-///
-/// `inner_body` is its own scope: positive atoms and `BIND`
-/// outputs inside the inner body bind variables that are visible
-/// only within the aggregation. Only `group_by` and the computed
-/// `result_var` are exported to the outer rule. The input value
-/// remains local unless its variable is also a grouping key. Concretely:
-///
-/// - `group_by` and every computation operand variable MUST be bound by some positive atom or `BIND`
-///   inside `inner_body`.
-/// - `result_var` MUST be fresh relative to outer positive-atom variables,
-///   outer `BIND` outputs, earlier aggregate exports, and this aggregate's
-///   grouping keys. It may appear in the head and in literals that consume the
-///   aggregate result. Inner-only variable names may be reused for the result.
-///
-/// # Inner-body literal kinds
-///
-/// `inner_body` accepts the same four literal kinds the outer
-/// rule body accepts — [`Literal::Positive`], [`Literal::Negative`],
-/// [`Literal::Filter`], and [`Literal::Bind`] — under the usual
-/// safety rules (negated atoms and filter expressions reference
-/// only inner-body-bound variables; `BIND` expressions reference
-/// inner-positive variables anywhere in the inner body or earlier inner
-/// `BIND` outputs, and bind a fresh variable).
-/// Nested aggregates inside an aggregate's inner body are rejected
-/// at validation time as
-/// [`crate::ProgramValidationError::NestedAggregateInInnerBody`].
+/// Every computation reads only inner-bound variables, never another result
+/// binding. Result targets must be distinct and fresh against outer positive
+/// variables, outer bindings, earlier aggregate exports and this group's keys.
+/// Inner-only names remain scoped and may be reused as outer result names.
+/// Nested aggregates are rejected. The evaluator owns grouping, ordering, value
+/// algorithms and undefined-result handling; this model never materializes rows.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AggregateBody {
-    /// The variable that receives the per-group aggregate
-    /// result.
-    pub result_var: VariableSymbol,
-    /// Typed unary or paired expression computation in the inner scope.
-    pub computation: AggregateComputation,
-    /// Explicit processing order, interpreted by the evaluator's value contract.
-    pub mode: AggregateMode,
+    /// Ordered result bindings evaluated over the same group. May be empty.
+    // bounded: bindings of one finite authored rule, never input rows.
+    pub bindings: Vec<AggregateBinding>,
     /// Explicit global-empty-group behavior or nonempty grouping keys.
     pub grouping: AggregateGrouping,
     /// Literals forming the aggregation's inner sub-query.
@@ -86,13 +59,17 @@ impl AggregateBody {
     }
 
     /// Variables this aggregate exposes to the outer rule body:
-    /// the freshly-bound `result_var` plus every key the
+    /// all freshly-bound result targets plus every key the
     /// outer rule groups by. The outer-scope view of an
     /// aggregate body literal.
     #[must_use]
     pub fn exported_variables(&self) -> BTreeSet<VariableSymbol> {
         let mut out: BTreeSet<VariableSymbol> = self.group_by().iter().cloned().collect();
-        out.insert(self.result_var.clone());
+        out.extend(
+            self.bindings
+                .iter()
+                .map(|binding| binding.result_var.clone()),
+        );
         out
     }
 

@@ -18,31 +18,31 @@ use support::build::{atom, constant, var};
 const CORPUS: [(&str, &str); 6] = [
     (
         "aggregate",
-        "ccb30dd18580188e8d089c4a9bb3d882919d0c16c96f64e16dea6c965685da5a",
+        "faa3e598fdd87880c9f99b6eded5e37ce34b168d653f7e9f0d1a0157a088324e",
     ),
     (
         "ancestor",
-        "1150c9d5634a3721803604878bfdb4a2c3d2a3486b735b876f8549dac593c123",
+        "ba11ed6b86a86f9f3a464418c83537208677d580325661290b53a77a4122d556",
     ),
     (
         "empty",
-        "eab3c9c6dc36b8ee19062dcfaafc880906ca47b48a8255eaaa4d1dc092fa0d08",
+        "21cecca25919714474f5c94c9e5800eff27015d03c4483f5914014be512d3372",
     ),
     (
         "filter_and_bind",
-        "cd896dc60fbe03a5c7ef28c06d3ba72b6c0432fc9dc6455472ae6182bb9de251",
+        "06ac49aa3c0f833c3ea914197c754d8f1926698fcf5d377bf5d00d783936aee7",
     ),
     (
         "stratified_negation",
-        "56f51d3483fcd0fd4d1d124b24ddd95a71e610549dfb9effa06f21a714a7ce09",
+        "4fd12e8b6ed3fb14ec58c2606156c6759996e9066fb2fa50a9d4abf01495a081",
     ),
     (
         "triple_terms_and_skolem",
-        "2790a48bec832a0761901efb88215b36ed32bf95c962bf239416d4afe17600ff",
+        "97340fd4f0acb246b1eb1a30f407fb98e81ccb63cfd080b8e22d1644e4063549",
     ),
 ];
 
-const OPERATORS: &str = "4dbc79f3b1acda1ab2e6a3720dfd631c3342d242d289f4b8dfd3b13bd104bb0d";
+const OPERATORS: &str = "aee062c3d4c7faf9a72ad2e0123b777a961d7dc83752c3c8d21880c86cd6fc4c";
 const CONTRACT_STANDARD: &str = "4ff3eb14f9236abe839a96660102092fd8ef7154364ee7c784209264acaed4a0";
 const CONTRACT_SAME_AS_TIGHT: &str =
     "ef2e1e34fd659c01f3cdcf5406a0ee1dcd89ec426a6c5b17c4cf7d71cf164110";
@@ -63,9 +63,9 @@ const CONTRACT_SAME_AS_TIGHT_LAW4: &str =
     "912f1c3d35d2caf974e211af0a3a0b93ed094126fb5c3986096a8de4d4f0ea2b";
 
 const CONTRACT_STANDARD_LAW5: &str =
-    "fa03372523b441d55fe1436749ec83ca6281d39d8ddb8109f18a6d2b7a824584";
+    "6da1f66ea1375584387c3f875ac8ce316a9a1703cf4f629ae011f2047b2156e9";
 const CONTRACT_SAME_AS_TIGHT_LAW5: &str =
-    "3303170866ea893253b65a27a5caca8e5061ac32926ce977f664449e944eaff7";
+    "bd49e838e02c78dece5f5136bac2a594ecf31436d46d41092646a0beac1e8a3e";
 
 fn golden_program(name: &str) -> Program {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))

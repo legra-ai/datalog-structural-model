@@ -49,8 +49,10 @@ impl Literal {
             Self::Filter(filter) => filter.walk(visitor),
             Self::Bind { expr, .. } => expr.walk(visitor),
             Self::Aggregate(aggregate) => {
-                for operand in aggregate.computation.operands() {
-                    operand.walk(visitor);
+                for binding in &aggregate.bindings {
+                    for operand in binding.computation.operands() {
+                        operand.walk(visitor);
+                    }
                 }
                 for literal in &aggregate.inner_body {
                     literal.walk(visitor);

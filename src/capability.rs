@@ -43,6 +43,8 @@ pub enum DatalogFeature {
     TupleCount(AggregateMultiplicity),
     /// Compute an aggregate over an empty global group.
     EmptyGlobalGroup,
+    /// One shared grouping scope with zero or more independently-modeled results.
+    AggregateGroups,
 }
 
 /// Language feature set. This describes a contract; it does not certify an engine.
@@ -107,6 +109,7 @@ impl DatalogCapabilities {
             result.0.insert(DatalogFeature::TupleCount(multiplicity));
         }
         result.0.insert(DatalogFeature::EmptyGlobalGroup);
+        result.0.insert(DatalogFeature::AggregateGroups);
         result
     }
     pub(crate) fn insert(&mut self, feature: DatalogFeature) {

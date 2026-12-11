@@ -139,51 +139,51 @@ fn exact_aggregate_digest_meanings_are_frozen() {
     for (operator, digest) in [
         (
             "CountDistinct",
-            "75eecea7824d705aac9a5ed4c8738686073c873ec27e4c625680a880ec50c089",
+            "45eded28e15172a107be58babe84cf8f0d90b7c929f9d940e3e99b6b10cf0a48",
         ),
         (
             "SumAll",
-            "681ad23c6b9c3299bfb97b06d4c8aac42f0151862db5117c60d7dde9cea96f87",
+            "87cf604dff04e523ee972259a4b60396ce3468acf4c671ab42196f149101faa0",
         ),
         (
             "MinAll",
-            "bb2ec7273dbd3828544023cc88de264a87aa0e79adfa26d8864e13e45b2b7c24",
+            "7573bc2b3b5395d705184c9c8a71d83c8dcc1997a68c5e665efda32de3764094",
         ),
         (
             "MaxAll",
-            "c245189c4aa19a09e09e2fde661f2f75bd335845b16582708a0d799cf32c137f",
+            "f33c44d4c304af3b0a2df93a45661055bcc916bb3d6195122b81502fcfa2d55e",
         ),
         (
             "AvgAll",
-            "900da1c6b98c9aa084e98b14ab59e3e92533d87c2b428bed5165ccbf85cf5816",
+            "1ba0aa99ca298910629380897c356717f5c54ac1ef1bb3030970583115b96ee9",
         ),
         (
             "CountAll",
-            "f42a671f8c61e88be01559e797e09bce266c8644e157cdb8e8f13a6510dbbccd",
+            "81954094fed4802f212bfceebd9325eb765e87653f51754035160e11ee785a3e",
         ),
         (
             "SumDistinct",
-            "208e81a11ca7a7b7d6b18242e564008b147249bafdb13fc3611336694ca7853e",
+            "9b54549a1b88deb8bdba378a3e7f3f5695779bfcd6c24fe766b80a5a0420ab58",
         ),
         (
             "MinDistinct",
-            "53cb8da288c14d85716a2d1addce2e65eb71a026a7275f4506de96747ea9183a",
+            "f62beff92478cf7d5ad0564624d9e81529015a0c1f3fb35b7513c964292044c4",
         ),
         (
             "MaxDistinct",
-            "8a2462cce25b71619edf14f0ebcd0dc2323d878c4b2aa60433cd0f64637aef1e",
+            "1da5f2148d20978c824a0c3b235715ba4b3fcdf8d7dd918247f2befcbc12bcc0",
         ),
         (
             "AvgDistinct",
-            "904b0385e4a30d9363c627bba687feda3cf76f76411bedc5046f3155eadbf9ed",
+            "d09e7ac60c6c7d332aa23044b37187896721642a1f5d29942bf613a54ade86c8",
         ),
         (
             "ProductAll",
-            "eb2e7f4cadccf0ed71fad2157b39a58cd3035583e3c49a23e14cd4771725ba5b",
+            "91f7fcc05473e28ec902c83cc70089ca87e519f68de4bfbd6ade1cbcc5e8ecd4",
         ),
         (
             "ProductDistinct",
-            "9b8f17b878c84e0c867f088ad538594878c6785df6ab1dc68f9ea7954ea49a46",
+            "0e36cdbda0937dfa0db85b0c7ab15102f869f55bec2a8aea6bb0a7ff4b5c24ad",
         ),
     ] {
         assert_eq!(program(operator).digest().to_string(), digest);

@@ -18,14 +18,16 @@ fn program(result: &str) -> Program {
                 terms: vec![variable("dept"), variable(result)],
             },
             vec![Literal::Aggregate(AggregateBody {
-                result_var: VariableSymbol::new(result),
-                computation: datalog_structural_model::AggregateComputation::Fold {
-                    aggregator: Aggregator::CountDistinct,
-                    input: datalog_structural_model::BindExpr::Term(
-                        datalog_structural_model::Term::Variable(VariableSymbol::new("amount")),
-                    ),
-                },
-                mode: datalog_structural_model::AggregateMode::Stable,
+                bindings: vec![datalog_structural_model::AggregateBinding {
+                    result_var: VariableSymbol::new(result),
+                    computation: datalog_structural_model::AggregateComputation::Fold {
+                        aggregator: Aggregator::CountDistinct,
+                        input: datalog_structural_model::BindExpr::Term(
+                            datalog_structural_model::Term::Variable(VariableSymbol::new("amount")),
+                        ),
+                    },
+                    mode: datalog_structural_model::AggregateMode::Stable,
+                }],
                 grouping: datalog_structural_model::AggregateGrouping::Keys(
                     datalog_structural_model::GroupKeys::try_new(vec![VariableSymbol::new("dept")])
                         .unwrap(),
