@@ -10,7 +10,7 @@ const OPERATIONS: [&str; 4] = [
     "CountMaxAll",
     "CountMaxDistinct",
 ];
-const TEMPLATE: &str = r#"{"rules":[{"head":{"Atom":{"predicate":"output","terms":[{"Variable":"out"}]}},"body":[{"Aggregate":{"result_var":"out","aggregator":"OP","input_var":"value","group_by":[],"inner_body":[{"Positive":{"predicate":"input","terms":[{"Variable":"row"},{"Variable":"value"}]}}]}}]}]}"#;
+const TEMPLATE: &str = r#"{"rules":[{"head":{"Atom":{"predicate":"output","terms":[{"Variable":"out"}]}},"body":[{"Aggregate":{"bindings":[{"result_var":"out","computation":{"Fold":{"aggregator":"OP","input":{"Term":{"Variable":"value"}}}},"mode":"Stable"}],"grouping":{"Global":{"empty":"Omit"}},"inner_body":[{"Positive":{"predicate":"input","terms":[{"Variable":"row"},{"Variable":"value"}]}}]}}]}]}"#;
 
 fn program(operation: &str) -> Program {
     serde_json::from_str(&TEMPLATE.replace("OP", operation)).unwrap()
@@ -40,9 +40,17 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
         let feature = DatalogFeature::Aggregate(operator(operation));
         let supported = [Aggregator::CountAll, Aggregator::MinAll, Aggregator::MaxAll]
             .into_iter()
-            .fold(DatalogCapabilities::positive(), |caps, op| {
-                caps.with(DatalogFeature::Aggregate(op))
-            });
+            .fold(
+                DatalogCapabilities::positive()
+                    .with(DatalogFeature::AggregateGroups)
+                    .with(DatalogFeature::AggregateMode(
+                        datalog_structural_model::AggregateMode::Stable,
+                    ))
+                    .with(DatalogFeature::Binding(
+                        datalog_structural_model::BindingKind::Term,
+                    )),
+                |caps, op| caps.with(DatalogFeature::Aggregate(op)),
+            );
         let p = program(operation);
         match p.validate_for(&DatalogProfile::new(supported, EqualityMode::Default)) {
             Err(ProfileCheckError::Unsupported(error)) => assert_eq!(
@@ -52,7 +60,15 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
             result => panic!("expected exact aggregate admission rejection: {result:?}"),
         }
         p.validate_for(&DatalogProfile::new(
-            DatalogCapabilities::positive().with(feature),
+            DatalogCapabilities::positive()
+                .with(DatalogFeature::AggregateGroups)
+                .with(DatalogFeature::AggregateMode(
+                    datalog_structural_model::AggregateMode::Stable,
+                ))
+                .with(DatalogFeature::Binding(
+                    datalog_structural_model::BindingKind::Term,
+                ))
+                .with(feature),
             EqualityMode::Default,
         ))
         .unwrap();
@@ -74,7 +90,14 @@ fn new_counts_keep_aggregate_scope_and_equality_restrictions() {
         let Literal::Aggregate(body) = &mut p.rules[0].body[0] else {
             panic!("expected aggregate")
         };
-        body.input_var = VariableSymbol::new("missing");
+        let datalog_structural_model::AggregateComputation::Fold { input, .. } =
+            &mut body.bindings[0].computation
+        else {
+            panic!("expected unary fold")
+        };
+        *input = datalog_structural_model::BindExpr::Term(
+            datalog_structural_model::Term::Variable(VariableSymbol::new("missing")),
+        );
         assert!(p.validate().is_err());
         assert!(serde_json::from_str::<Program>(&serde_json::to_string(&p).unwrap()).is_err());
         assert!(postcard::from_bytes::<Program>(&postcard::to_allocvec(&p).unwrap()).is_err());
@@ -123,7 +146,7 @@ fn new_function_and_multiplicity_tags_append_after_existing_operations() {
         assert_eq!(postcard::from_bytes::<Aggregator>(&[tag]).unwrap(), op);
         assert!(Aggregator::ALL.contains(&op));
     }
-    assert!(postcard::from_bytes::<Aggregator>(&[16]).is_err());
+    assert!(postcard::from_bytes::<Aggregator>(&[26]).is_err());
     for name in ["CountMin", "CountMax"] {
         assert!(serde_json::from_str::<Aggregator>(&format!("\"{name}\"")).is_err());
     }
@@ -131,23 +154,23 @@ fn new_function_and_multiplicity_tags_append_after_existing_operations() {
 
 #[test]
 fn independent_fixed_width_extremum_count_digest_vectors_are_frozen() {
-    // Independent encoder reproduced the historical CountDistinct vector first.
+    // Independent encoder reproduced the v1 controls before producing v2 vectors.
     for (name, expected) in [
         (
             "CountMinAll",
-            "b8c601a86a9926a36aed6dcd6af4b435748d65624446474753667c998868fbd6",
+            "ddd7d5b45e1146fbedae646cd301c6869b7d18ee93812d8c748041afc9fd8164",
         ),
         (
             "CountMinDistinct",
-            "6d5aa045e25ae0bace43fefa5915cb7ab6ebc8fccba940c565c8d6dba30dd217",
+            "d26d6e15fe941dc14a2c3e434c978067730c2df5b944fae5513175a95e8dfb19",
         ),
         (
             "CountMaxAll",
-            "1b5854c9c726184ee8e464699e39ef546e83d1bb11a7d6bfe1258de987558ea1",
+            "8fb2d12924604c3fcbd9b2961e448cc1c150d25b04ec112480482d3c2749a864",
         ),
         (
             "CountMaxDistinct",
-            "94493479ca9534bdad7b11db55f39402b69f54e7e0c02103bcde05a191126513",
+            "aaa7640ceab73b202381c7fc01979950c45c774690e22c2dce5ee826f68fd4c1",
         ),
     ] {
         assert_eq!(program(name).digest().to_string(), expected);
@@ -155,9 +178,9 @@ fn independent_fixed_width_extremum_count_digest_vectors_are_frozen() {
 }
 
 #[test]
-fn existing_count_identity_remains_unchanged() {
+fn count_identity_uses_the_current_computation_schema() {
     assert_eq!(
         program("CountDistinct").digest().to_string(),
-        "866325d25b24af0fd2b56d82efcab9f9113be735fdd23bf45179ca1b68203136"
+        "45eded28e15172a107be58babe84cf8f0d90b7c929f9d940e3e99b6b10cf0a48"
     );
 }

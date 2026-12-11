@@ -8,13 +8,20 @@ use crate::ir::walk::Visitor;
 use crate::ir::{AggregateBody, Atom, BindExpr, Literal, VariableSymbol};
 use crate::position::{AtomSlot, LiteralIndex, LiteralPath, RuleIndex, RuleSite};
 
-/// Discover the clock through the existing exhaustive expression traversal.
+/// Discover per-invocation generation through the existing exhaustive expression traversal.
 #[derive(Default)]
-struct ClockUse(bool);
+struct VolatileUse(bool);
 
-impl Visitor for ClockUse {
+impl Visitor for VolatileUse {
     fn binding(&mut self, expr: &BindExpr) {
-        self.0 |= matches!(expr, BindExpr::Now);
+        self.0 |= matches!(
+            expr,
+            BindExpr::Now
+                | BindExpr::Rand
+                | BindExpr::Uuid
+                | BindExpr::StrUuid
+                | BindExpr::FreshBNode
+        );
     }
 }
 
@@ -56,7 +63,7 @@ impl BodyAtom<'_> {
 pub(super) struct VariableSources<'a> {
     rule: RuleIndex,
     origins: BTreeMap<&'a VariableSymbol, BTreeSet<Source>>,
-    clocked: BTreeMap<&'a VariableSymbol, InventionKind>,
+    volatile: BTreeMap<&'a VariableSymbol, InventionKind>,
     pub(super) atoms: Vec<BodyAtom<'a>>,
 }
 
@@ -66,7 +73,7 @@ impl<'a> VariableSources<'a> {
         let mut sources = Self {
             rule,
             origins: BTreeMap::new(),
-            clocked: BTreeMap::new(),
+            volatile: BTreeMap::new(),
             atoms: Vec::new(),
         };
         sources.add_body(body, None);
@@ -78,11 +85,11 @@ impl<'a> VariableSources<'a> {
         self.origins.get(variable).into_iter().flatten()
     }
 
-    /// Clock dependence survives aliases and aggregate exports. Control
+    /// Volatile dependence survives aliases and aggregate exports. Control
     /// edges are attached after the whole body is known, including guards
-    /// authored after the clock expression.
-    pub(super) fn clock_invention(&self, variable: &VariableSymbol) -> Option<InventionKind> {
-        self.clocked.get(variable).copied()
+    /// authored after the volatile expression.
+    pub(super) fn volatile_invention(&self, variable: &VariableSymbol) -> Option<InventionKind> {
+        self.volatile.get(variable).copied()
     }
 
     fn add_body(&mut self, body: &'a [Literal], parent: Option<&LiteralPath>) {
@@ -110,14 +117,14 @@ impl<'a> VariableSources<'a> {
             Literal::Positive(_) | Literal::Negative(_) | Literal::Filter(_) => {}
             Literal::Bind { var, expr } => {
                 let variables = expr.variables();
-                let mut clock = ClockUse::default();
-                expr.walk(&mut clock);
-                if clock.0
+                let mut generated = VolatileUse::default();
+                expr.walk(&mut generated);
+                if generated.0
                     || variables
                         .iter()
-                        .any(|variable| self.clocked.contains_key(variable))
+                        .any(|variable| self.volatile.contains_key(variable))
                 {
-                    self.clocked.insert(var, InventionKind::Bind);
+                    self.volatile.insert(var, InventionKind::Bind);
                 }
                 let invented = self.invented_from(&variables, InventionKind::Bind);
                 self.origins.entry(var).or_default().extend(invented);
@@ -146,29 +153,37 @@ impl<'a> VariableSources<'a> {
         let mut inner = Self {
             rule: self.rule,
             origins: BTreeMap::new(),
-            clocked: BTreeMap::new(),
+            volatile: BTreeMap::new(),
             atoms: Vec::new(),
         };
         inner.add_body(&aggregate.inner_body, Some(path));
-        for key in &aggregate.group_by {
-            if let Some(kind) = inner.clock_invention(key) {
-                self.clocked.insert(key, kind);
+        for key in aggregate.group_by() {
+            if let Some(kind) = inner.volatile_invention(key) {
+                self.volatile.insert(key, kind);
             }
             let copied: Vec<Source> = inner.of(key).cloned().collect();
             self.origins.entry(key).or_default().extend(copied);
         }
-        if inner.clock_invention(&aggregate.input_var).is_some() {
-            self.clocked
-                .insert(&aggregate.result_var, InventionKind::Aggregate);
+        for binding in &aggregate.bindings {
+            let variables = binding.computation.variables();
+            let mut generated = VolatileUse::default();
+            for operand in binding.computation.operands() {
+                operand.walk(&mut generated);
+            }
+            if generated.0
+                || variables
+                    .iter()
+                    .any(|var| inner.volatile_invention(var).is_some())
+            {
+                self.volatile
+                    .insert(&binding.result_var, InventionKind::Aggregate);
+            }
+            let folded = inner.invented_from(&variables, InventionKind::Aggregate);
+            self.origins
+                .entry(&binding.result_var)
+                .or_default()
+                .extend(folded);
         }
-        let folded: Vec<Source> = inner
-            .of(&aggregate.input_var)
-            .map(|source| source.invented(InventionKind::Aggregate))
-            .collect();
-        self.origins
-            .entry(&aggregate.result_var)
-            .or_default()
-            .extend(folded);
         self.atoms.append(&mut inner.atoms);
     }
 

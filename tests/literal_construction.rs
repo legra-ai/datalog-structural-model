@@ -1,3 +1,5 @@
+// Program digest vectors below use the declared program-digest/v4 domain.
+// Operation tags are checked independently; historical v3 vectors remain in Git.
 //! Literal constructors retain both operands and compose with metadata access.
 use datalog_structural_model::{
     Atom, BindExpr, BindingKind, DatalogCapabilities, DatalogFeature, DatalogProfile, EqualityMode,
@@ -154,13 +156,13 @@ fn independent_constructor_and_metadata_digest_vectors_are_frozen() {
     for (name, direct, nested) in [
         (
             "StrDt",
-            "a5280b6ed3cd1519aeab6a5ca33c95684ece9a1e66cf47ae45e69c501d345ccb",
-            "66d6d630b699db60b741a8379a5cbbaec9ffd1a68bbf3dc30089cf0a30e7ec37",
+            "8f9ca7cc783cbdcc8e39b259ff3bce1e9b844853417271c6965b92978436392e",
+            "0bc8d98a289eec04ca6b2fdf5914a339cea04e83c05bfa0608822980ef7bcf2e",
         ),
         (
             "StrLang",
-            "b249c1e5c9ed223352265eade70ef41efec7335ff4526aec763b1c16ce8ead4c",
-            "5a008d34bdde5eff81b94b11d38a4ca4f710bbb2be708f9e3af13bda9cdd2a53",
+            "47b230a357cb92e04d9185331c93772c514cb6f447a17cf044f3bd014995816e",
+            "61b2b83a7e6693e3b638e4bb776f28cf75c6210ad344895836583cdcf535aedd",
         ),
     ] {
         let e = expression(name);
@@ -173,6 +175,6 @@ fn independent_constructor_and_metadata_digest_vectors_are_frozen() {
 fn existing_concatenation_identity_is_preserved() {
     assert_eq!(
         program(&expression("Concat"), false).digest().to_string(),
-        "3cca7aed45d8f301176c8e05fc530f8f30455ee21202e84a4db54f0670b7b3dd"
+        "9a644869335c4082f9ec2c7d13f87e6785368294f458657b2455a3ed849b5d7d"
     );
 }

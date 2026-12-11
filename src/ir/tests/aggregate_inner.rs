@@ -63,7 +63,7 @@ fn unsafe_aggregate_inner_negation_unbound_var_fails_validation() {
 }
 
 /// extension — an inner BIND whose output variable feeds the
-/// aggregate's `input_var` or a group key is safe and validates.
+/// aggregate's computation operand variables or a group key is safe and validates.
 /// Exercises the inner-scope `BIND` safety path.
 #[test]
 fn safe_aggregate_inner_bind_feeds_input_var() {
@@ -123,20 +123,36 @@ fn safe_aggregate_inner_filter_passes_validation() {
 #[test]
 fn nested_aggregate_in_inner_body_is_rejected() {
     let inner_agg = AggregateBody {
-        result_var: VariableSymbol::new("inner_total"),
-        aggregator: Aggregator::SumAll,
-        input_var: VariableSymbol::new("sal"),
-        group_by: vec![VariableSymbol::new("dept")],
+        bindings: vec![crate::AggregateBinding {
+            result_var: VariableSymbol::new("inner_total"),
+            computation: crate::AggregateComputation::Fold {
+                aggregator: Aggregator::SumAll,
+                input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new("sal"))),
+            },
+            mode: crate::AggregateMode::Stable,
+        }],
+        grouping: crate::AggregateGrouping::Keys(
+            crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
+        ),
         inner_body: vec![Literal::Positive(atom(
             "salary",
             vec![var("e"), var("dept"), var("sal")],
         ))],
     };
     let outer_agg = AggregateBody {
-        result_var: VariableSymbol::new("outer_total"),
-        aggregator: Aggregator::SumAll,
-        input_var: VariableSymbol::new("inner_total"),
-        group_by: vec![],
+        bindings: vec![crate::AggregateBinding {
+            result_var: VariableSymbol::new("outer_total"),
+            computation: crate::AggregateComputation::Fold {
+                aggregator: Aggregator::SumAll,
+                input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new(
+                    "inner_total",
+                ))),
+            },
+            mode: crate::AggregateMode::Stable,
+        }],
+        grouping: crate::AggregateGrouping::Global {
+            empty: crate::EmptyGroupPolicy::Omit,
+        },
         inner_body: vec![Literal::Aggregate(inner_agg)],
     };
     let program = Program {

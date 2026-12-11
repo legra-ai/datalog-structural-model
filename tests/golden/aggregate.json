@@ -18,11 +18,22 @@
         {
           "Aggregate": {
             "result_var": "total",
-            "aggregator": "SumAll",
-            "input_var": "sal",
-            "group_by": [
-              "dept"
-            ],
+            "computation": {
+              "Fold": {
+                "aggregator": "SumAll",
+                "input": {
+                  "Term": {
+                    "Variable": "sal"
+                  }
+                }
+              }
+            },
+            "mode": "Stable",
+            "grouping": {
+              "Keys": [
+                "dept"
+              ]
+            },
             "inner_body": [
               {
                 "Positive": {

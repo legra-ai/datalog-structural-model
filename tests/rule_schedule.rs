@@ -86,10 +86,19 @@ fn aggregate_waits_for_each_matching_tuple_producer() {
         Rule::new(
             tuple("result", variable("count")),
             vec![Literal::Aggregate(AggregateBody {
-                result_var: VariableSymbol::new("count"),
-                aggregator: Aggregator::CountDistinct,
-                input_var: VariableSymbol::new("value"),
-                group_by: vec![],
+                bindings: vec![datalog_structural_model::AggregateBinding {
+                    result_var: VariableSymbol::new("count"),
+                    computation: datalog_structural_model::AggregateComputation::Fold {
+                        aggregator: Aggregator::CountDistinct,
+                        input: datalog_structural_model::BindExpr::Term(
+                            datalog_structural_model::Term::Variable(VariableSymbol::new("value")),
+                        ),
+                    },
+                    mode: datalog_structural_model::AggregateMode::Stable,
+                }],
+                grouping: datalog_structural_model::AggregateGrouping::Global {
+                    empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                },
                 inner_body: vec![Literal::Positive(tuple("input", variable("value")))],
             })],
         ),

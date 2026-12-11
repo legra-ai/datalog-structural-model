@@ -6,8 +6,8 @@ use super::{
     sink::PreimageSink,
 };
 use crate::{
-    AggregateBody, Aggregator, Atom, ConstantSymbol, HeadConjunction, Literal, PredicateSymbol,
-    Program, Rule, RuleHead, Term, VariableSymbol,
+    AggregateBody, AggregateComputation, Aggregator, Atom, ConstantSymbol, HeadConjunction,
+    KeyedAggregator, Literal, PredicateSymbol, Program, Rule, RuleHead, Term, VariableSymbol,
 };
 
 /// Leading count of every non-atomic head. An atomic head starts with its
@@ -17,7 +17,7 @@ use crate::{
 const NON_ATOMIC_HEAD: u64 = u64::MAX;
 
 impl DomainDigest for Program {
-    const DOMAIN: &'static str = "datalog-structural-model/program-digest/v1";
+    const DOMAIN: &'static str = "datalog-structural-model/program-digest/v4";
     type Output = ProgramDigest;
 }
 
@@ -166,16 +166,24 @@ impl CanonicalPreimage for Aggregator {
             Self::CountMinDistinct => 13,
             Self::CountMaxAll => 14,
             Self::CountMaxDistinct => 15,
+            Self::StdDevPopAll => 16,
+            Self::StdDevPopDistinct => 17,
+            Self::StdDevSampAll => 18,
+            Self::StdDevSampDistinct => 19,
+            Self::VarPopAll => 20,
+            Self::VarPopDistinct => 21,
+            Self::VarSampAll => 22,
+            Self::VarSampDistinct => 23,
+            Self::ModeAll => 24,
+            Self::ModeDistinct => 25,
         });
     }
 }
 
 impl CanonicalPreimage for AggregateBody {
     fn write_preimage(&self, sink: &mut PreimageSink) {
-        self.result_var.write_preimage(sink);
-        self.aggregator.write_preimage(sink);
-        self.input_var.write_preimage(sink);
-        VariableSymbol::write_sequence(&self.group_by, sink);
+        crate::AggregateBinding::write_sequence(&self.bindings, sink);
+        self.grouping.write_preimage(sink);
         Literal::write_sequence(&self.inner_body, sink);
     }
 }
@@ -189,5 +197,115 @@ impl Program {
     #[must_use]
     pub fn digest(&self) -> ProgramDigest {
         DomainDigest::digest(self)
+    }
+}
+
+impl CanonicalPreimage for AggregateComputation {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        match self {
+            Self::Fold { aggregator, input } => {
+                sink.tag(0);
+                aggregator.write_preimage(sink);
+                input.write_preimage(sink);
+            }
+            Self::Keyed {
+                aggregator,
+                value,
+                key,
+            } => {
+                sink.tag(1);
+                aggregator.write_preimage(sink);
+                value.write_preimage(sink);
+                key.write_preimage(sink);
+            }
+            Self::Percentile {
+                aggregator,
+                input,
+                percentile,
+            } => {
+                sink.tag(2);
+                aggregator.write_preimage(sink);
+                input.write_preimage(sink);
+                sink.text(percentile.as_str());
+            }
+            Self::CountRows { multiplicity } => {
+                sink.tag(3);
+                multiplicity.write_preimage(sink);
+            }
+            Self::CountTuple {
+                multiplicity,
+                inputs,
+            } => {
+                sink.tag(4);
+                multiplicity.write_preimage(sink);
+                crate::BindExpr::write_sequence(inputs.as_slice(), sink);
+            }
+        }
+    }
+}
+impl CanonicalPreimage for KeyedAggregator {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        sink.tag(match self {
+            Self::MinArgMinAll => 0,
+            Self::MinArgMinDistinct => 1,
+            Self::MaxArgMinAll => 2,
+            Self::MaxArgMinDistinct => 3,
+            Self::MinArgMaxAll => 4,
+            Self::MinArgMaxDistinct => 5,
+            Self::MaxArgMaxAll => 6,
+            Self::MaxArgMaxDistinct => 7,
+        });
+    }
+}
+
+impl CanonicalPreimage for crate::AggregateMode {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        sink.tag(match self {
+            Self::Stable => 0,
+            Self::Relaxed => 1,
+        });
+    }
+}
+impl CanonicalPreimage for crate::AggregateMultiplicity {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        sink.tag(match self {
+            Self::All => 0,
+            Self::Distinct => 1,
+        });
+    }
+}
+impl CanonicalPreimage for crate::PercentileAggregator {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        sink.tag(match self {
+            Self::ContinuousAll => 0,
+            Self::ContinuousDistinct => 1,
+            Self::DiscreteAll => 2,
+            Self::DiscreteDistinct => 3,
+        });
+    }
+}
+impl CanonicalPreimage for crate::AggregateGrouping {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        match self {
+            Self::Global { empty } => {
+                sink.tag(0);
+                sink.tag(match empty {
+                    crate::EmptyGroupPolicy::Omit => 0,
+                    crate::EmptyGroupPolicy::Emit => 1,
+                });
+            }
+            Self::Keys(keys) => {
+                sink.tag(1);
+                VariableSymbol::write_sequence(keys.as_slice(), sink);
+            }
+        }
+    }
+}
+
+impl CanonicalPreimage for crate::AggregateBinding {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        self.result_var.write_preimage(sink);
+        self.computation.write_preimage(sink);
+        self.mode.write_preimage(sink);
     }
 }

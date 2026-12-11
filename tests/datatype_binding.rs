@@ -1,3 +1,5 @@
+// Program digest vectors below use the declared program-digest/v4 domain.
+// Operation tags are checked independently; historical v3 vectors remain in Git.
 //! Literal datatype access remains explicit inside scalar expression trees.
 use datalog_structural_model::{
     Atom, BindExpr, BindingKind, DatalogCapabilities, DatalogFeature, DatalogProfile, EqualityMode,
@@ -114,11 +116,11 @@ fn appended_datatype_tag_and_independent_digest_vectors_are_frozen() {
     for (expression, expected) in [
         (
             DATATYPE,
-            "a96e8ae9106c97dccd4fb5769a062f7e839cd8101d2ab0f42f6be8025f6ccf96",
+            "e324276b11eaebd600de01dbfebbd8a07dd7aa564e9c07fb146e8d48fe52035d",
         ),
         (
             COALESCE,
-            "05cd3da2c398dc6281d6d52d3a1ed2c94ea994d4496b638be023d81b8580140a",
+            "a759ddeecad64a647d9dd8ef299fe038772e08d96ce6ab777241e25a80da0b0d",
         ),
     ] {
         assert_eq!(program(expression, false).digest().to_string(), expected);
@@ -130,7 +132,7 @@ fn existing_language_operation_keeps_its_identity() {
     let expression = r#"{"Lang":{"Term":{"Variable":"x"}}}"#;
     assert_eq!(
         program(expression, false).digest().to_string(),
-        "f38f27a6bc3541e2b3ebe856ca8a2556d1a8bb876928d5aab696b61baa3ccdc0"
+        "760750082892873d8c17f4500cee4b4bfacac20ce53545290bcc4829556e99e9"
     );
     assert_eq!(postcard::to_allocvec(&BindExpr::Now).unwrap(), [38]);
 }

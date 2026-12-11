@@ -137,7 +137,16 @@ impl Literal {
                 scanner.fault
             }
             Self::Aggregate(aggregate) => {
-                return locate_in_body(&aggregate.inner_body, Some(path), limits);
+                let mut scanner = ExpressionScanner::new(limits);
+                for binding in &aggregate.bindings {
+                    for operand in binding.computation.operands() {
+                        operand.walk(&mut scanner);
+                    }
+                }
+                if scanner.fault.is_none() {
+                    return locate_in_body(&aggregate.inner_body, Some(path), limits);
+                }
+                scanner.fault
             }
         };
         found.map(|(term, fault)| (path.clone(), term, fault))

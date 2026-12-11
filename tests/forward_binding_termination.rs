@@ -87,13 +87,33 @@ fn acyclic_forward_bindings_retain_their_invention_depth() {
 fn aggregate_inner_forward_bindings_feed_exported_values() {
     for group_key in [false, true] {
         let aggregate = AggregateBody {
-            result_var: VariableSymbol::new("fold"),
-            aggregator: Aggregator::CountAll,
-            input_var: VariableSymbol::new(if group_key { "x" } else { "generated" }),
-            group_by: if group_key {
-                vec![VariableSymbol::new("generated")]
-            } else {
-                vec![]
+            bindings: vec![datalog_structural_model::AggregateBinding {
+                result_var: VariableSymbol::new("fold"),
+                computation: datalog_structural_model::AggregateComputation::Fold {
+                    aggregator: Aggregator::CountAll,
+                    input: datalog_structural_model::BindExpr::Term(
+                        datalog_structural_model::Term::Variable(VariableSymbol::new(
+                            if group_key { "x" } else { "generated" },
+                        )),
+                    ),
+                },
+                mode: datalog_structural_model::AggregateMode::Stable,
+            }],
+            grouping: {
+                let keys: Vec<datalog_structural_model::VariableSymbol> = if group_key {
+                    vec![VariableSymbol::new("generated")]
+                } else {
+                    vec![]
+                };
+                if keys.is_empty() {
+                    datalog_structural_model::AggregateGrouping::Global {
+                        empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                    }
+                } else {
+                    datalog_structural_model::AggregateGrouping::Keys(
+                        datalog_structural_model::GroupKeys::try_new(keys).unwrap(),
+                    )
+                }
             },
             inner_body: vec![
                 increment("x", "generated"),

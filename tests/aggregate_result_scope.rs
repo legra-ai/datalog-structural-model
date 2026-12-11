@@ -21,10 +21,29 @@ fn atom(predicate: &str, names: &[&str]) -> Atom {
 
 fn aggregate(result: &str, groups: &[&str]) -> Literal {
     Literal::Aggregate(AggregateBody {
-        result_var: variable(result),
-        aggregator: Aggregator::CountDistinct,
-        input_var: variable("value"),
-        group_by: groups.iter().map(|name| variable(name)).collect(),
+        bindings: vec![datalog_structural_model::AggregateBinding {
+            result_var: variable(result),
+            computation: datalog_structural_model::AggregateComputation::Fold {
+                aggregator: Aggregator::CountDistinct,
+                input: datalog_structural_model::BindExpr::Term(
+                    datalog_structural_model::Term::Variable(variable("value")),
+                ),
+            },
+            mode: datalog_structural_model::AggregateMode::Stable,
+        }],
+        grouping: {
+            let keys: Vec<datalog_structural_model::VariableSymbol> =
+                groups.iter().map(|name| variable(name)).collect();
+            if keys.is_empty() {
+                datalog_structural_model::AggregateGrouping::Global {
+                    empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                }
+            } else {
+                datalog_structural_model::AggregateGrouping::Keys(
+                    datalog_structural_model::GroupKeys::try_new(keys).unwrap(),
+                )
+            }
+        },
         inner_body: vec![Literal::Positive(atom("input", &["group", "value"]))],
     })
 }

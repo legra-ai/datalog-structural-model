@@ -1,32 +1,22 @@
 //! `BIND(expr AS ?var)` expression tree.
 
-use std::collections::BTreeSet;
+mod variables;
 
-use super::filter::BuiltinFilter;
-use super::symbols::VariableSymbol;
-use super::term::Term;
+use super::{GeographicDistance, TemporalConstructor};
+use super::{filter::BuiltinFilter, term::Term, timezone::TimezoneAdjustment};
 
-/// Expression carried by a
-/// [`Literal::Bind`](super::literal::Literal::Bind) body literal.
+/// Expression carried by [`Literal::Bind`](super::literal::Literal::Bind).
 ///
-/// Represents identity assignment, arithmetic, strings, casts, and date/time
-/// operations over terms and nested expressions. Variables are resolved by
-/// the evaluator against its current binding.
-///
-/// This model validates variable scope and records exact operation
-/// requirements. It does not parse constant payloads or evaluate expressions.
-/// The selected evaluator owns supported datatypes, numeric promotion,
-/// literal encoding, and undefined-result handling. Representing an operation
-/// does not certify that an evaluator implements it.
-///
-/// An undefined operand is an expression result. Enclosing operations can
-/// select, propagate or handle it according to their contract. This IR does
-/// not discard a rule candidate or choose the evaluator's top-level BIND policy.
+/// Evaluators resolve variables from bindings in identity, numeric, string, cast and temporal expressions.
+/// Validates scope and exact requirements without parsing or evaluating payloads.
+/// Evaluators own datatypes, precision/range/promotion, encoding and undefined results.
+/// Scalar extrema leave ordering and undefined empty inputs to evaluators; they do not fold groups.
+/// Representation is not execution. Enclosing operations select, propagate or handle undefined results;
+/// this model neither discards rule candidates nor selects the evaluator's top-level BIND policy.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum BindExpr {
-    /// Identity — bind the variable to the term itself (typically
-    /// useful in the form `BIND(?x AS ?y)` for renaming).
+    /// Identity binding, including variable renaming such as `BIND(?x AS ?y)`.
     Term(Term),
     /// Addition. The selected evaluator owns supported operand domains,
     /// datatype promotion, result encoding and undefined-result handling.
@@ -41,8 +31,7 @@ pub enum BindExpr {
     Div(Box<BindExpr>, Box<BindExpr>),
     /// Numeric negation; the evaluator determines the supported value domain.
     Neg(Box<BindExpr>),
-    /// `ABS(numeric)` — absolute value under the selected numeric contract.
-    /// An unsupported operand makes this expression undefined.
+    /// `ABS(numeric)` — absolute value; unsupported operands are undefined.
     Abs(Box<BindExpr>),
     /// `CEIL(numeric)` — smallest integer-valued result ≥ the input,
     /// preserving the input's SPARQL numeric datatype. For an
@@ -52,8 +41,7 @@ pub enum BindExpr {
     /// `xsd:decimal` per SPARQL 1.1 §17.4.4.4.
     Ceil(Box<BindExpr>),
     /// `FLOOR(numeric)` — largest integer-valued result ≤ the input,
-    /// preserving the input's SPARQL numeric datatype. Symmetric to
-    /// [`Self::Ceil`].
+    /// preserving the input's SPARQL numeric datatype; symmetric to [`Self::Ceil`].
     Floor(Box<BindExpr>),
     /// `ROUND(numeric)` — round half toward positive infinity
     /// (`XPath` `fn:round` semantics, matching SPARQL 1.1
@@ -62,8 +50,7 @@ pub enum BindExpr {
     /// `STR(value)` — string conversion. The selected evaluator owns
     /// admissible term kinds, lexical extraction and string-literal encoding.
     Str(Box<BindExpr>),
-    /// `STRLEN(?x)` — number of Unicode scalar values in the
-    /// lexical form. Result is an `xsd:integer` literal.
+    /// `STRLEN(?x)` — lexical Unicode scalar count as an `xsd:integer` literal.
     StrLen(Box<BindExpr>),
     /// `UCASE(?x)` — uppercase the lexical form (Unicode-aware).
     UCase(Box<BindExpr>),
@@ -84,25 +71,15 @@ pub enum BindExpr {
         /// "until end".
         len: Option<Box<BindExpr>>,
     },
-    /// `STRBEFORE(value, needle)` — substring before the first match.
-    /// Under [SPARQL string semantics], operands must be compatible string
-    /// literals; incompatible operands make the expression undefined. A match
-    /// retains the first literal's kind and metadata. An empty needle matches
-    /// at the start, producing an empty literal of that same kind. A missing
-    /// match produces an empty plain literal instead.
-    ///
-    /// Operand classification and literal metadata representation belong to
-    /// the selected evaluator; this model does not evaluate string payloads.
-    ///
-    /// [SPARQL string semantics]: https://www.w3.org/TR/sparql11-query/#func-strbefore
+    /// `STRBEFORE(value, needle)` requires compatible string-literal operands.
+    /// A match, including an empty needle, preserves the first literal's kind
+    /// and metadata. No match returns an empty plain literal; incompatible
+    /// operands are undefined. Classification and encoding are evaluator-owned.
+    /// See [SPARQL STRBEFORE](https://www.w3.org/TR/sparql11-query/#func-strbefore).
     StrBefore(Box<BindExpr>, Box<BindExpr>),
-    /// `STRAFTER(value, needle)` — substring after the first match.
-    /// Uses the same operand compatibility and result-kind rules as
-    /// [`Self::StrBefore`]. An empty needle matches at the start and returns
-    /// the full first string, retaining its kind and metadata. A missing
-    /// match produces an empty plain literal.
-    ///
-    /// See [SPARQL STRAFTER](https://www.w3.org/TR/sparql11-query/#func-strafter).
+    /// [STRAFTER](https://www.w3.org/TR/sparql11-query/#func-strafter) uses [`Self::StrBefore`]'s rules.
+    /// A match retains the first literal's kind and metadata; an empty needle
+    /// returns its full string. No match returns an empty plain literal.
     StrAfter(Box<BindExpr>, Box<BindExpr>),
     /// `REPLACE(value, pattern, replacement, flags?)` — regular-expression
     /// replacement. Pattern syntax, supported flags and replacement interpretation
@@ -136,24 +113,15 @@ pub enum BindExpr {
     Sha384(Box<BindExpr>),
     /// `SHA512(value)` — FIPS 180-4 SHA-512 digest.
     Sha512(Box<BindExpr>),
-    /// `xsd:integer(value)` — integer conversion. The evaluator owns accepted
-    /// source values, precision, range, lexical validation and result encoding.
-    /// The shared model records the conversion independently of a machine
-    /// integer representation.
+    /// Integer datatype conversion; representation and width are evaluator-owned.
     CastInteger(Box<BindExpr>),
-    /// `xsd:decimal(value)` — decimal conversion. Decimal representation,
-    /// precision, lexical validation and output encoding belong to the evaluator.
-    /// The shared model records the conversion independently of a decimal
-    /// implementation.
+    /// Decimal datatype conversion; precision and representation are evaluator-owned.
     CastDecimal(Box<BindExpr>),
-    /// `xsd:double(value)` — double conversion. The evaluator owns lexical
-    /// validation, supported special values and undefined-result handling.
+    /// Double datatype conversion under the selected evaluator contract.
     CastDouble(Box<BindExpr>),
-    /// `xsd:float(value)` — float conversion. The selected evaluator owns
-    /// lexical validation, supported special values and result encoding.
+    /// Float datatype conversion under the selected evaluator contract.
     CastFloat(Box<BindExpr>),
-    /// `xsd:string(value)` — string conversion under the selected evaluator
-    /// contract. Undefined input handling remains evaluator-owned.
+    /// String datatype conversion under the selected evaluator contract.
     CastString(Box<BindExpr>),
     /// `YEAR(value)` — extract a year component. The evaluator owns supported
     /// calendar datatypes, lexical validation and integer result encoding.
@@ -195,8 +163,7 @@ pub enum BindExpr {
     /// recognition, language-tag handling and undefined results for unsupported
     /// operand kinds.
     Lang(Box<BindExpr>),
-    /// `IRI(value)` — IRI construction or conversion. The evaluator owns
-    /// admissible source terms, IRI validation and output representation.
+    /// Context-based IRI construction; explicit bases use [`Self::IriWithBase`].
     Iri(Box<BindExpr>),
     /// Deterministic blank-node construction from a string seed.
     /// Equal seeds name the same blank node across rule firings within one
@@ -206,6 +173,7 @@ pub enum BindExpr {
     /// whose identities are scoped to individual solution mappings.
     /// Per-call allocation needs its own generator contract; it must not
     /// silently replace this deterministic operation.
+    /// See [`Self::FreshBNode`] for the separate per-call generator.
     BNode(Box<BindExpr>),
     /// Ordered `COALESCE` operands. Evaluation selects the first operand that
     /// succeeds and does not evaluate later operands. If every operand is
@@ -253,17 +221,9 @@ pub enum BindExpr {
     /// The evaluator checks string operands and the language tag and owns
     /// literal encoding. Both operands remain visible to static analysis.
     StrLang(Box<BindExpr>, Box<BindExpr>),
-    /// `xsd:boolean(value)` — Boolean datatype conversion under the selected
-    /// evaluator contract. This differs from effective Boolean value and from
-    /// materializing a predicate result. The evaluator owns supported source
-    /// datatypes, lexical validation and result encoding; undefined conversion
-    /// remains inside its enclosing scalar expression.
+    /// Boolean datatype conversion, distinct from EBV and predicate materialization.
     CastBoolean(Box<BindExpr>),
-    /// `xsd:dateTime(value)` — date-time datatype conversion under the selected
-    /// evaluator contract. The evaluator owns admissible source datatypes,
-    /// lexical validation, timezone semantics and result encoding. This neither
-    /// reads a clock nor chooses a timezone; undefined conversion remains in
-    /// its enclosing scalar expression.
+    /// Date-time datatype conversion; reads no clock and chooses no timezone.
     CastDateTime(Box<BindExpr>),
     /// `idiv(left, right)` — integer quotient with the fractional part
     /// discarded toward zero. The evaluator owns supported numeric domains,
@@ -276,110 +236,164 @@ pub enum BindExpr {
     /// and owns promotion and result encoding; this is not unconditional
     /// term assignment.
     Pos(Box<BindExpr>),
-}
+    /// `RAND()` — a pseudo-random numeric value in [0, 1). The evaluator owns
+    /// the random source and result encoding; calls may yield different values.
+    Rand,
+    /// `UUID()` — a fresh, non-nil UUID IRI for each call. The evaluator owns
+    /// UUID generation and IRI encoding.
+    Uuid,
+    /// `STRUUID()` — the string form of a newly generated UUID, without its
+    /// `urn:uuid:` prefix. The evaluator owns string encoding.
+    StrUuid,
+    /// Zero-argument `BNODE()` — a fresh blank node for each call. The
+    /// evaluator owns allocation, dataset separation and execution scope.
+    FreshBNode,
+    /// Square root.
+    Sqrt(Box<BindExpr>),
 
-impl BindExpr {
-    /// All variables referenced anywhere inside the expression.
-    #[must_use]
-    pub fn variables(&self) -> BTreeSet<VariableSymbol> {
-        let mut out = BTreeSet::new();
-        self.collect_variables(&mut out);
-        out
-    }
+    /// Cube root.
+    Cbrt(Box<BindExpr>),
 
-    fn collect_variables(&self, out: &mut BTreeSet<VariableSymbol>) {
-        match self {
-            Self::Term(term) => {
-                term.collect_variables(out);
-            }
-            Self::Add(lhs, rhs)
-            | Self::Sub(lhs, rhs)
-            | Self::Mul(lhs, rhs)
-            | Self::Div(lhs, rhs)
-            | Self::IntegerDiv(lhs, rhs)
-            | Self::Mod(lhs, rhs)
-            | Self::StrDt(lhs, rhs)
-            | Self::StrLang(lhs, rhs) => {
-                lhs.collect_variables(out);
-                rhs.collect_variables(out);
-            }
-            Self::Neg(inner)
-            | Self::Pos(inner)
-            | Self::Abs(inner)
-            | Self::Ceil(inner)
-            | Self::Floor(inner)
-            | Self::Round(inner)
-            | Self::Str(inner)
-            | Self::StrLen(inner)
-            | Self::UCase(inner)
-            | Self::LCase(inner)
-            | Self::EncodeForUri(inner)
-            | Self::Md5(inner)
-            | Self::Sha1(inner)
-            | Self::Sha256(inner)
-            | Self::Sha384(inner)
-            | Self::Sha512(inner)
-            | Self::CastInteger(inner)
-            | Self::CastDecimal(inner)
-            | Self::CastDouble(inner)
-            | Self::CastFloat(inner)
-            | Self::CastString(inner)
-            | Self::Year(inner)
-            | Self::Month(inner)
-            | Self::Day(inner)
-            | Self::Hours(inner)
-            | Self::Minutes(inner)
-            | Self::Seconds(inner)
-            | Self::Timezone(inner)
-            | Self::Tz(inner)
-            | Self::Lang(inner)
-            | Self::Iri(inner)
-            | Self::Datatype(inner)
-            | Self::CastBoolean(inner)
-            | Self::CastDateTime(inner)
-            | Self::BNode(inner) => inner.collect_variables(out),
-            Self::If {
-                condition,
-                then_branch,
-                else_branch,
-            } => {
-                condition.collect_variables(out);
-                then_branch.collect_variables(out);
-                else_branch.collect_variables(out);
-            }
-            Self::Now => {}
-            Self::Boolean(filter) => {
-                filter.visit_operands(&mut |operand| operand.collect_variables(out));
-            }
-            Self::Concat(parts) | Self::Coalesce(parts) => {
-                for part in parts {
-                    part.collect_variables(out);
-                }
-            }
-            Self::SubStr { value, start, len } => {
-                value.collect_variables(out);
-                start.collect_variables(out);
-                if let Some(len) = len {
-                    len.collect_variables(out);
-                }
-            }
-            Self::StrBefore(value, needle) | Self::StrAfter(value, needle) => {
-                value.collect_variables(out);
-                needle.collect_variables(out);
-            }
-            Self::Replace {
-                value,
-                pattern,
-                replacement,
-                flags,
-            } => {
-                value.collect_variables(out);
-                pattern.collect_variables(out);
-                replacement.collect_variables(out);
-                if let Some(flags) = flags {
-                    flags.collect_variables(out);
-                }
-            }
-        }
-    }
+    /// Natural logarithm.
+    Log(Box<BindExpr>),
+
+    /// Base-ten logarithm.
+    Log10(Box<BindExpr>),
+
+    /// Base-two logarithm.
+    Log2(Box<BindExpr>),
+
+    /// Natural exponential.
+    Exp(Box<BindExpr>),
+
+    /// Base-ten exponential.
+    Exp10(Box<BindExpr>),
+
+    /// Base-two exponential.
+    Exp2(Box<BindExpr>),
+
+    /// Sine, with a radian argument.
+    Sin(Box<BindExpr>),
+
+    /// Cosine, with a radian argument.
+    Cos(Box<BindExpr>),
+
+    /// Inverse sine, with a radian result.
+    Asin(Box<BindExpr>),
+
+    /// Inverse cosine, with a radian result.
+    Acos(Box<BindExpr>),
+
+    /// Tangent, with a radian argument.
+    Tan(Box<BindExpr>),
+
+    /// Inverse tangent, with a radian result.
+    Atan(Box<BindExpr>),
+
+    /// Hyperbolic sine.
+    Sinh(Box<BindExpr>),
+
+    /// Hyperbolic cosine.
+    Cosh(Box<BindExpr>),
+
+    /// Hyperbolic tangent.
+    Tanh(Box<BindExpr>),
+
+    /// Inverse hyperbolic sine.
+    Asinh(Box<BindExpr>),
+
+    /// Inverse hyperbolic cosine.
+    Acosh(Box<BindExpr>),
+
+    /// Inverse hyperbolic tangent.
+    Atanh(Box<BindExpr>),
+
+    /// Error function.
+    Erf(Box<BindExpr>),
+
+    /// Complementary error function.
+    Erfc(Box<BindExpr>),
+
+    /// Gamma function.
+    Gamma(Box<BindExpr>),
+
+    /// Logarithmic gamma function.
+    Lgamma(Box<BindExpr>),
+
+    /// Power: the first operand is the base, the second the exponent.
+    Pow(Box<BindExpr>, Box<BindExpr>),
+
+    /// Euclidean norm of two operands.
+    Hypot(Box<BindExpr>, Box<BindExpr>),
+
+    /// Two-argument inverse tangent: vertical then horizontal component.
+    Atan2(Box<BindExpr>, Box<BindExpr>),
+
+    /// The mathematical constant pi; this is not a per-call value generator.
+    Pi,
+
+    /// Scalar minimum of the operands, distinct from aggregate minimum.
+    MinFn(Vec<BindExpr>),
+
+    /// Scalar maximum of the operands, distinct from aggregate maximum.
+    MaxFn(Vec<BindExpr>),
+    /// Extract the signed year component of a duration.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    Years(Box<BindExpr>),
+    /// Extract the signed month component of a duration.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    Months(Box<BindExpr>),
+    /// Extract the signed day component of a duration.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    Days(Box<BindExpr>),
+    /// Extract the total month component of a duration value.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    DurationMonths(Box<BindExpr>),
+    /// Extract the total decimal-second component of a duration value.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    DurationSeconds(Box<BindExpr>),
+    /// Map a temporal value to decimal seconds from `0001-01-01T00:00:00`.
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    TimeOnTimeline(Box<BindExpr>),
+    /// Extract the local ISO weekday number (Monday 1 through Sunday 7).
+    /// Supported datatypes, precision and undefined results are evaluator-owned.
+    DayOfWeek(Box<BindExpr>),
+    /// Explicit timezone adjustment or offset removal; see [`TimezoneAdjustment`].
+    ToTimezone(TimezoneAdjustment),
+    /// IRI construction with independent value and explicit base expressions.
+    IriWithBase(Box<BindExpr>, Box<BindExpr>),
+    /// String representation of arbitrary RDF terms, including blank nodes.
+    TermString(Box<BindExpr>),
+    /// XPath IRI-to-URI character escaping; does not validate IRI syntax.
+    IriToUri(Box<BindExpr>),
+    /// XPath HTML URI escaping; preserves printable ASCII, not markup escaping.
+    EscapeHtmlUri(Box<BindExpr>),
+    /// `xsd:anyURI(value)` datatype conversion.
+    CastAnyUri(Box<BindExpr>),
+    /// `xsd:date(value)` datatype conversion.
+    CastDate(Box<BindExpr>),
+    /// `xsd:dateTimeStamp(value)` datatype conversion.
+    CastDateTimeStamp(Box<BindExpr>),
+    /// `xsd:dayTimeDuration(value)` datatype conversion.
+    CastDayTimeDuration(Box<BindExpr>),
+    /// `xsd:duration(value)` datatype conversion.
+    CastDuration(Box<BindExpr>),
+    /// `xsd:gDay(value)` datatype conversion.
+    CastGDay(Box<BindExpr>),
+    /// `xsd:gMonth(value)` datatype conversion.
+    CastGMonth(Box<BindExpr>),
+    /// `xsd:gMonthDay(value)` datatype conversion.
+    CastGMonthDay(Box<BindExpr>),
+    /// `xsd:gYear(value)` datatype conversion.
+    CastGYear(Box<BindExpr>),
+    /// `xsd:gYearMonth(value)` datatype conversion.
+    CastGYearMonth(Box<BindExpr>),
+    /// `xsd:time(value)` datatype conversion.
+    CastTime(Box<BindExpr>),
+    /// `xsd:yearMonthDuration(value)` datatype conversion.
+    CastYearMonthDuration(Box<BindExpr>),
+    /// Great-circle distance from explicit coordinates; see [`GeographicDistance`].
+    GeoDistance(GeographicDistance),
+    /// Component construction with target-specific arity; see [`TemporalConstructor`].
+    ConstructTemporal(TemporalConstructor),
 }

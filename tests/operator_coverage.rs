@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 53] {
+fn binding_cases() -> [BindExpr; 124] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -98,9 +98,138 @@ fn binding_cases() -> [BindExpr; 53] {
         BindExpr::IntegerDiv(expr(), expr()),
         BindExpr::Mod(expr(), expr()),
         BindExpr::Pos(expr()),
+        BindExpr::Rand,
+        BindExpr::Uuid,
+        BindExpr::StrUuid,
+        BindExpr::FreshBNode,
+        BindExpr::Sqrt(expr()),
+        BindExpr::Cbrt(expr()),
+        BindExpr::Log(expr()),
+        BindExpr::Log10(expr()),
+        BindExpr::Log2(expr()),
+        BindExpr::Exp(expr()),
+        BindExpr::Exp10(expr()),
+        BindExpr::Exp2(expr()),
+        BindExpr::Sin(expr()),
+        BindExpr::Cos(expr()),
+        BindExpr::Asin(expr()),
+        BindExpr::Acos(expr()),
+        BindExpr::Tan(expr()),
+        BindExpr::Atan(expr()),
+        BindExpr::Sinh(expr()),
+        BindExpr::Cosh(expr()),
+        BindExpr::Tanh(expr()),
+        BindExpr::Asinh(expr()),
+        BindExpr::Acosh(expr()),
+        BindExpr::Atanh(expr()),
+        BindExpr::Erf(expr()),
+        BindExpr::Erfc(expr()),
+        BindExpr::Gamma(expr()),
+        BindExpr::Lgamma(expr()),
+        BindExpr::Pow(expr(), expr()),
+        BindExpr::Hypot(expr(), expr()),
+        BindExpr::Atan2(expr(), expr()),
+        BindExpr::Pi,
+        BindExpr::MinFn(vec![*expr(), *expr()]),
+        BindExpr::MaxFn(vec![*expr(), *expr()]),
+        BindExpr::Years(expr()),
+        BindExpr::Months(expr()),
+        BindExpr::Days(expr()),
+        BindExpr::DurationMonths(expr()),
+        BindExpr::DurationSeconds(expr()),
+        BindExpr::TimeOnTimeline(expr()),
+        BindExpr::DayOfWeek(expr()),
+        BindExpr::ToTimezone(TimezoneAdjustment::new(*expr(), Some(*expr()))),
+        BindExpr::IriWithBase(expr(), expr()),
+        BindExpr::TermString(expr()),
+        BindExpr::IriToUri(expr()),
+        BindExpr::EscapeHtmlUri(expr()),
+        BindExpr::CastAnyUri(expr()),
+        BindExpr::CastDate(expr()),
+        BindExpr::CastDateTimeStamp(expr()),
+        BindExpr::CastDayTimeDuration(expr()),
+        BindExpr::CastDuration(expr()),
+        BindExpr::CastGDay(expr()),
+        BindExpr::CastGMonth(expr()),
+        BindExpr::CastGMonthDay(expr()),
+        BindExpr::CastGYear(expr()),
+        BindExpr::CastGYearMonth(expr()),
+        BindExpr::CastTime(expr()),
+        BindExpr::CastYearMonthDuration(expr()),
+        BindExpr::GeoDistance(GeographicDistance::new(*expr(), *expr(), *expr(), *expr())),
+        BindExpr::ConstructTemporal(TemporalConstructor::Duration {
+            years: expr(),
+            months: expr(),
+            days: expr(),
+            hours: expr(),
+            minutes: expr(),
+            seconds: expr(),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::YearMonthDuration {
+            years: expr(),
+            months: expr(),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::DayTimeDuration {
+            days: expr(),
+            hours: expr(),
+            minutes: expr(),
+            seconds: expr(),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::DateTime {
+            year: expr(),
+            month: expr(),
+            day: expr(),
+            hour: expr(),
+            minute: expr(),
+            second: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::DateTimeStamp {
+            year: expr(),
+            month: expr(),
+            day: expr(),
+            hour: expr(),
+            minute: expr(),
+            second: expr(),
+            offset: expr(),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::Time {
+            hour: expr(),
+            minute: expr(),
+            second: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::Date {
+            year: expr(),
+            month: expr(),
+            day: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GDay {
+            day: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GMonth {
+            month: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GMonthDay {
+            month: expr(),
+            day: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GYearMonth {
+            year: expr(),
+            month: expr(),
+            offset: Some(expr()),
+        }),
+        BindExpr::ConstructTemporal(TemporalConstructor::GYear {
+            year: expr(),
+            offset: Some(expr()),
+        }),
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 19] {
+fn filter_cases() -> [BuiltinFilter; 22] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -131,6 +260,9 @@ fn filter_cases() -> [BuiltinFilter; 19] {
         ),
         BuiltinFilter::Not(Box::new(BuiltinFilter::IsLiteral(term()))),
         BuiltinFilter::SameTerm(term(), term()),
+        BuiltinFilter::IsInteger(term()),
+        BuiltinFilter::IsDecimal(term()),
+        BuiltinFilter::Bound(term()),
     ]
 }
 
@@ -171,10 +303,19 @@ fn every_filter_round_trips_and_requires_its_exact_capability() {
 fn every_aggregate_round_trips_with_nested_requirements() {
     for &aggregator in Aggregator::ALL {
         let aggregate = AggregateBody {
-            result_var: VariableSymbol::new("count"),
-            aggregator,
-            input_var: VariableSymbol::new("x"),
-            group_by: vec![],
+            bindings: vec![datalog_structural_model::AggregateBinding {
+                result_var: VariableSymbol::new("count"),
+                computation: datalog_structural_model::AggregateComputation::Fold {
+                    aggregator,
+                    input: datalog_structural_model::BindExpr::Term(
+                        datalog_structural_model::Term::Variable(VariableSymbol::new("x")),
+                    ),
+                },
+                mode: datalog_structural_model::AggregateMode::Stable,
+            }],
+            grouping: datalog_structural_model::AggregateGrouping::Global {
+                empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+            },
             inner_body: vec![
                 Literal::Positive(atom()),
                 Literal::Filter(BuiltinFilter::IsLiteral(Term::Variable(

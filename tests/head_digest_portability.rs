@@ -1,4 +1,4 @@
-//! Published v1 head identities use fixed-width fields on every target.
+//! Program-domain v2 head identities use fixed-width fields on every target.
 mod support;
 
 use datalog_structural_model::{
@@ -9,12 +9,12 @@ use support::build::{atom, conjunction, constant, disjunction, existential, var}
 
 #[test]
 fn authored_head_vectors_use_fixed_width_markers() {
-    // These are the documented v1 encodings, preserved from published 64-bit output.
+    // These are independently encoded program-domain v3 head vectors.
     let cases = [
         (
             "atomic",
             RuleHead::Atom(atom("p", vec![constant("a")])),
-            "a920961e7f71989e0e8871a558397cf0c772f1a811334f847b4545cf9cb265eb",
+            "b7d2211a6a38eef571ce9e39b24e14c04b650d5e9899f33dee23861eb6415766",
         ),
         (
             "conjunction",
@@ -22,12 +22,12 @@ fn authored_head_vectors_use_fixed_width_markers() {
                 atom("p", vec![constant("a")]),
                 atom("q", vec![constant("a")]),
             ])),
-            "ea4c95d26aafb6e736e78b7bcb99e5b11a006de0d5b04bc24bbb6c63c770a8d1",
+            "aa90767b7a8b2b60f7218a5d3a88dec2118ae1c6569cb4a79e8dc6d1ac3b403c",
         ),
         (
             "existential",
             existential(&["z"], vec![atom("p", vec![var("z")])]),
-            "856a0286da43d601f5451d0a9ed3c94586a333bb1af458773e129e21e287cb72",
+            "daaa52957f0308f3dfed990a4e7e7d69d26ca27032bfba4e97fd20017baefa96",
         ),
         (
             "disjunction",
@@ -35,12 +35,12 @@ fn authored_head_vectors_use_fixed_width_markers() {
                 vec![atom("p", vec![constant("a")])],
                 vec![atom("q", vec![constant("a")])],
             ]),
-            "148ee51f2b41188317c0b516342d54b7c26161e98acb2d67d07dea072aef281e",
+            "c92bb240006ce0711569b96d5169f117519af3715393f71366abc3180ad27eb8",
         ),
         (
             "falsum",
             RuleHead::Falsum,
-            "a1fcb5b516d30b2057408ca157eab87cb91eadd6f11d105c9b6ecb1e029caff0",
+            "fed7eeb8bc476b9c14316b840ecc62c4eed8116c1765ad7cf127e464ed343d9e",
         ),
     ];
     for (name, head, expected) in cases {
@@ -62,7 +62,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
         ValidationLimits::standard(),
         TerminationCriterion::WeaklyAcyclic,
     );
-    // Historical laws remain frozen inputs; law 5 is a different contract.
+    // Historical laws remain frozen inputs; law 6 is a different contract.
     assert_eq!(
         support::contract_preimage::digest(
             &program,
@@ -70,7 +70,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             1,
         ),
-        "40cb1585e7b44c1c37080439afbcd313ab6c7ba726c0f5d3bc0f23510affccc5"
+        "6a4e9423cf906f2bac9a5a2d02c6da20156baefd983632cd56d2e36affb6ed7a"
     );
     assert_eq!(
         support::contract_preimage::digest(
@@ -79,7 +79,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             2
         ),
-        "c4e8405341b1bcde624e90978912cc4038c12af2a103f2273f1ff2e4f7e497e6"
+        "afb1e3e2dccc31684232bcaaf1fe4fa2f615633aefdac3fc1c05223397504ce1"
     );
     assert_eq!(
         support::contract_preimage::digest(
@@ -88,7 +88,7 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             3
         ),
-        "ce0d9fcd68d5cdfbcb1a57db972c2e55bff81cec75e1914f5d7aa70fc4fbac3d"
+        "1b602889950cc622b66a24abea51f01a9e0d65b2af6c540cc9f3b188dcff6fb1"
     );
     assert_eq!(
         support::contract_preimage::digest(
@@ -97,11 +97,20 @@ fn validation_contract_retains_the_same_identity_on_every_target() {
             ValidationLimits::standard(),
             4
         ),
-        "0869d84e0e5a5724f7192496fbacc5dc7763ed88e1846c8b0007014e38e93896"
+        "2d0c36f5f199cdacfda602aa8417f7235b755b3893a704e547a576099425eaf6"
+    );
+    assert_eq!(
+        support::contract_preimage::digest(
+            &program,
+            EqualityMode::Default,
+            ValidationLimits::standard(),
+            5
+        ),
+        "9663c82a37945008674e7e3c711b1a3d8a6a47c51541e61ab73b1e6648b7b569"
     );
     assert_eq!(
         contract.digest_for(&program).to_string(),
-        "bcb6f26d2a803ffce8467ea179edacf2be21994ba19590554c414b6cefdedb0f",
+        "b0510ac09631d32ff4341b0b4103cedf40aa0f19b67494f646a74555907fdca0",
         "contract on {}-bit target",
         usize::BITS,
     );

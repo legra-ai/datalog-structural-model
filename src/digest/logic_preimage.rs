@@ -64,6 +64,9 @@ impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
             Self::IsLiteral(a) => Self::write_unary(11, a, sink),
             Self::IsBlank(a) => Self::write_unary(12, a, sink),
             Self::IsNumeric(a) => Self::write_unary(13, a, sink),
+            Self::IsInteger(a) => Self::write_unary(19, a, sink),
+            Self::IsDecimal(a) => Self::write_unary(20, a, sink),
+            Self::Bound(a) => Self::write_unary(21, a, sink),
             Self::LangMatches(a, b) => Self::write_pair(14, a, b, sink),
             Self::And(a, b) => {
                 sink.tag(15);
@@ -99,6 +102,16 @@ impl BindExpr {
 impl CanonicalPreimage for BindExpr {
     fn write_preimage(&self, sink: &mut PreimageSink) {
         match self {
+            Self::ConstructTemporal(constructor) => {
+                sink.tag(112);
+                constructor.write_preimage(sink);
+            }
+            Self::GeoDistance(distance) => {
+                sink.tag(111);
+                for operand in distance.operands() {
+                    operand.write_preimage(sink);
+                }
+            }
             Self::Term(term) => {
                 sink.tag(0);
                 term.write_preimage(sink);
@@ -157,6 +170,22 @@ impl CanonicalPreimage for BindExpr {
             Self::Tz(a) => Self::write_unary(37, a, sink),
             Self::Lang(a) => Self::write_unary(38, a, sink),
             Self::Iri(a) => Self::write_unary(39, a, sink),
+            Self::IriWithBase(value, base) => Self::write_binary(95, value, base, sink),
+            Self::TermString(a) => Self::write_unary(96, a, sink),
+            Self::IriToUri(a) => Self::write_unary(97, a, sink),
+            Self::EscapeHtmlUri(a) => Self::write_unary(98, a, sink),
+            Self::CastAnyUri(a) => Self::write_unary(99, a, sink),
+            Self::CastDate(a) => Self::write_unary(100, a, sink),
+            Self::CastDateTimeStamp(a) => Self::write_unary(101, a, sink),
+            Self::CastDayTimeDuration(a) => Self::write_unary(102, a, sink),
+            Self::CastDuration(a) => Self::write_unary(103, a, sink),
+            Self::CastGDay(a) => Self::write_unary(104, a, sink),
+            Self::CastGMonth(a) => Self::write_unary(105, a, sink),
+            Self::CastGMonthDay(a) => Self::write_unary(106, a, sink),
+            Self::CastGYear(a) => Self::write_unary(107, a, sink),
+            Self::CastGYearMonth(a) => Self::write_unary(108, a, sink),
+            Self::CastTime(a) => Self::write_unary(109, a, sink),
+            Self::CastYearMonthDuration(a) => Self::write_unary(110, a, sink),
             Self::BNode(a) => Self::write_unary(40, a, sink),
             Self::Now => sink.tag(41),
             Self::If {
@@ -185,6 +214,58 @@ impl CanonicalPreimage for BindExpr {
             Self::IntegerDiv(left, right) => Self::write_binary(50, left, right, sink),
             Self::Mod(left, right) => Self::write_binary(51, left, right, sink),
             Self::Pos(operand) => Self::write_unary(52, operand, sink),
+            Self::Rand => sink.tag(53),
+            Self::Uuid => sink.tag(54),
+            Self::StrUuid => sink.tag(55),
+            Self::FreshBNode => sink.tag(56),
+            Self::Sqrt(operand) => Self::write_unary(57, operand, sink),
+            Self::Cbrt(operand) => Self::write_unary(58, operand, sink),
+            Self::Log(operand) => Self::write_unary(59, operand, sink),
+            Self::Log10(operand) => Self::write_unary(60, operand, sink),
+            Self::Log2(operand) => Self::write_unary(61, operand, sink),
+            Self::Exp(operand) => Self::write_unary(62, operand, sink),
+            Self::Exp10(operand) => Self::write_unary(63, operand, sink),
+            Self::Exp2(operand) => Self::write_unary(64, operand, sink),
+            Self::Sin(operand) => Self::write_unary(65, operand, sink),
+            Self::Cos(operand) => Self::write_unary(66, operand, sink),
+            Self::Asin(operand) => Self::write_unary(67, operand, sink),
+            Self::Acos(operand) => Self::write_unary(68, operand, sink),
+            Self::Tan(operand) => Self::write_unary(69, operand, sink),
+            Self::Atan(operand) => Self::write_unary(70, operand, sink),
+            Self::Sinh(operand) => Self::write_unary(71, operand, sink),
+            Self::Cosh(operand) => Self::write_unary(72, operand, sink),
+            Self::Tanh(operand) => Self::write_unary(73, operand, sink),
+            Self::Asinh(operand) => Self::write_unary(74, operand, sink),
+            Self::Acosh(operand) => Self::write_unary(75, operand, sink),
+            Self::Atanh(operand) => Self::write_unary(76, operand, sink),
+            Self::Erf(operand) => Self::write_unary(77, operand, sink),
+            Self::Erfc(operand) => Self::write_unary(78, operand, sink),
+            Self::Gamma(operand) => Self::write_unary(79, operand, sink),
+            Self::Lgamma(operand) => Self::write_unary(80, operand, sink),
+            Self::Pow(left, right) => Self::write_binary(81, left, right, sink),
+            Self::Hypot(left, right) => Self::write_binary(82, left, right, sink),
+            Self::Atan2(left, right) => Self::write_binary(83, left, right, sink),
+            Self::Years(operand) => Self::write_unary(87, operand, sink),
+            Self::Months(operand) => Self::write_unary(88, operand, sink),
+            Self::Days(operand) => Self::write_unary(89, operand, sink),
+            Self::DurationMonths(operand) => Self::write_unary(90, operand, sink),
+            Self::DurationSeconds(operand) => Self::write_unary(91, operand, sink),
+            Self::TimeOnTimeline(operand) => Self::write_unary(92, operand, sink),
+            Self::DayOfWeek(operand) => Self::write_unary(93, operand, sink),
+            Self::ToTimezone(adjustment) => {
+                sink.tag(94);
+                adjustment.value().write_preimage(sink);
+                write_optional(adjustment.timezone(), sink);
+            }
+            Self::Pi => sink.tag(84),
+            Self::MinFn(parts) => {
+                sink.tag(85);
+                Self::write_sequence(parts, sink);
+            }
+            Self::MaxFn(parts) => {
+                sink.tag(86);
+                Self::write_sequence(parts, sink);
+            }
         }
     }
 }

@@ -1,6 +1,9 @@
 //! Exact built-in operation identities used by capability declarations.
-use crate::{BindExpr, BuiltinFilter};
-/// An operation represented by [`BindExpr`], independent of evaluator support.
+
+mod binding;
+mod filter;
+pub use filter::FilterKind;
+/// An operation represented by [`crate::BindExpr`], independent of evaluator support.
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
@@ -111,6 +114,148 @@ pub enum BindingKind {
     Mod,
     /// Unary arithmetic plus.
     Pos,
+    /// The `Rand` operation.
+    Rand,
+    /// The `Uuid` operation.
+    Uuid,
+    /// The `StrUuid` operation.
+    StrUuid,
+    /// The `FreshBNode` operation.
+    FreshBNode,
+    /// The `Sqrt` operation.
+    Sqrt,
+    /// The `Cbrt` operation.
+    Cbrt,
+    /// The `Log` operation.
+    Log,
+    /// The `Log10` operation.
+    Log10,
+    /// The `Log2` operation.
+    Log2,
+    /// The `Exp` operation.
+    Exp,
+    /// The `Exp10` operation.
+    Exp10,
+    /// The `Exp2` operation.
+    Exp2,
+    /// The `Sin` operation.
+    Sin,
+    /// The `Cos` operation.
+    Cos,
+    /// The `Asin` operation.
+    Asin,
+    /// The `Acos` operation.
+    Acos,
+    /// The `Tan` operation.
+    Tan,
+    /// The `Atan` operation.
+    Atan,
+    /// The `Sinh` operation.
+    Sinh,
+    /// The `Cosh` operation.
+    Cosh,
+    /// The `Tanh` operation.
+    Tanh,
+    /// The `Asinh` operation.
+    Asinh,
+    /// The `Acosh` operation.
+    Acosh,
+    /// The `Atanh` operation.
+    Atanh,
+    /// The `Erf` operation.
+    Erf,
+    /// The `Erfc` operation.
+    Erfc,
+    /// The `Gamma` operation.
+    Gamma,
+    /// The `Lgamma` operation.
+    Lgamma,
+    /// The `Pow` operation.
+    Pow,
+    /// The `Hypot` operation.
+    Hypot,
+    /// The `Atan2` operation.
+    Atan2,
+    /// The `Pi` operation.
+    Pi,
+    /// The `MinFn` operation.
+    MinFn,
+    /// The `MaxFn` operation.
+    MaxFn,
+    /// The `Years` operation.
+    Years,
+    /// The `Months` operation.
+    Months,
+    /// The `Days` operation.
+    Days,
+    /// The `DurationMonths` operation.
+    DurationMonths,
+    /// The `DurationSeconds` operation.
+    DurationSeconds,
+    /// The `TimeOnTimeline` operation.
+    TimeOnTimeline,
+    /// The `DayOfWeek` operation.
+    DayOfWeek,
+    /// Explicit target-timezone adjustment or offset removal.
+    ToTimezone,
+    /// IRI construction with an explicit base operand.
+    IriWithBase,
+    /// General RDF-term stringification.
+    TermString,
+    /// XPath IRI-to-URI character escaping.
+    IriToUri,
+    /// XPath HTML URI character escaping.
+    EscapeHtmlUri,
+    /// Datatype conversion to `xsd:anyURI`.
+    CastAnyUri,
+    /// Datatype conversion to `xsd:date`.
+    CastDate,
+    /// Datatype conversion to `xsd:dateTimeStamp`.
+    CastDateTimeStamp,
+    /// Datatype conversion to `xsd:dayTimeDuration`.
+    CastDayTimeDuration,
+    /// Datatype conversion to `xsd:duration`.
+    CastDuration,
+    /// Datatype conversion to `xsd:gDay`.
+    CastGDay,
+    /// Datatype conversion to `xsd:gMonth`.
+    CastGMonth,
+    /// Datatype conversion to `xsd:gMonthDay`.
+    CastGMonthDay,
+    /// Datatype conversion to `xsd:gYear`.
+    CastGYear,
+    /// Datatype conversion to `xsd:gYearMonth`.
+    CastGYearMonth,
+    /// Datatype conversion to `xsd:time`.
+    CastTime,
+    /// Datatype conversion to `xsd:yearMonthDuration`.
+    CastYearMonthDuration,
+    /// Great-circle distance from two explicit latitude/longitude pairs.
+    GeoDistance,
+    /// Component-based `xsd:duration` construction.
+    ConstructDuration,
+    /// Component-based `xsd:yearMonthDuration` construction.
+    ConstructYearMonthDuration,
+    /// Component-based `xsd:dayTimeDuration` construction.
+    ConstructDayTimeDuration,
+    /// Component-based `xsd:dateTime` construction.
+    ConstructDateTime,
+    /// Component-based `xsd:dateTimeStamp` construction.
+    ConstructDateTimeStamp,
+    /// Component-based `xsd:time` construction.
+    ConstructTime,
+    /// Component-based `xsd:date` construction.
+    ConstructDate,
+    /// Component-based `xsd:gDay` construction.
+    ConstructGDay,
+    /// Component-based `xsd:gMonth` construction.
+    ConstructGMonth,
+    /// Component-based `xsd:gMonthDay` construction.
+    ConstructGMonthDay,
+    /// Component-based `xsd:gYearMonth` construction.
+    ConstructGYearMonth,
+    /// Component-based `xsd:gYear` construction.
+    ConstructGYear,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -168,161 +313,76 @@ impl BindingKind {
         Self::IntegerDiv,
         Self::Mod,
         Self::Pos,
+        Self::Rand,
+        Self::Uuid,
+        Self::StrUuid,
+        Self::FreshBNode,
+        Self::Sqrt,
+        Self::Cbrt,
+        Self::Log,
+        Self::Log10,
+        Self::Log2,
+        Self::Exp,
+        Self::Exp10,
+        Self::Exp2,
+        Self::Sin,
+        Self::Cos,
+        Self::Asin,
+        Self::Acos,
+        Self::Tan,
+        Self::Atan,
+        Self::Sinh,
+        Self::Cosh,
+        Self::Tanh,
+        Self::Asinh,
+        Self::Acosh,
+        Self::Atanh,
+        Self::Erf,
+        Self::Erfc,
+        Self::Gamma,
+        Self::Lgamma,
+        Self::Pow,
+        Self::Hypot,
+        Self::Atan2,
+        Self::Pi,
+        Self::MinFn,
+        Self::MaxFn,
+        Self::Years,
+        Self::Months,
+        Self::Days,
+        Self::DurationMonths,
+        Self::DurationSeconds,
+        Self::TimeOnTimeline,
+        Self::DayOfWeek,
+        Self::ToTimezone,
+        Self::IriWithBase,
+        Self::TermString,
+        Self::IriToUri,
+        Self::EscapeHtmlUri,
+        Self::CastAnyUri,
+        Self::CastDate,
+        Self::CastDateTimeStamp,
+        Self::CastDayTimeDuration,
+        Self::CastDuration,
+        Self::CastGDay,
+        Self::CastGMonth,
+        Self::CastGMonthDay,
+        Self::CastGYear,
+        Self::CastGYearMonth,
+        Self::CastTime,
+        Self::CastYearMonthDuration,
+        Self::GeoDistance,
+        Self::ConstructDuration,
+        Self::ConstructYearMonthDuration,
+        Self::ConstructDayTimeDuration,
+        Self::ConstructDateTime,
+        Self::ConstructDateTimeStamp,
+        Self::ConstructTime,
+        Self::ConstructDate,
+        Self::ConstructGDay,
+        Self::ConstructGMonth,
+        Self::ConstructGMonthDay,
+        Self::ConstructGYearMonth,
+        Self::ConstructGYear,
     ];
-}
-impl BindExpr {
-    /// Return this expression’s operation identity.
-    #[must_use]
-    pub fn kind(&self) -> BindingKind {
-        match self {
-            Self::Term(..) => BindingKind::Term,
-            Self::Add(..) => BindingKind::Add,
-            Self::Sub(..) => BindingKind::Sub,
-            Self::Mul(..) => BindingKind::Mul,
-            Self::Div(..) => BindingKind::Div,
-            Self::Neg(..) => BindingKind::Neg,
-            Self::Abs(..) => BindingKind::Abs,
-            Self::Ceil(..) => BindingKind::Ceil,
-            Self::Floor(..) => BindingKind::Floor,
-            Self::Round(..) => BindingKind::Round,
-            Self::Str(..) => BindingKind::Str,
-            Self::StrLen(..) => BindingKind::StrLen,
-            Self::UCase(..) => BindingKind::UCase,
-            Self::LCase(..) => BindingKind::LCase,
-            Self::Concat(..) => BindingKind::Concat,
-            Self::SubStr { .. } => BindingKind::SubStr,
-            Self::StrBefore(..) => BindingKind::StrBefore,
-            Self::StrAfter(..) => BindingKind::StrAfter,
-            Self::Replace { .. } => BindingKind::Replace,
-            Self::EncodeForUri(..) => BindingKind::EncodeForUri,
-            Self::Md5(..) => BindingKind::Md5,
-            Self::Sha1(..) => BindingKind::Sha1,
-            Self::Sha256(..) => BindingKind::Sha256,
-            Self::Sha384(..) => BindingKind::Sha384,
-            Self::Sha512(..) => BindingKind::Sha512,
-            Self::CastInteger(..) => BindingKind::CastInteger,
-            Self::CastDecimal(..) => BindingKind::CastDecimal,
-            Self::CastDouble(..) => BindingKind::CastDouble,
-            Self::CastFloat(..) => BindingKind::CastFloat,
-            Self::CastString(..) => BindingKind::CastString,
-            Self::Year(..) => BindingKind::Year,
-            Self::Month(..) => BindingKind::Month,
-            Self::Day(..) => BindingKind::Day,
-            Self::Hours(..) => BindingKind::Hours,
-            Self::Minutes(..) => BindingKind::Minutes,
-            Self::Seconds(..) => BindingKind::Seconds,
-            Self::Timezone(..) => BindingKind::Timezone,
-            Self::Tz(..) => BindingKind::Tz,
-            Self::Now => BindingKind::Now,
-            Self::Lang(..) => BindingKind::Lang,
-            Self::Iri(..) => BindingKind::Iri,
-            Self::BNode(..) => BindingKind::BNode,
-            Self::Coalesce(..) => BindingKind::Coalesce,
-            Self::Boolean(..) => BindingKind::Boolean,
-            Self::If { .. } => BindingKind::If,
-            Self::Datatype(..) => BindingKind::Datatype,
-            Self::StrDt(..) => BindingKind::StrDt,
-            Self::StrLang(..) => BindingKind::StrLang,
-            Self::CastBoolean(..) => BindingKind::CastBoolean,
-            Self::CastDateTime(..) => BindingKind::CastDateTime,
-            Self::IntegerDiv(..) => BindingKind::IntegerDiv,
-            Self::Mod(..) => BindingKind::Mod,
-            Self::Pos(..) => BindingKind::Pos,
-        }
-    }
-}
-/// An operation represented by [`BuiltinFilter`], independent of evaluator support.
-#[derive(
-    Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
-)]
-pub enum FilterKind {
-    /// The `Eq` operation.
-    Eq,
-    /// The `Ne` operation.
-    Ne,
-    /// The `Lt` operation.
-    Lt,
-    /// The `Le` operation.
-    Le,
-    /// The `Gt` operation.
-    Gt,
-    /// The `Ge` operation.
-    Ge,
-    /// The `StrStarts` operation.
-    StrStarts,
-    /// The `StrEnds` operation.
-    StrEnds,
-    /// The `Contains` operation.
-    Contains,
-    /// The `RegexMatch` operation.
-    RegexMatch,
-    /// The `IsIri` operation.
-    IsIri,
-    /// The `IsLiteral` operation.
-    IsLiteral,
-    /// The `IsBlank` operation.
-    IsBlank,
-    /// The `IsNumeric` operation.
-    IsNumeric,
-    /// The `LangMatches` operation.
-    LangMatches,
-    /// The `And` operation.
-    And,
-    /// The `Or` operation.
-    Or,
-    /// The `Not` operation.
-    Not,
-    /// Exact identity of resolved terms without value coercion.
-    SameTerm,
-}
-impl FilterKind {
-    /// Every operation in this model revision.
-    pub const ALL: &'static [Self] = &[
-        Self::Eq,
-        Self::Ne,
-        Self::Lt,
-        Self::Le,
-        Self::Gt,
-        Self::Ge,
-        Self::StrStarts,
-        Self::StrEnds,
-        Self::Contains,
-        Self::RegexMatch,
-        Self::IsIri,
-        Self::IsLiteral,
-        Self::IsBlank,
-        Self::IsNumeric,
-        Self::LangMatches,
-        Self::And,
-        Self::Or,
-        Self::Not,
-        Self::SameTerm,
-    ];
-}
-impl<Operand> BuiltinFilter<Operand> {
-    /// Return this expression’s operation identity.
-    #[must_use]
-    pub fn kind(&self) -> FilterKind {
-        match self {
-            Self::Eq(..) => FilterKind::Eq,
-            Self::Ne(..) => FilterKind::Ne,
-            Self::Lt(..) => FilterKind::Lt,
-            Self::Le(..) => FilterKind::Le,
-            Self::Gt(..) => FilterKind::Gt,
-            Self::Ge(..) => FilterKind::Ge,
-            Self::StrStarts(..) => FilterKind::StrStarts,
-            Self::StrEnds(..) => FilterKind::StrEnds,
-            Self::Contains(..) => FilterKind::Contains,
-            Self::RegexMatch { .. } => FilterKind::RegexMatch,
-            Self::IsIri(..) => FilterKind::IsIri,
-            Self::IsLiteral(..) => FilterKind::IsLiteral,
-            Self::IsBlank(..) => FilterKind::IsBlank,
-            Self::IsNumeric(..) => FilterKind::IsNumeric,
-            Self::LangMatches(..) => FilterKind::LangMatches,
-            Self::And(..) => FilterKind::And,
-            Self::Or(..) => FilterKind::Or,
-            Self::Not(..) => FilterKind::Not,
-            Self::SameTerm(..) => FilterKind::SameTerm,
-        }
-    }
 }

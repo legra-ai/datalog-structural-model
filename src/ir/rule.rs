@@ -176,7 +176,7 @@ impl Rule {
     /// Safety check for [`Literal::Aggregate`]; reports the first offending
     /// aggregate.
     ///
-    /// 1. `input_var` and every `group_by` key are bound by the inner body.
+    /// 1. Computation variables and every `group_by` key are bound by the inner body.
     /// 2. `result_var` is fresh relative to positive body atoms, `BIND`
     ///    outputs, previous aggregate exports, and this aggregate's group keys.
     /// 3. Inner-body literals satisfy the outer per-kind safety rules.
@@ -197,16 +197,27 @@ impl Rule {
             };
             let inner_bound = agg.inner_bound_variables();
             let mut errors: BTreeSet<VariableSymbol> = BTreeSet::new();
-            if !inner_bound.contains(&agg.input_var) {
-                errors.insert(agg.input_var.clone());
+            // bounded: result targets declared by one finite authored aggregate group.
+            let mut targets = BTreeSet::new();
+            for binding in &agg.bindings {
+                errors.extend(
+                    binding
+                        .computation
+                        .variables()
+                        .difference(&inner_bound)
+                        .cloned(),
+                );
+                if !targets.insert(&binding.result_var)
+                    || already_bound.contains(&binding.result_var)
+                    || agg.group_by().contains(&binding.result_var)
+                {
+                    errors.insert(binding.result_var.clone());
+                }
             }
-            for key in &agg.group_by {
+            for key in agg.group_by() {
                 if !inner_bound.contains(key) {
                     errors.insert(key.clone());
                 }
-            }
-            if already_bound.contains(&agg.result_var) || agg.group_by.contains(&agg.result_var) {
-                errors.insert(agg.result_var.clone());
             }
             errors.extend(unsafe_inner_body_variables(agg, &inner_bound));
             // Both the result and grouping keys are visible to subsequent

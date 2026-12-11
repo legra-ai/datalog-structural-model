@@ -8,6 +8,7 @@ mod ir_preimage;
 mod logic_preimage;
 mod output;
 mod sink;
+mod temporal_preimage;
 
 pub use contract::ValidationContract;
 pub use hex::DigestParseError;

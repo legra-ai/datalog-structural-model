@@ -18,60 +18,68 @@ use support::build::{atom, constant, var};
 const CORPUS: [(&str, &str); 6] = [
     (
         "aggregate",
-        "d79ac24cbd125b06545ff224b7208dc879883145b82a35b61c375e38a7e19687",
+        "faa3e598fdd87880c9f99b6eded5e37ce34b168d653f7e9f0d1a0157a088324e",
     ),
     (
         "ancestor",
-        "b24da3aaaa34983891fd96f84424b7ecc75353412006f0b437000c5525a2962c",
+        "ba11ed6b86a86f9f3a464418c83537208677d580325661290b53a77a4122d556",
     ),
     (
         "empty",
-        "37437adce0c337d2e00bccc414d67f006e67f927a86cf604dea36c47fa52a7f2",
+        "21cecca25919714474f5c94c9e5800eff27015d03c4483f5914014be512d3372",
     ),
     (
         "filter_and_bind",
-        "d3e86440d8ca1c0a6e1e7951a18414b7874283222612a11244020b89580546cd",
+        "06ac49aa3c0f833c3ea914197c754d8f1926698fcf5d377bf5d00d783936aee7",
     ),
     (
         "stratified_negation",
-        "72e2e1b6d089c1fed39b6741ce41095fe6e7fc04a523ddef12a0936ff809ede1",
+        "4fd12e8b6ed3fb14ec58c2606156c6759996e9066fb2fa50a9d4abf01495a081",
     ),
     (
         "triple_terms_and_skolem",
-        "0171ecf23e5b5fc46f7360c7e737ce4e9b1d1a4874c96490bb79b049cc6c4437",
+        "97340fd4f0acb246b1eb1a30f407fb98e81ccb63cfd080b8e22d1644e4063549",
     ),
 ];
 
-const OPERATORS: &str = "91f141e35f80ec2fa2f309dc6be2c414478f1dd4ef525810ec96514dffc4f7c2";
-const CONTRACT_STANDARD: &str = "0c7c332d28d37eaaeb510a188380423890e8b0036695bef65b55cce9554463ee";
+const OPERATORS: &str = "aee062c3d4c7faf9a72ad2e0123b777a961d7dc83752c3c8d21880c86cd6fc4c";
+const CONTRACT_STANDARD: &str = "3d09fe2a586f1fd36b62b9d32cc77171d076b900c4877a8c2d2a394ac98be821";
 const CONTRACT_SAME_AS_TIGHT: &str =
-    "589248efe60c57c4ca0c47530551a2691293b803c64213578ac81158a1ef7cbb";
+    "cfdbfa6519c35df687785a65be7a3045c00e65ded9cd489aae32effa1624e851";
 
 const CONTRACT_STANDARD_LAW2: &str =
-    "0329654dff2dad45bed94b42a6da36706868a76a003e2358aafdca386e5a9c45";
+    "5343955e262e89b4e13eef8060296b074ad417eea8fde8397279e65a781d839f";
 const CONTRACT_SAME_AS_TIGHT_LAW2: &str =
-    "25138cb246fa3f671a2b6b58b4e2691e2bbe37b49dfde326d6eda408e6f655fd";
+    "7133c2ecaa0098852bc5a82f1aa98db9395196f91a6d4ffd24b171edd98bd0ac";
 
 const CONTRACT_STANDARD_LAW3: &str =
-    "e49c7bd72ca4b4ce5b07588e29d8863e8ea52cac144d3e538c41de860a837288";
+    "6c4134b029b6aa0143f327d840ad3bf086bb9a01cab41ba3afcd20c66778f736";
 const CONTRACT_SAME_AS_TIGHT_LAW3: &str =
-    "2968a11b9699c769e4bed3810879c912534271fef8cf31a7533278c82413db63";
+    "9542e1e6ea64c10a1d0b335451564b4a2ac2678c86744f020d862067208793d0";
 
 const CONTRACT_STANDARD_LAW4: &str =
-    "292d56f1fb7bd02d0b36221bcc839bf9085fd7270085d97792c4aae6f8e185b3";
+    "0b3f8f0c2f9371859f60c3ffac9843fbe0e7140269b59ee64c5ff3545f5670bc";
 const CONTRACT_SAME_AS_TIGHT_LAW4: &str =
-    "ba13fc3ab4a365e31f394f5bbc56a5dfb3fff45f4c22bd93735ff52066fbe402";
+    "6cff3c5de86a42eb195bb7e8c9f19ae50cde07e586e3520826d8de706e73564f";
 
 const CONTRACT_STANDARD_LAW5: &str =
-    "c82362e7656c3f76efc143547b62756ef023443855d0d5e5f39c1717529ac404";
+    "6da1f66ea1375584387c3f875ac8ce316a9a1703cf4f629ae011f2047b2156e9";
 const CONTRACT_SAME_AS_TIGHT_LAW5: &str =
-    "baa24c4727f00c9fdffdae096a111215a28f0cb0d6982c988f1d6e3374c07a18";
+    "bd49e838e02c78dece5f5136bac2a594ecf31436d46d41092646a0beac1e8a3e";
+
+const CONTRACT_STANDARD_LAW6: &str =
+    "49d147978b3a761c2c1f45a7c98f8e0fb0e9071781845918b7f17a26acba1b2c";
+const CONTRACT_SAME_AS_TIGHT_LAW6: &str =
+    "9b54055407f8132bda820b78ec81be9ce4c76c4b486d3300b12be04b8845ab90";
 
 fn golden_program(name: &str) -> Program {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
         .join("golden")
-        .join(format!("{name}.json"));
+        .join(format!(
+            "{name}{}.json",
+            if name == "aggregate" { "_v4" } else { "" }
+        ));
     let text = std::fs::read_to_string(&path).unwrap();
     serde_json::from_str(&text).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
 }
@@ -80,7 +88,10 @@ fn golden_postcard(name: &str) -> Program {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
         .join("golden")
-        .join(format!("{name}.postcard"));
+        .join(format!(
+            "{name}{}.postcard",
+            if name == "aggregate" { "_v4" } else { "" }
+        ));
     postcard::from_bytes(&std::fs::read(path).unwrap()).unwrap()
 }
 
@@ -245,13 +256,33 @@ fn contract_digests_are_frozen() {
     );
     assert_frozen(
         "contract-standard-law5",
-        standard.digest_for(&program),
+        support::contract_preimage::digest(
+            &program,
+            EqualityMode::Default,
+            ValidationLimits::standard(),
+            5,
+        ),
         CONTRACT_STANDARD_LAW5,
     );
     assert_frozen(
         "contract-same-as-tight-law5",
-        tight.digest_for(&program),
+        support::contract_preimage::digest(
+            &program,
+            EqualityMode::SameAs,
+            ValidationLimits::standard().with_rules(8),
+            5,
+        ),
         CONTRACT_SAME_AS_TIGHT_LAW5,
+    );
+    assert_frozen(
+        "contract-standard-law6",
+        standard.digest_for(&program),
+        CONTRACT_STANDARD_LAW6,
+    );
+    assert_frozen(
+        "contract-same-as-tight-law6",
+        tight.digest_for(&program),
+        CONTRACT_SAME_AS_TIGHT_LAW6,
     );
 }
 

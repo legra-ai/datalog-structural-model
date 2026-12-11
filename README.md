@@ -317,16 +317,56 @@ inputs `[1, 1, 2]`, counting minimum occurrences retains both copies in the
 or maximum capabilities does not admit these operations. Evaluators own the
 comparison, distinct-value identity, and undefined-input rules, as for the
 existing extrema operations. The model does not evaluate these counts or
-establish empty-group behavior. Existing operation tags and digests remain
-unchanged; exhaustive aggregate matches must handle the appended variants.
+establish empty-group behavior. Exact operator tags remain unchanged; exhaustive
+aggregate matches must handle the appended variants.
 
-Migration is explicit: the former `Count` operation becomes `CountDistinct`;
-`Sum`, `Min`, `Max`, and `Avg` become their `All` variants. Unqualified JSON
-operator names are rejected. Existing Postcard tags and program digest
-meanings remain unchanged; new multiplicities use new tags. Update source
-constructors, exhaustive evaluator matches, and JSON documents before adopting
-this model version. Support for `COUNT(*)`, tuple-valued counts and empty groups
-remains outside this aggregate input-variable contract.
+### Typed aggregate computations
+
+`AggregateBinding::computation` records each result computation within its
+shared `AggregateBody` grouping scope.
+`AggregateComputation::Fold` owns an exact unary operation and one `BindExpr`.
+`AggregateComputation::Keyed` owns an exact paired operation, a value expression
+and a key expression. Both operands are evaluated within the inner scope and
+remain inside the aggregate: hoisting a fallible payload into `BIND` can remove
+a row before key selection and change the result.
+
+`KeyedAggregateFunction` selects `MinArgMin`, `MaxArgMin`, `MinArgMax` or
+`MaxArgMax`; `KeyedAggregator` records each function with `All` or `Distinct`
+input multiplicity. Key selection happens first; value selection considers its
+ties. Distinctness applies to evaluated value/key pairs under the evaluator's
+identity contract. The evaluator owns ordering, undefined results and encoding.
+Declaring ordinary minima, maxima or their counts does not admit paired
+selection: it requires the exact `DatalogFeature::KeyedAggregate` capability.
+Every nested operand operation also requires its own capability.
+
+```rust
+use datalog_structural_model::{
+    AggregateComputation, BindExpr, KeyedAggregator, Term, VariableSymbol,
+};
+let select = AggregateComputation::Keyed {
+    aggregator: KeyedAggregator::MinArgMaxAll,
+    value: BindExpr::Term(Term::Variable(VariableSymbol::new("name"))),
+    key: BindExpr::Term(Term::Variable(VariableSymbol::new("score"))),
+};
+assert_eq!(select.variables().len(), 2);
+```
+
+Operand variables must be bound within the aggregate. Group keys and result
+freshness retain their scope rules. Validation, checked JSON/Postcard decoding,
+feature discovery, structural limits and conservative clock analysis inspect
+all operands. Aggregation remains unavailable in `SameAs` mode. Scalar-fold
+source analysis agrees with an explicit inner binding; paired analysis retains
+both operand origins. These checks use the existing conservative law-5 graph,
+without claiming that their runtime computations are equivalent.
+
+This is a breaking source/transport shape change: update aggregate constructors
+and serialized documents; there is no compatibility reader. The changed
+canonical encoding uses `program-digest/v4`, with separate unary/paired
+computation identities. All program digests and derived contract digests change.
+Ground-term identities, nonaggregate transport bytes and exact unary operator
+tags retain their meanings. This model defines representation and validation, not execution of
+folds or paired selection. Row and tuple counts, processing modes and grouping policies are explicit
+computation contracts. Multiple result bindings retain the same authored group context.
 
 ## Termination: weak acyclicity
 
@@ -353,16 +393,16 @@ inner bodies retain their independent scope. Law 4 corrects certificates that
 previously lost sources occurring after a binding. Recompute cached contracts;
 program digests are unchanged and contract digests include the new law.
 
-Law 5 also carries clock dependence through existential witnesses: a witness
-has special control edges when any frontier variable is clock-derived, even
+Law 6 carries volatile value dependence through existential witnesses: a witness
+has special control edges when any frontier variable is volatile-derived, even
 when that variable occurs in a different head atom. The equivalent explicit
 Skolem construction and existential head must both reject the recursive case.
 A fixed frontier still has a finite witness set.
 
-Clock-derived head values need control edges even when the expression has no
+Volatile-derived head values need control edges even when the expression has no
 variable inputs. `NOW()` is stable within one firing, but different firings may
 observe different instants. Such values receive special edges from every positive
-body slot of the rule, including atoms after the binding. Clock dependence survives
+body slot of the rule, including atoms after the binding. Volatile dependence survives
 nested expressions, binding aliases and aggregate exports. Constant assignments
 remain finite and do not acquire these control edges.
 
@@ -371,7 +411,8 @@ component. The certificate reports `skolem_depth()`, the most special edges on
 any path. A violation carries the first cyclic `SpecialEdge` in canonical
 order, its sorted component, and the stable code `not-weakly-acyclic`. The
 criterion is a versioned `#[non_exhaustive]` `TerminationCriterion`
-(`WeaklyAcyclic`, `label()` `weakly-acyclic`, `law_version()` 5). It is
+(`WeaklyAcyclic`, `label()` `weakly-acyclic`); its `law_version()` getter
+reports the current evidence law. It is
 sufficient, not necessary: a violation is not a proof of divergence.
 
 `check_weak_acyclicity()` uses default term identity. The explicit
@@ -421,7 +462,7 @@ from a Serde encoding, so JSON, Postcard and in-memory construction of the same
 program give the same digest.
 
 The preimage starts with the versioned domain tag
-`datalog-structural-model/program-digest/v1`, then writes fields in a fixed
+`datalog-structural-model/program-digest/v4`, then writes fields in a fixed
 order. Every text field and every sequence is prefixed with its length as a
 `u64` little-endian value, and every enum variant writes its own tag byte. As a
 result:
@@ -764,7 +805,7 @@ datatypes, lexical validation, timezone treatment and result encoding under its
 [constructor contract](https://www.w3.org/TR/sparql11-query/#FunctionMapping).
 Casting reads no clock and inserts no implicit timezone. Nested clock operands
 still remain visible to conservative analysis. Together with the numeric,
-string and Boolean casts, this completes representation of the seven primitive
+string and Boolean casts, this completes representation of the seven
 constructor targets in the SPARQL 1.1 table; it does not certify their execution.
 
 ### Integer division, remainder and unary plus
@@ -776,3 +817,324 @@ remainder and unary plus retain their distinct arithmetic contracts. Ordinary
 supported datatypes, precision, special values, undefined results and encoding
 under the [arithmetic operator contracts](https://www.w3.org/TR/xpath-functions-31/#op.numeric).
 Operands retain nested scalar context; validation does not execute arithmetic.
+
+## Explicit aggregate contracts
+
+Every `AggregateBody` selects one `grouping` and an ordered `bindings` list.
+Each `AggregateBinding` selects its own `mode`. `Stable` requests a
+repeatable input order under the evaluator's ordering contract; `Relaxed` uses
+producer order. Providers may stream or spill. The model neither stores groups
+nor selects a sorting or numeric algorithm.
+
+`AggregateGrouping::Global` explicitly selects `EmptyGroupPolicy::Omit` or
+`Emit`. Emit computes once over an empty global group; the function owns its
+empty-input result. `AggregateGrouping::Keys` requires nonempty `GroupKeys` and
+produces only observed key groups. The borrowed `group_by()` getter exposes
+those keys. Source adapters resolve their language's defaults before construction.
+Missing fields and the former `group_by` field are rejected.
+
+Ordinary folds include population/sample standard deviation (`StdDevPop` and
+`StdDevSamp`), population/sample variance (`VarPop` and `VarSamp`), and the modal
+value (`Mode`), each with All/Distinct multiplicity. Mode chooses the minimum
+value under the evaluator's ordering when frequencies tie. Numeric domains,
+precision, undefined values and insufficient-input results belong to the evaluator.
+
+`AggregateComputation::Percentile` carries a Continuous/Discrete exact operation,
+a scalar input, and a checked `Percentile`. Its canonical decimal is `0`, `1`,
+or `0.fraction` ending in a nonzero digit. Arbitrary authored precision is retained;
+JSON numbers and noncanonical spellings are rejected. This is a value descriptor,
+not an XSD lexical parser. Interpolation and discrete-rank conventions belong to
+the selected evaluator.
+
+`CountRows` counts complete logical inner bindings. `CountTuple` counts evaluated
+expression tuples with at least two operands; scalar count remains a Fold.
+Distinctness applies to complete bindings or complete evaluated tuples,
+respectively. Tuple operands remain in their aggregate context; the evaluator
+owns their definedness and must not turn a component into an earlier body filter.
+
+Every aggregate context, even one with no result bindings, requires the
+`AggregateGroups` capability. Profiles also require exact per-binding
+processing-mode, function, percentile and count-arity
+capabilities. Emitting an empty global group requires `EmptyGlobalGroup` support.
+Constructors and JSON/Postcard decoding enforce nonempty keys, tuple arity and
+exact percentile parameters. Aggregation remains stratified and unavailable under
+SameAs equality. These descriptors provide no aggregate execution or consumer
+support claim.
+
+The ordered result-binding sequence and grouping metadata use
+`program-digest/v4`. Recompute all program identities and derived contract
+identities. Ground identities and existing exact operation tags remain unchanged.
+
+## Shared aggregate groups
+
+`AggregateBody` contains `bindings: Vec<AggregateBinding>`, `grouping` and one
+shared `inner_body`. Each binding owns `result_var`, `computation` and `mode`.
+All bindings read the inner scope independently; a result from one binding does
+not become an input to another. Targets are distinct and fresh against outer
+bindings, prior aggregate exports and grouping keys. Only keys and targets leave
+the inner scope.
+
+An empty bindings list projects the observed grouping keys without computing a
+dummy count. A global group projects an empty tuple; `Omit` and `Emit` still
+select whether an empty global input produces a group. With results present,
+`Emit` evaluates every binding over that empty group under its value contract.
+Modes belong to individual bindings, so one group may request both Stable and
+Relaxed results while retaining one shared row context. Providers own execution,
+ordering, numeric behavior and undefined-result handling.
+
+The former body-level `result_var`, `computation` and `mode` fields are rejected;
+there is one representation for zero, one or many results. Canonical program
+identities use `program-digest/v4`: the ordered binding sequence (each target,
+computation and mode), then grouping and the shared inner body. Recompute program
+and derived validation-contract identities. Historical golden fixtures remain
+frozen; new fixtures record the v4 encoding. No runtime support is implied.
+
+
+### Per-call value generators
+
+`BindExpr::Rand`, `Uuid`, `StrUuid`, and `FreshBNode` represent the nullary
+[SPARQL function forms](https://www.w3.org/TR/sparql11-query/#func-rand).
+`FreshBNode` selects zero-argument `BNODE()`; the existing `BNode` keeps its
+operand. Each form requires its exact `BindingKind` capability. Runtime adapters
+own random sources, fresh UUID/blank-node allocation, scope and term encoding.
+The model performs no generation and establishes no executor support.
+
+Law 6 conservatively treats generated head values like per-firing clock values:
+no finite range is assumed, and every positive body slot supplies an invocation
+control edge. Dependence survives nested scalar contexts, aliases, aggregate
+results/group keys, and existential frontiers. An unused generated value does
+not invent a copied head value. Rejection is a sufficient-criterion failure,
+not proof that every execution diverges. Lazy expression contexts stay authored.
+
+Certificates and violations require law 6 and reject law-5 evidence. Contract
+digests change because the law is an explicit input; historical law vectors stay
+frozen. Existing program/ground preimages and operation tags are unchanged.
+
+## Mathematical scalar expressions
+
+The IR declares 30 additional operations with exact `BindingKind` capabilities:
+
+- Unary: `Sqrt`, `Cbrt`, `Log`, `Log10`, `Log2`, `Exp`, `Exp10`, `Exp2`,
+  `Sin`, `Cos`, `Asin`, `Acos`, `Tan`, `Atan`, `Sinh`, `Cosh`, `Tanh`,
+  `Asinh`, `Acosh`, `Atanh`, `Erf`, `Erfc`, `Gamma`, and `Lgamma`.
+- Binary: `Pow(base, exponent)`, `Hypot(left, right)`, and
+  `Atan2(vertical, horizontal)`.
+- Constant: `Pi`.
+- Variadic scalar extrema: `MinFn` and `MaxFn`. These inspect expression
+  operands; aggregate `Min`/`Max` fold relation groups instead.
+
+Fixed operand counts are part of the Rust and Serde shapes. Empty scalar-extrema
+lists remain authored expressions whose undefined-result behavior belongs to the
+selected evaluator. Nested operands retain their variable scope, precise feature
+requirements and surrounding lazy/Boolean context. Recursive numeric invention
+and nested per-call generators remain subject to the existing termination law;
+`Pi` is a fixed mathematical constant, not a volatile generator.
+
+This crate does not perform numeric evaluation. The consumer owns numeric domains,
+precision, promotion, ordering, domain errors and result encoding. Existing
+arithmetic support does not imply support for these operations. Consumers must
+update exhaustive matches or reject their exact capabilities. Existing expression
+and capability tags and existing program identities are preserved; new operations
+append tags 57 through 86.
+
+
+## Temporal accessors
+
+`Years`, `Months` and `Days` select duration components independently of the
+calendar `Year`, `Month` and `Day` operations. `DurationMonths` and
+`DurationSeconds` select the two total components of a duration value.
+`TimeOnTimeline` uses decimal seconds from the calendar timeline origin,
+and `DayOfWeek` selects the local ISO weekday (Monday 1 through Sunday 7).
+These unary expressions neither read a clock nor choose a timezone. Their
+selected evaluator owns admissible datatypes, the timeline mapping, timezone
+uncertainty, exact arithmetic and undefined results. All operand variables and
+features remain visible in nested Boolean, conditional and aggregate contexts.
+Structural representation does not provide temporal execution support.
+
+
+## Explicit timezone adjustment
+
+`BindExpr::ToTimezone(TimezoneAdjustment)` retains a required temporal-value
+expression and an optional target-timezone expression. `TimezoneAdjustment::new`
+constructs the operands; `value()` and `timezone()` borrow them. No target means
+remove the timezone while preserving the local value. A present target attaches
+an offset to an unzoned value or adjusts a zoned value under the selected temporal
+contract. Date-time adjustment preserves the instant; other datatypes have their
+own adjustment rules. An undefined target stays an undefined result; it does not
+become offset removal. Both operands stay inside the scalar expression context.
+
+Source adapters with an implicit timezone must supply it explicitly; this model
+does not select a host timezone. Evaluators own datatype support, target-offset
+validation, precision, encoding and undefined-result behavior. Representation
+does not provide temporal execution or datatype parsing.
+
+
+## Numeric term predicates
+
+`BuiltinFilter::IsInteger` selects integer-family literal datatypes, while
+`IsDecimal` selects the exact `xsd:decimal` datatype. These are separate from
+`IsNumeric`, numeric value equality and datatype conversion; each requires its
+own exact `FilterKind` capability. The predicates support both term operands
+and nested scalar operands inside `BindExpr::Boolean`. Operand scope, nested
+requirements and structural limits remain visible without hoisting evaluation
+out of Boolean, conditional or coalescing contexts.
+
+The evaluator owns RDF term classification, supported datatype families and
+undefined-result behavior. This structural model neither parses constant
+payloads nor implements these predicates in a reasoner.
+
+
+## Expression definedness
+
+`BuiltinFilter::Bound` observes one operand result. Any defined value produces
+true, including false, zero and values without an effective Boolean value. An
+undefined expression result produces false. The operation retains the operand
+inside its current expression context; it neither coerces the operand to a
+Boolean nor interprets constant payloads. Operational failures must propagate
+rather than being converted to false.
+
+Use term operands for body predicates and `BuiltinFilter<BindExpr>` inside
+`BindExpr::Boolean` for arbitrary scalar operands. `FilterKind::Bound` is an
+exact capability independent of term classification. Static rule safety is
+unchanged: every referenced variable must have a source in its rule scope,
+even underneath definedness. Query adapters with possibly unbound variables
+must resolve their query-binding semantics before constructing this rule IR.
+The selected evaluator owns value/undefined results and execution support.
+
+## Explicit IRI bases
+
+`BindExpr::IriWithBase(value, base)` retains two independent expressions, in
+value-then-base order. `BindingKind::IriWithBase` is an exact capability; unary
+`Iri(value)` support does not admit it. The unary form uses the selected
+evaluator's context. Source adapters must retain an explicit base as an operand
+rather than concatenate strings or hoist its evaluation out of lazy expressions.
+
+The evaluator owns admissible source/base terms, absolute-base validation, IRI
+reference resolution, result encoding, and undefined results. The model does not
+resolve references or choose a default base. It does not prescribe eager
+evaluation of both operands or base handling when the value is already absolute.
+Static scope, structural limits, capability discovery, invocation controls and
+identity conservatively traverse both operands, including a fallible base.
+Operand order and base value participate in the canonical program digest.
+
+## General term strings and URI escaping
+
+`BindExpr::TermString(value)` requests a string representation of an arbitrary
+RDF term, including a blank node. It is distinct from `Str` lexical extraction
+and `CastString` datatype conversion. The selected evaluator owns term
+classification, string formatting, blank-node scope and result encoding; the
+model's `Term::Display` is not the implementation or a serialization guarantee.
+
+`IriToUri(value)` records [XPath IRI-to-URI conversion](https://www.w3.org/TR/xpath-functions-31/#func-iri-to-uri).
+It preserves URI delimiters and percent signs while percent-encoding non-ASCII
+and characters invalid in URI/IRI strings. It does not establish IRI validity.
+`EscapeHtmlUri(value)` records [XPath HTML URI escaping](https://www.w3.org/TR/xpath-functions-31/#func-escape-html-uri),
+which preserves printable ASCII, including spaces, and escapes other characters
+as UTF-8 octets. This operation is distinct from HTML entity escaping.
+`EncodeForUri` remains component encoding, which also escapes URI delimiters.
+For example, these three operations treat spaces and delimiters differently;
+an adapter must preserve the selected operation rather than replace it with
+another encoding policy.
+
+Each conversion has its own `BindingKind` capability. Support for existing
+string operations does not admit these operations. Scope, structural limits,
+invocation controls and identity retain the nested operand. Undefined operands
+remain inside enclosing expression contexts; they are not implicitly converted
+to the XPath empty sequence or an empty string. Evaluators own source literal
+metadata, typed result encoding and error handling. This crate implements no
+term stringifier, parser, percent-encoding algorithm or expression evaluation.
+
+## Datatype cast targets
+
+Every unary datatype cast records an exact target and retains its operand in
+place. Each needs its own `BindingKind`; support for one cast does not admit
+another. These targets follow the [XSD datatype vocabulary](https://www.w3.org/TR/xmlschema11-2/#built-in-datatypes)
+and the selected evaluator's [casting contract](https://www.w3.org/TR/xpath-functions-31/#casting).
+
+| Target | Binding expression |
+| --- | --- |
+| `xsd:integer` | `CastInteger(value)` |
+| `xsd:decimal` | `CastDecimal(value)` |
+| `xsd:double` | `CastDouble(value)` |
+| `xsd:float` | `CastFloat(value)` |
+| `xsd:string` | `CastString(value)` |
+| `xsd:boolean` | `CastBoolean(value)` |
+| `xsd:dateTime` | `CastDateTime(value)` |
+| `xsd:anyURI` | `CastAnyUri(value)` |
+| `xsd:date` | `CastDate(value)` |
+| `xsd:dateTimeStamp` | `CastDateTimeStamp(value)` |
+| `xsd:dayTimeDuration` | `CastDayTimeDuration(value)` |
+| `xsd:duration` | `CastDuration(value)` |
+| `xsd:gDay` | `CastGDay(value)` |
+| `xsd:gMonth` | `CastGMonth(value)` |
+| `xsd:gMonthDay` | `CastGMonthDay(value)` |
+| `xsd:gYear` | `CastGYear(value)` |
+| `xsd:gYearMonth` | `CastGYearMonth(value)` |
+| `xsd:time` | `CastTime(value)` |
+| `xsd:yearMonthDuration` | `CastYearMonthDuration(value)` |
+
+`CastAnyUri` selects a literal datatype, distinct from RDF IRI construction or
+URI character escaping. Date/time and duration targets remain distinct even
+when their admitted source types overlap. `dateTimeStamp` has a timezone-required
+value domain; the selected evaluator applies its source-to-target conversion rules.
+
+The evaluator owns admissible source-target pairs, lexical validation, numeric
+precision/range and special values, calendar/duration/timezone semantics, result
+encoding and undefined results. The model chooses neither machine integer width
+nor a decimal implementation. Cast nodes read no clock and insert no implicit
+timezone; explicit nested clock or generator operands retain their controls.
+Undefined results remain within enclosing scalar contexts. This crate records
+operations without implementing parsers, conversion algorithms or value membership.
+
+### Geographic distance expression
+
+`BindExpr::GeoDistance(GeographicDistance::new(latitude_a, longitude_a,
+latitude_b, longitude_b))` records two latitude/longitude pairs in decimal
+degrees and a great-circle distance in metres using the Haversine formula.
+`BindingKind::GeoDistance` is a separate exact capability; numeric or
+trigonometric capabilities alone do not admit this expression. Every coordinate
+remains an independent scalar operand for scope, validation, nested requirements,
+invocation controls, and canonical structural identity. Operand roles and order
+are retained even though a selected value-level distance function may be symmetric.
+
+The evaluator selects the Earth radius, supported numeric types, coordinate
+range checks, precision, result datatype and encoding, and undefined-result
+policy. The structural model preserves opaque and fallible operands inside lazy
+contexts; it performs no coordinate parsing or geographic calculation. Exhaustive
+`BindExpr` and `BindingKind` matches must add this variant before adoption.
+
+### Temporal component construction
+
+`BindExpr::ConstructTemporal(TemporalConstructor::...)` records calendar or
+duration construction from named scalar component expressions, separately from
+unary `Cast...` conversions. Each target requires its own
+`BindingKind::Construct...` capability; support for a cast or a different target
+does not admit it.
+
+| Constructor | Required components | Optional component |
+| --- | --- | --- |
+| `Duration` | `years`, `months`, `days`, `hours`, `minutes`, `seconds` | none |
+| `YearMonthDuration` | `years`, `months` | none |
+| `DayTimeDuration` | `days`, `hours`, `minutes`, `seconds` | none |
+| `DateTime` | `year`, `month`, `day`, `hour`, `minute`, `second` | `offset` |
+| `DateTimeStamp` | `year`, `month`, `day`, `hour`, `minute`, `second`, `offset` | none |
+| `Time` | `hour`, `minute`, `second` | `offset` |
+| `Date` | `year`, `month`, `day` | `offset` |
+| `GDay` | `day` | `offset` |
+| `GMonth` | `month` | `offset` |
+| `GMonthDay` | `month`, `day` | `offset` |
+| `GYearMonth` | `year`, `month` | `offset` |
+| `GYear` | `year` | `offset` |
+
+An omitted calendar offset (`None`) represents an unzoned local value, with no
+implicit timezone lookup. `DateTimeStamp` requires a non-null offset expression.
+A present expression that evaluates to undefined differs from omission and stays
+inside its enclosing lazy expression. All required components, and any present
+offset, participate in scope, exact capability discovery, limits, invocation
+controls and ordered structural identity.
+
+Evaluators own component/offset value types and ranges, calendar validity,
+normalization, duration sign rules, precision, result datatype/encoding and
+undefined or operational-error handling. This model neither parses components
+nor computes temporal values. Exhaustive `BindExpr`, `BindingKind` and
+`TemporalConstructor` matches must handle the new contracts before adoption.

@@ -152,19 +152,19 @@ fn independent_conditional_digest_vectors_preserve_condition_and_branch_order() 
             "condition",
             "alpha",
             "beta",
-            "fbc1a5510ced0972304a8259f974a385bf4a11ea69df27d5fb881acd163ce856",
+            "e75eb1c3553b24e1c3cf8232ff080c44777419baa9e0e13a49f47c8afa91be0c",
         ),
         (
             "condition",
             "beta",
             "alpha",
-            "c576e87dd3d637703393e59fa24f6da3ac815b9316f31b885fb7a9ae11657e14",
+            "67f031635120246a2ddae013379f362d0423cfd13351dbf44b1e852da83d96ed",
         ),
         (
             "other",
             "alpha",
             "beta",
-            "f334df9f0eee446732c11ee5d142528a77ad5e23c350015647948f50e8e7d268",
+            "980a2e1fd9912e418189cc17e66b0d5e96b771d977b5e292afedd45518501e18",
         ),
     ];
     for (condition, yes, no, expected) in cases {

@@ -151,10 +151,19 @@ fn skolem_in_aggregate_inner_body_is_rejected() {
         rules: vec![Rule::new(
             atom("total", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(AggregateBody {
-                result_var: VariableSymbol::new("total"),
-                aggregator: Aggregator::SumAll,
-                input_var: VariableSymbol::new("dept"),
-                group_by: vec![VariableSymbol::new("dept")],
+                bindings: vec![crate::AggregateBinding {
+                    result_var: VariableSymbol::new("total"),
+                    computation: crate::AggregateComputation::Fold {
+                        aggregator: Aggregator::SumAll,
+                        input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new(
+                            "dept",
+                        ))),
+                    },
+                    mode: crate::AggregateMode::Stable,
+                }],
+                grouping: crate::AggregateGrouping::Keys(
+                    crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
+                ),
                 inner_body: vec![Literal::Positive(inner)],
             })],
         )],

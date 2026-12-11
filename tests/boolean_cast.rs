@@ -1,3 +1,5 @@
+// Program digest vectors below use the declared program-digest/v4 domain.
+// Operation tags are checked independently; historical v3 vectors remain in Git.
 //! Boolean casts retain scalar context and an exact capability distinct from predicates.
 use datalog_structural_model::{
     Atom, BindExpr, BindingKind, DatalogCapabilities, DatalogFeature, DatalogProfile, EqualityMode,
@@ -115,11 +117,11 @@ fn appended_boolean_cast_tag_and_independent_digest_vectors_are_frozen() {
     for (expression, expected) in [
         (
             CAST_BOOLEAN,
-            "31bc89b3d2e38b6f75021fc3063169ed8d7affa17b69d0f48bca91a2b9fab7b1",
+            "e2e87d4da817eb1ee64480538c78dcc91cba0cbf8eab476adbed5722d0315fce",
         ),
         (
             COALESCE,
-            "34c481d5f129620e24bad8abd4d290a8738f81f6c45964a77ad1fccd61564f82",
+            "fe43a08211c3b275c73824708d35f32a1351dfa54724852542bb16de8b667800",
         ),
     ] {
         assert_eq!(program(expression, false).digest().to_string(), expected);
@@ -131,7 +133,7 @@ fn existing_language_operation_keeps_its_identity() {
     let expression = r#"{"Lang":{"Term":{"Variable":"x"}}}"#;
     assert_eq!(
         program(expression, false).digest().to_string(),
-        "f38f27a6bc3541e2b3ebe856ca8a2556d1a8bb876928d5aab696b61baa3ccdc0"
+        "760750082892873d8c17f4500cee4b4bfacac20ce53545290bcc4829556e99e9"
     );
     assert_eq!(postcard::to_allocvec(&BindExpr::Now).unwrap(), [38]);
 }
