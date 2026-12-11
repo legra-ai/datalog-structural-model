@@ -570,8 +570,9 @@ fn condition_guard(
 ```
 
 The adapter supplies its actual Boolean true/false terms; this model does not
-interpret constant payloads. The target must be fresh, and every condition
-variable must satisfy ordinary binding safety. An undefined condition remains
+interpret constant payloads. The target must be fresh. Insert materialization after any derived `BIND`
+outputs or aggregate exports referenced by the condition; positive body atoms
+remain visible throughout their scope. An undefined condition remains
 undefined. Boolean datatype casting is a different operation.
 
 For compound conditions, keep every fallible scalar inside its complete

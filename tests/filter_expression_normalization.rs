@@ -171,3 +171,35 @@ fn materializing_a_condition_does_not_hide_clock_invention() {
     assert!(p.check_weak_acyclicity().is_err());
     verify(&program(BindExpr::Now, "guard"));
 }
+
+#[test]
+fn condition_materialization_follows_its_derived_binding_dependencies() {
+    let expression = BindExpr::Boolean(Box::new(BuiltinFilter::SameTerm(
+        BindExpr::Term(var("derived")),
+        BindExpr::Term(encoded(true)),
+    )));
+    let producer = Literal::Bind {
+        var: VariableSymbol::new("derived"),
+        expr: BindExpr::Term(var("x")),
+    };
+    let mut p = program(expression, "guard");
+    let mut original = p.clone();
+    original.rules[0].body = vec![
+        original.rules[0].body[0].clone(),
+        Literal::Filter(BuiltinFilter::SameTerm(var("derived"), encoded(true))),
+        producer.clone(),
+    ];
+    // A body filter can refer to a later derived binding in the same scope.
+    verify(&original);
+    p.rules[0].body.push(producer.clone());
+    // Its replacement BIND must instead follow that binding's producer.
+    assert!(matches!(
+        p.validate(),
+        Err(ProgramValidationError::UnsafeBind { .. })
+    ));
+    assert!(serde_json::from_str::<Program>(&serde_json::to_string(&p).unwrap()).is_err());
+    assert!(postcard::from_bytes::<Program>(&postcard::to_allocvec(&p).unwrap()).is_err());
+    p.rules[0].body.pop().unwrap();
+    p.rules[0].body.insert(1, producer);
+    verify(&p);
+}
