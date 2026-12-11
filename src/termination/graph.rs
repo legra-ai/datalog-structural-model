@@ -96,11 +96,11 @@ impl PositionGraph {
                 let mut existential = false;
                 term.visit_variables(&mut |variable| {
                     existential |= head.head.is_existential(variable);
-                    if let Some(kind) = sources.clock_invention(variable) {
-                        // A clock may produce a fresh value at each firing,
+                    if let Some(kind) = sources.volatile_invention(variable) {
+                        // A volatile call may generate a new value at each firing,
                         // even without data arguments. Every positive body
                         // atom controls whether this firing occurs.
-                        self.add_clock_control_edges(
+                        self.add_volatile_control_edges(
                             head.rule,
                             &to,
                             sources,
@@ -114,9 +114,9 @@ impl PositionGraph {
                 if existential {
                     if head
                         .frontier()
-                        .any(|variable| sources.clock_invention(&variable).is_some())
+                        .any(|variable| sources.volatile_invention(&variable).is_some())
                     {
-                        self.add_clock_control_edges(
+                        self.add_volatile_control_edges(
                             head.rule,
                             &to,
                             sources,
@@ -133,9 +133,9 @@ impl PositionGraph {
         }
     }
 
-    /// A clock-derived value has no finite range even without data arguments.
+    /// No finite range is assumed for volatile outputs, even without data arguments.
     /// Every positive body slot controls whether this rule firing occurs.
-    fn add_clock_control_edges(
+    fn add_volatile_control_edges(
         &mut self,
         rule: RuleIndex,
         to: &ArgumentPosition,
@@ -287,7 +287,7 @@ impl Program {
     /// variable copied directly from a body slot adds an ordinary edge; a
     /// head value built by a Skolem term, a triple term, a `BIND` or an
     /// aggregate adds a special edge from each body slot feeding it. A
-    /// clock-dependent value also receives special edges from every positive
+    /// volatile-dependent value also receives special edges from every positive
     /// body slot controlling its firing, including later body atoms. A head
     /// slot holding an existential variable is treated like a Skolem term over
     /// the frontier: a special edge arrives from every body slot binding a

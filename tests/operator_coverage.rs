@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 53] {
+fn binding_cases() -> [BindExpr; 57] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -98,6 +98,10 @@ fn binding_cases() -> [BindExpr; 53] {
         BindExpr::IntegerDiv(expr(), expr()),
         BindExpr::Mod(expr(), expr()),
         BindExpr::Pos(expr()),
+        BindExpr::Rand,
+        BindExpr::Uuid,
+        BindExpr::StrUuid,
+        BindExpr::FreshBNode,
     ]
 }
 fn filter_cases() -> [BuiltinFilter; 19] {

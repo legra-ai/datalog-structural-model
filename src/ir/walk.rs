@@ -206,7 +206,7 @@ impl BindExpr {
             Self::Tz(a0) => {
                 a0.walk(visitor);
             }
-            Self::Now => {}
+            Self::Now | Self::Rand | Self::Uuid | Self::StrUuid | Self::FreshBNode => {}
             Self::Lang(a0) => {
                 a0.walk(visitor);
             }
