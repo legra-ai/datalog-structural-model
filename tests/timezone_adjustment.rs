@@ -278,3 +278,38 @@ fn unused_adjustment_generators_do_not_taint_copied_head_values() {
         }
     }
 }
+
+#[test]
+fn independent_optional_target_and_nested_digest_vectors_are_frozen() {
+    for line in include_str!("golden/timezone_programs.txt").lines() {
+        let (label, expected) = line.split_once(' ').expect("named digest vector");
+        let (nested, name) = match label.strip_prefix("Coalesce-") {
+            Some(name) => (true, name),
+            None => (false, label),
+        };
+        let undefined = r#"{"Coalesce":[]}"#;
+        let (value, target) = match name {
+            "remove" => (X, None),
+            "adjust" => (X, Some(Y)),
+            "reverse" => (Y, Some(X)),
+            "attach" => (FIXED, Some(Y)),
+            "undefined-target" => (X, Some(undefined)),
+            "undefined-value" => (undefined, Some(Y)),
+            "fixed-removal" => (FIXED, None),
+            _ => panic!("unknown vector {name}"),
+        };
+        let mut expr = expression(value, target);
+        if nested {
+            expr = BindExpr::Coalesce(vec![
+                expr,
+                BindExpr::Term(Term::Constant(ConstantSymbol::new("fallback"))),
+            ]);
+        }
+        let mut p = program(expr, false);
+        let RuleHead::Atom(head) = &mut p.rules[0].head else {
+            panic!("atomic head")
+        };
+        head.terms.pop();
+        assert_eq!(p.digest().to_string(), expected, "{label}");
+    }
+}
