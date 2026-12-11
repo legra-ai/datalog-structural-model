@@ -200,3 +200,42 @@ fn existing_numeric_test_is_the_positive_control() {
     verify(&program(expr("IsNumeric", X), false));
     assert_eq!(postcard::to_allocvec(&FilterKind::IsNumeric).unwrap(), [13]);
 }
+
+#[test]
+fn independent_term_and_scalar_predicate_identities_are_frozen() {
+    for line in include_str!("golden/numeric_predicate_programs.txt").lines() {
+        let (label, expected) = line.split_once(' ').expect("named predicate vector");
+        let (name, style) = label.split_once('-').unwrap();
+        let scalar = match style {
+            "Div" => expr(name, &format!(r#"{{"Div":[{X},{Y}]}}"#)),
+            "Not" => {
+                let BindExpr::Boolean(inner) = expr(name, X) else {
+                    panic!("Boolean")
+                };
+                BindExpr::Boolean(Box::new(BuiltinFilter::Not(inner)))
+            }
+            "Coalesce" => BindExpr::Coalesce(vec![
+                expr(name, X),
+                BindExpr::Term(Term::Constant(ConstantSymbol::new("fallback"))),
+            ]),
+            "Direct" | "Body" => expr(name, X),
+            _ => panic!("unknown vector {style}"),
+        };
+        let mut p = program(scalar, false);
+        if style == "Body" {
+            p.rules[0].body[1] = Literal::Filter(
+                serde_json::from_str(&format!(r#"{{"{name}":{{"Variable":"x"}}}}"#)).unwrap(),
+            );
+            p.rules[0].head = RuleHead::Atom(Atom {
+                predicate: PredicateSymbol::new("output"),
+                terms: vec![Term::Variable(VariableSymbol::new("x"))],
+            });
+        } else {
+            let RuleHead::Atom(head) = &mut p.rules[0].head else {
+                panic!("atomic head")
+            };
+            head.terms.pop();
+        }
+        assert_eq!(p.digest().to_string(), expected, "{label}");
+    }
+}
