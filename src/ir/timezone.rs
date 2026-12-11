@@ -4,9 +4,10 @@ use super::BindExpr;
 /// A temporal value and an optional target-timezone expression.
 ///
 /// No target means remove the offset while preserving the local value. A
-/// present target is evaluated as a timezone: attach it to an unzoned value,
-/// or adjust a zoned value while preserving its instant. A present expression
-/// that is undefined is not an instruction to remove the offset.
+/// present target attaches an offset to an unzoned value or adjusts a zoned
+/// value under the selected temporal contract. Adjustment of a date-time instant
+/// preserves that instant; other temporal datatypes have their own adjustment
+/// rules. An undefined target expression is not an instruction to remove the offset.
 ///
 /// Source adapters whose omitted argument uses an implicit timezone must supply
 /// that timezone explicitly. This model never reads process or session timezone

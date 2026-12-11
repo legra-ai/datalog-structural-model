@@ -714,8 +714,9 @@ Structural representation does not provide temporal execution support.
 expression and an optional target-timezone expression. `TimezoneAdjustment::new`
 constructs the operands; `value()` and `timezone()` borrow them. No target means
 remove the timezone while preserving the local value. A present target attaches
-an offset to an unzoned value or adjusts a zoned value without changing its
-instant. An undefined target expression stays an undefined result; it does not
+an offset to an unzoned value or adjusts a zoned value under the selected temporal
+contract. Date-time adjustment preserves the instant; other datatypes have their
+own adjustment rules. An undefined target stays an undefined result; it does not
 become offset removal. Both operands stay inside the scalar expression context.
 
 Source adapters with an implicit timezone must supply it explicitly; this model
