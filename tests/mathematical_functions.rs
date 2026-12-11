@@ -157,7 +157,22 @@ fn every_operand_participates_in_scope_and_program_identity() {
                 panic!("input")
             };
             input.terms = vec![Term::Constant(ConstantSymbol::new("fixed"))];
-            assert!(unsafe_program.validate().is_err());
+            unsafe_program.rules[0].head = RuleHead::Atom(Atom {
+                predicate: PredicateSymbol::new("output"),
+                terms: vec![Term::Constant(ConstantSymbol::new("fixed"))],
+            });
+            assert!(matches!(
+                unsafe_program.validate(),
+                Err(ProgramValidationError::UnsafeBind { .. })
+            ));
+            assert!(
+                serde_json::from_str::<Program>(&serde_json::to_string(&unsafe_program).unwrap())
+                    .is_err()
+            );
+            assert!(
+                postcard::from_bytes::<Program>(&postcard::to_allocvec(&unsafe_program).unwrap())
+                    .is_err()
+            );
         }
     }
 }
@@ -172,10 +187,57 @@ fn recursive_numeric_invention_is_not_certified() {
 
 #[test]
 fn nested_volatile_calls_remain_visible_to_termination_analysis() {
+    let fixed = r#"{"Term":{"Constant":"fixed"}}"#;
     for name in names().filter(|name| *name != "Pi") {
-        let nested = wire(name, "\"Rand\"", "\"Rand\"");
-        let p = program(serde_json::from_str(&nested).unwrap(), true);
-        assert!(p.check_weak_acyclicity().is_err(), "{name}");
+        for (left, right) in [("\"Rand\"", fixed), (fixed, "\"Rand\"")] {
+            if UNARY.contains(&name) && left == fixed {
+                continue;
+            }
+            let p = program(
+                serde_json::from_str(&wire(name, left, right)).unwrap(),
+                true,
+            );
+            assert!(
+                p.required_capabilities()
+                    .contains(&DatalogFeature::Binding(BindingKind::Rand))
+            );
+            for mode in [EqualityMode::Default, EqualityMode::SameAs] {
+                assert!(
+                    p.check_weak_acyclicity_with_equality_mode(mode).is_err(),
+                    "{name}"
+                );
+            }
+        }
+        let p = program(
+            serde_json::from_str(&wire(name, "\"Pi\"", fixed)).unwrap(),
+            true,
+        );
+        p.check_weak_acyclicity()
+            .expect("fixed mathematical operands are not volatile");
+    }
+}
+
+#[test]
+fn quoted_operands_are_visible_to_structural_limits() {
+    let quoted = r#"{"Term":{"TripleTerm":{"predicate":"quoted","terms":[{"Variable":"x"}]}}}"#;
+    for name in names().filter(|name| *name != "Pi") {
+        for (left, right) in [(quoted, Y), (X, quoted)] {
+            if UNARY.contains(&name) && left == X {
+                continue;
+            }
+            let p = program(
+                serde_json::from_str(&wire(name, left, right)).unwrap(),
+                false,
+            );
+            let profile = DatalogProfile::new(p.required_capabilities(), EqualityMode::Default)
+                .with_limits(ValidationLimits::standard().with_triple_term_nesting(0));
+            assert!(matches!(
+                p.validate_for(&profile),
+                Err(ProfileCheckError::InvalidProgram(
+                    ProgramValidationError::TripleTermNestingExceeded { .. }
+                ))
+            ));
+        }
     }
 }
 
