@@ -195,6 +195,8 @@ pub enum BindingKind {
     TimeOnTimeline,
     /// The `DayOfWeek` operation.
     DayOfWeek,
+    /// Explicit target-timezone adjustment or offset removal.
+    ToTimezone,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -293,6 +295,7 @@ impl BindingKind {
         Self::DurationSeconds,
         Self::TimeOnTimeline,
         Self::DayOfWeek,
+        Self::ToTimezone,
     ];
 }
 /// An operation represented by [`BuiltinFilter`], independent of evaluator support.

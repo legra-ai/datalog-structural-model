@@ -14,6 +14,11 @@ impl BindExpr {
 
     fn collect_variables(&self, out: &mut BTreeSet<VariableSymbol>) {
         match self {
+            Self::ToTimezone(adjustment) => {
+                for operand in adjustment.operands() {
+                    operand.collect_variables(out);
+                }
+            }
             Self::Term(term) => {
                 term.collect_variables(out);
             }

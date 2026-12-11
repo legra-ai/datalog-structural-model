@@ -17,6 +17,7 @@ mod symbol_serde;
 mod symbols;
 mod term;
 mod term_shape;
+mod timezone;
 pub(crate) mod walk;
 
 #[cfg(test)]
@@ -38,5 +39,6 @@ pub use program::Program;
 pub use rule::Rule;
 pub use symbols::{ConstantSymbol, PredicateSymbol, VariableSymbol};
 pub use term::Term;
+pub use timezone::TimezoneAdjustment;
 
 pub use structural_term::TermShapeError;

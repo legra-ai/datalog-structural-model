@@ -223,6 +223,11 @@ impl CanonicalPreimage for BindExpr {
             Self::DurationSeconds(operand) => Self::write_unary(91, operand, sink),
             Self::TimeOnTimeline(operand) => Self::write_unary(92, operand, sink),
             Self::DayOfWeek(operand) => Self::write_unary(93, operand, sink),
+            Self::ToTimezone(adjustment) => {
+                sink.tag(94);
+                adjustment.value().write_preimage(sink);
+                write_optional(adjustment.timezone(), sink);
+            }
             Self::Pi => sink.tag(84),
             Self::MinFn(parts) => {
                 sink.tag(85);

@@ -706,3 +706,19 @@ selected evaluator owns admissible datatypes, the timeline mapping, timezone
 uncertainty, exact arithmetic and undefined results. All operand variables and
 features remain visible in nested Boolean, conditional and aggregate contexts.
 Structural representation does not provide temporal execution support.
+
+
+## Explicit timezone adjustment
+
+`BindExpr::ToTimezone(TimezoneAdjustment)` retains a required temporal-value
+expression and an optional target-timezone expression. `TimezoneAdjustment::new`
+constructs the operands; `value()` and `timezone()` borrow them. No target means
+remove the timezone while preserving the local value. A present target attaches
+an offset to an unzoned value or adjusts a zoned value without changing its
+instant. An undefined target expression stays an undefined result; it does not
+become offset removal. Both operands stay inside the scalar expression context.
+
+Source adapters with an implicit timezone must supply it explicitly; this model
+does not select a host timezone. Evaluators own datatype support, target-offset
+validation, precision, encoding and undefined-result behavior. Representation
+does not provide temporal execution or datatype parsing.
