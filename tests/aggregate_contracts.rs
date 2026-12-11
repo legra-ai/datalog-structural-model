@@ -5,7 +5,7 @@ const X: &str = r#"{"Term":{"Variable":"x"}}"#;
 const Y: &str = r#"{"Term":{"Variable":"y"}}"#;
 fn body(computation: &str, mode: &str, grouping: &str) -> Result<AggregateBody, serde_json::Error> {
     serde_json::from_str(&format!(
-        r#"{{"result_var":"out","computation":{computation},"mode":"{mode}","grouping":{grouping},"inner_body":[{{"Positive":{{"predicate":"rows","terms":[{{"Variable":"x"}},{{"Variable":"y"}}]}}}}]}}"#
+        r#"{{"bindings":[{{"result_var":"out","computation":{computation},"mode":"{mode}"}}],"grouping":{grouping},"inner_body":[{{"Positive":{{"predicate":"rows","terms":[{{"Variable":"x"}},{{"Variable":"y"}}]}}}}]}}"#
     ))
 }
 fn fold(operation: &str) -> String {
@@ -113,7 +113,7 @@ fn row_and_tuple_counts_preserve_input_arity_and_scope() {
             );
             let aggregate = body(&computation, "Stable", r#"{"Global":{"empty":"Omit"}}"#).unwrap();
             assert_eq!(
-                aggregate.computation.variables(),
+                aggregate.bindings[0].computation.variables(),
                 BTreeSet::from([VariableSymbol::new("x"), VariableSymbol::new("y")])
             );
             let p = program(aggregate.clone());
@@ -208,10 +208,10 @@ struct VectorCase {
     digest: String,
 }
 #[test]
-fn independent_v3_vectors_cover_every_contract_combination() {
+fn independent_v4_vectors_cover_every_contract_combination() {
     // bounded: 192 authored conformance fixtures, not relation data.
     let cases: Vec<VectorCase> =
-        serde_json::from_str(include_str!("golden/aggregate_contracts.json")).unwrap();
+        serde_json::from_str(include_str!("golden/aggregate_contracts_v4.json")).unwrap();
     assert_eq!(cases.len(), 192);
     for case in cases {
         assert_eq!(

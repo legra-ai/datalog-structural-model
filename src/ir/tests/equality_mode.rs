@@ -59,12 +59,16 @@ fn equality_mode_sameas_rejects_aggregation() {
         rules: vec![Rule::new(
             atom("total", vec![var("dept"), var("total")]),
             vec![Literal::Aggregate(AggregateBody {
-                result_var: VariableSymbol::new("total"),
-                computation: crate::AggregateComputation::Fold {
-                    aggregator: Aggregator::SumAll,
-                    input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new("sal"))),
-                },
-                mode: crate::AggregateMode::Stable,
+                bindings: vec![crate::AggregateBinding {
+                    result_var: VariableSymbol::new("total"),
+                    computation: crate::AggregateComputation::Fold {
+                        aggregator: Aggregator::SumAll,
+                        input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new(
+                            "sal",
+                        ))),
+                    },
+                    mode: crate::AggregateMode::Stable,
+                }],
                 grouping: crate::AggregateGrouping::Keys(
                     crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
                 ),
@@ -107,14 +111,16 @@ fn equality_mode_default_permits_negation_and_aggregation() {
             Rule::new(
                 atom("b", vec![var("dept"), var("c")]),
                 vec![Literal::Aggregate(AggregateBody {
-                    result_var: VariableSymbol::new("c"),
-                    computation: crate::AggregateComputation::Fold {
-                        aggregator: Aggregator::CountDistinct,
-                        input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new(
-                            "e",
-                        ))),
-                    },
-                    mode: crate::AggregateMode::Stable,
+                    bindings: vec![crate::AggregateBinding {
+                        result_var: VariableSymbol::new("c"),
+                        computation: crate::AggregateComputation::Fold {
+                            aggregator: Aggregator::CountDistinct,
+                            input: crate::BindExpr::Term(crate::Term::Variable(
+                                VariableSymbol::new("e"),
+                            )),
+                        },
+                        mode: crate::AggregateMode::Stable,
+                    }],
                     grouping: crate::AggregateGrouping::Keys(
                         crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
                     ),
@@ -154,14 +160,16 @@ fn equality_mode_sameas_reports_first_offending_rule() {
             Rule::new(
                 atom("worse", vec![var("dept"), var("c")]),
                 vec![Literal::Aggregate(AggregateBody {
-                    result_var: VariableSymbol::new("c"),
-                    computation: crate::AggregateComputation::Fold {
-                        aggregator: Aggregator::CountDistinct,
-                        input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new(
-                            "e",
-                        ))),
-                    },
-                    mode: crate::AggregateMode::Stable,
+                    bindings: vec![crate::AggregateBinding {
+                        result_var: VariableSymbol::new("c"),
+                        computation: crate::AggregateComputation::Fold {
+                            aggregator: Aggregator::CountDistinct,
+                            input: crate::BindExpr::Term(crate::Term::Variable(
+                                VariableSymbol::new("e"),
+                            )),
+                        },
+                        mode: crate::AggregateMode::Stable,
+                    }],
                     grouping: crate::AggregateGrouping::Keys(
                         crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
                     ),

@@ -138,8 +138,10 @@ impl Literal {
             }
             Self::Aggregate(aggregate) => {
                 let mut scanner = ExpressionScanner::new(limits);
-                for operand in aggregate.computation.operands() {
-                    operand.walk(&mut scanner);
+                for binding in &aggregate.bindings {
+                    for operand in binding.computation.operands() {
+                        operand.walk(&mut scanner);
+                    }
                 }
                 if scanner.fault.is_none() {
                     return locate_in_body(&aggregate.inner_body, Some(path), limits);

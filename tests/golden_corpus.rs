@@ -69,14 +69,16 @@ fn aggregate() -> Program {
     Program::try_new(vec![Rule::new(
         atom("payroll", vec![var("dept"), var("total")]),
         vec![Literal::Aggregate(AggregateBody {
-            result_var: VariableSymbol::new("total"),
-            computation: datalog_structural_model::AggregateComputation::Fold {
-                aggregator: Aggregator::SumAll,
-                input: datalog_structural_model::BindExpr::Term(
-                    datalog_structural_model::Term::Variable(VariableSymbol::new("sal")),
-                ),
-            },
-            mode: datalog_structural_model::AggregateMode::Stable,
+            bindings: vec![datalog_structural_model::AggregateBinding {
+                result_var: VariableSymbol::new("total"),
+                computation: datalog_structural_model::AggregateComputation::Fold {
+                    aggregator: Aggregator::SumAll,
+                    input: datalog_structural_model::BindExpr::Term(
+                        datalog_structural_model::Term::Variable(VariableSymbol::new("sal")),
+                    ),
+                },
+                mode: datalog_structural_model::AggregateMode::Stable,
+            }],
             grouping: datalog_structural_model::AggregateGrouping::Keys(
                 datalog_structural_model::GroupKeys::try_new(vec![VariableSymbol::new("dept")])
                     .unwrap(),
@@ -123,7 +125,10 @@ fn golden_path(name: &str, extension: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
         .join("golden")
-        .join(format!("{name}.{extension}"))
+        .join(format!(
+            "{name}{}.{extension}",
+            if name == "aggregate" { "_v4" } else { "" }
+        ))
 }
 
 fn check_golden(name: &str, extension: &str, actual: &[u8]) {

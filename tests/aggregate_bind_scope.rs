@@ -21,14 +21,16 @@ fn atom(predicate: &str, names: &[&str]) -> Atom {
 
 fn aggregate() -> Literal {
     Literal::Aggregate(AggregateBody {
-        result_var: variable("total"),
-        computation: datalog_structural_model::AggregateComputation::Fold {
-            aggregator: Aggregator::SumAll,
-            input: datalog_structural_model::BindExpr::Term(
-                datalog_structural_model::Term::Variable(variable("value")),
-            ),
-        },
-        mode: datalog_structural_model::AggregateMode::Stable,
+        bindings: vec![datalog_structural_model::AggregateBinding {
+            result_var: variable("total"),
+            computation: datalog_structural_model::AggregateComputation::Fold {
+                aggregator: Aggregator::SumAll,
+                input: datalog_structural_model::BindExpr::Term(
+                    datalog_structural_model::Term::Variable(variable("value")),
+                ),
+            },
+            mode: datalog_structural_model::AggregateMode::Stable,
+        }],
         grouping: datalog_structural_model::AggregateGrouping::Keys(
             datalog_structural_model::GroupKeys::try_new(vec![variable("group")]).unwrap(),
         ),

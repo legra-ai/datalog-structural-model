@@ -17,7 +17,7 @@ use crate::{
 const NON_ATOMIC_HEAD: u64 = u64::MAX;
 
 impl DomainDigest for Program {
-    const DOMAIN: &'static str = "datalog-structural-model/program-digest/v3";
+    const DOMAIN: &'static str = "datalog-structural-model/program-digest/v4";
     type Output = ProgramDigest;
 }
 
@@ -182,9 +182,7 @@ impl CanonicalPreimage for Aggregator {
 
 impl CanonicalPreimage for AggregateBody {
     fn write_preimage(&self, sink: &mut PreimageSink) {
-        self.result_var.write_preimage(sink);
-        self.computation.write_preimage(sink);
-        self.mode.write_preimage(sink);
+        crate::AggregateBinding::write_sequence(&self.bindings, sink);
         self.grouping.write_preimage(sink);
         Literal::write_sequence(&self.inner_body, sink);
     }
@@ -301,5 +299,13 @@ impl CanonicalPreimage for crate::AggregateGrouping {
                 VariableSymbol::write_sequence(keys.as_slice(), sink);
             }
         }
+    }
+}
+
+impl CanonicalPreimage for crate::AggregateBinding {
+    fn write_preimage(&self, sink: &mut PreimageSink) {
+        self.result_var.write_preimage(sink);
+        self.computation.write_preimage(sink);
+        self.mode.write_preimage(sink);
     }
 }

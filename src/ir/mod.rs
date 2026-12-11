@@ -25,7 +25,9 @@ pub(crate) mod walk;
 #[cfg(test)]
 mod tests;
 
-pub use aggregate::{AggregateBody, AggregateFunction, AggregateMultiplicity, Aggregator};
+pub use aggregate::{
+    AggregateBinding, AggregateBody, AggregateFunction, AggregateMultiplicity, Aggregator,
+};
 pub use aggregate_computation::AggregateComputation;
 pub use atom::Atom;
 pub use bind::BindExpr;
