@@ -1,4 +1,4 @@
-//! Published v1 head identities use fixed-width fields on every target.
+//! Program-domain v2 head identities use fixed-width fields on every target.
 mod support;
 
 use datalog_structural_model::{
@@ -9,7 +9,7 @@ use support::build::{atom, conjunction, constant, disjunction, existential, var}
 
 #[test]
 fn authored_head_vectors_use_fixed_width_markers() {
-    // These are the documented v1 encodings, preserved from published 64-bit output.
+    // These are independently encoded program-domain v2 head vectors.
     let cases = [
         (
             "atomic",
