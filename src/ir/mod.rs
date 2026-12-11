@@ -16,6 +16,7 @@ mod serde_input;
 mod structural_term;
 mod symbol_serde;
 mod symbols;
+mod temporal;
 mod term;
 mod term_shape;
 mod timezone;
@@ -40,6 +41,7 @@ pub use literal::Literal;
 pub use program::Program;
 pub use rule::Rule;
 pub use symbols::{ConstantSymbol, PredicateSymbol, VariableSymbol};
+pub use temporal::TemporalConstructor;
 pub use term::Term;
 pub use timezone::TimezoneAdjustment;
 

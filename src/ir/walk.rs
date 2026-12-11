@@ -60,8 +60,11 @@ impl BindExpr {
     pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
         visitor.binding(self);
         match self {
-            Self::Term(a0) => {
-                a0.walk(visitor);
+            Self::Term(a0) => a0.walk(visitor),
+            Self::ConstructTemporal(constructor) => {
+                constructor
+                    .operands()
+                    .for_each(|operand| operand.walk(visitor));
             }
             Self::GeoDistance(distance) => {
                 for operand in distance.operands() {
@@ -365,9 +368,7 @@ impl<Operand> BuiltinFilter<Operand> {
                     item.walk_operand(visitor);
                 }
             }
-            Self::IsIri(a0) => {
-                a0.walk_operand(visitor);
-            }
+            Self::IsIri(a0) => a0.walk_operand(visitor),
             Self::IsLiteral(a0) => {
                 a0.walk_operand(visitor);
             }
