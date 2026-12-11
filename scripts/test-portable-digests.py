@@ -33,6 +33,7 @@ def test_vectors(directory, target, environment):
          "--test", "mathematical_functions",
          "--test", "temporal_accessors",
          "--test", "timezone_adjustment",
+         "--test", "explicit_iri_base",
          "--test", "volatile_functions",
          "--test", "volatile_termination",
          "--test", "volatile_digest",

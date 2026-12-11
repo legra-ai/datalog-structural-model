@@ -198,6 +198,8 @@ pub enum BindingKind {
     DayOfWeek,
     /// Explicit target-timezone adjustment or offset removal.
     ToTimezone,
+    /// IRI construction with an explicit base operand.
+    IriWithBase,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -297,5 +299,6 @@ impl BindingKind {
         Self::TimeOnTimeline,
         Self::DayOfWeek,
         Self::ToTimezone,
+        Self::IriWithBase,
     ];
 }

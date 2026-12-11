@@ -160,6 +160,7 @@ impl CanonicalPreimage for BindExpr {
             Self::Tz(a) => Self::write_unary(37, a, sink),
             Self::Lang(a) => Self::write_unary(38, a, sink),
             Self::Iri(a) => Self::write_unary(39, a, sink),
+            Self::IriWithBase(value, base) => Self::write_binary(95, value, base, sink),
             Self::BNode(a) => Self::write_unary(40, a, sink),
             Self::Now => sink.tag(41),
             Self::If {
