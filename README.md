@@ -738,3 +738,21 @@ out of Boolean, conditional or coalescing contexts.
 The evaluator owns RDF term classification, supported datatype families and
 undefined-result behavior. This structural model neither parses constant
 payloads nor implements these predicates in a reasoner.
+
+
+## Expression definedness
+
+`BuiltinFilter::Bound` observes one operand result. Any defined value produces
+true, including false, zero and values without an effective Boolean value. An
+undefined expression result produces false. The operation retains the operand
+inside its current expression context; it neither coerces the operand to a
+Boolean nor interprets constant payloads. Operational failures must propagate
+rather than being converted to false.
+
+Use term operands for body predicates and `BuiltinFilter<BindExpr>` inside
+`BindExpr::Boolean` for arbitrary scalar operands. `FilterKind::Bound` is an
+exact capability independent of term classification. Static rule safety is
+unchanged: every referenced variable must have a source in its rule scope,
+even underneath definedness. Query adapters with possibly unbound variables
+must resolve their query-binding semantics before constructing this rule IR.
+The selected evaluator owns value/undefined results and execution support.
