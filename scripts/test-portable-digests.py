@@ -28,6 +28,7 @@ def test_vectors(directory, target, environment):
          "--test", "boolean_cast",
          "--test", "datetime_cast",
          "--test", "arithmetic_operators",
+         "--test", "mathematical_functions",
          "--test", "volatile_functions",
          "--test", "volatile_termination",
          "--test", "volatile_digest",

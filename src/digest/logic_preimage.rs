@@ -189,6 +189,42 @@ impl CanonicalPreimage for BindExpr {
             Self::Uuid => sink.tag(54),
             Self::StrUuid => sink.tag(55),
             Self::FreshBNode => sink.tag(56),
+            Self::Sqrt(operand) => Self::write_unary(57, operand, sink),
+            Self::Cbrt(operand) => Self::write_unary(58, operand, sink),
+            Self::Log(operand) => Self::write_unary(59, operand, sink),
+            Self::Log10(operand) => Self::write_unary(60, operand, sink),
+            Self::Log2(operand) => Self::write_unary(61, operand, sink),
+            Self::Exp(operand) => Self::write_unary(62, operand, sink),
+            Self::Exp10(operand) => Self::write_unary(63, operand, sink),
+            Self::Exp2(operand) => Self::write_unary(64, operand, sink),
+            Self::Sin(operand) => Self::write_unary(65, operand, sink),
+            Self::Cos(operand) => Self::write_unary(66, operand, sink),
+            Self::Asin(operand) => Self::write_unary(67, operand, sink),
+            Self::Acos(operand) => Self::write_unary(68, operand, sink),
+            Self::Tan(operand) => Self::write_unary(69, operand, sink),
+            Self::Atan(operand) => Self::write_unary(70, operand, sink),
+            Self::Sinh(operand) => Self::write_unary(71, operand, sink),
+            Self::Cosh(operand) => Self::write_unary(72, operand, sink),
+            Self::Tanh(operand) => Self::write_unary(73, operand, sink),
+            Self::Asinh(operand) => Self::write_unary(74, operand, sink),
+            Self::Acosh(operand) => Self::write_unary(75, operand, sink),
+            Self::Atanh(operand) => Self::write_unary(76, operand, sink),
+            Self::Erf(operand) => Self::write_unary(77, operand, sink),
+            Self::Erfc(operand) => Self::write_unary(78, operand, sink),
+            Self::Gamma(operand) => Self::write_unary(79, operand, sink),
+            Self::Lgamma(operand) => Self::write_unary(80, operand, sink),
+            Self::Pow(left, right) => Self::write_binary(81, left, right, sink),
+            Self::Hypot(left, right) => Self::write_binary(82, left, right, sink),
+            Self::Atan2(left, right) => Self::write_binary(83, left, right, sink),
+            Self::Pi => sink.tag(84),
+            Self::MinFn(parts) => {
+                sink.tag(85);
+                Self::write_sequence(parts, sink);
+            }
+            Self::MaxFn(parts) => {
+                sink.tag(86);
+                Self::write_sequence(parts, sink);
+            }
         }
     }
 }

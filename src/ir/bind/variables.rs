@@ -24,7 +24,10 @@ impl BindExpr {
             | Self::IntegerDiv(lhs, rhs)
             | Self::Mod(lhs, rhs)
             | Self::StrDt(lhs, rhs)
-            | Self::StrLang(lhs, rhs) => {
+            | Self::StrLang(lhs, rhs)
+            | Self::Pow(lhs, rhs)
+            | Self::Hypot(lhs, rhs)
+            | Self::Atan2(lhs, rhs) => {
                 lhs.collect_variables(out);
                 rhs.collect_variables(out);
             }
@@ -62,7 +65,31 @@ impl BindExpr {
             | Self::Datatype(inner)
             | Self::CastBoolean(inner)
             | Self::CastDateTime(inner)
-            | Self::BNode(inner) => inner.collect_variables(out),
+            | Self::BNode(inner)
+            | Self::Sqrt(inner)
+            | Self::Cbrt(inner)
+            | Self::Log(inner)
+            | Self::Log10(inner)
+            | Self::Log2(inner)
+            | Self::Exp(inner)
+            | Self::Exp10(inner)
+            | Self::Exp2(inner)
+            | Self::Sin(inner)
+            | Self::Cos(inner)
+            | Self::Asin(inner)
+            | Self::Acos(inner)
+            | Self::Tan(inner)
+            | Self::Atan(inner)
+            | Self::Sinh(inner)
+            | Self::Cosh(inner)
+            | Self::Tanh(inner)
+            | Self::Asinh(inner)
+            | Self::Acosh(inner)
+            | Self::Atanh(inner)
+            | Self::Erf(inner)
+            | Self::Erfc(inner)
+            | Self::Gamma(inner)
+            | Self::Lgamma(inner) => inner.collect_variables(out),
             Self::If {
                 condition,
                 then_branch,
@@ -72,11 +99,14 @@ impl BindExpr {
                 then_branch.collect_variables(out);
                 else_branch.collect_variables(out);
             }
-            Self::Now | Self::Rand | Self::Uuid | Self::StrUuid | Self::FreshBNode => {}
+            Self::Now | Self::Rand | Self::Uuid | Self::StrUuid | Self::FreshBNode | Self::Pi => {}
             Self::Boolean(filter) => {
                 filter.visit_operands(&mut |operand| operand.collect_variables(out));
             }
-            Self::Concat(parts) | Self::Coalesce(parts) => {
+            Self::Concat(parts)
+            | Self::Coalesce(parts)
+            | Self::MinFn(parts)
+            | Self::MaxFn(parts) => {
                 for part in parts {
                     part.collect_variables(out);
                 }
