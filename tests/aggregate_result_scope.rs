@@ -28,7 +28,20 @@ fn aggregate(result: &str, groups: &[&str]) -> Literal {
                 datalog_structural_model::Term::Variable(variable("value")),
             ),
         },
-        group_by: groups.iter().map(|name| variable(name)).collect(),
+        mode: datalog_structural_model::AggregateMode::Stable,
+        grouping: {
+            let keys: Vec<datalog_structural_model::VariableSymbol> =
+                groups.iter().map(|name| variable(name)).collect();
+            if keys.is_empty() {
+                datalog_structural_model::AggregateGrouping::Global {
+                    empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                }
+            } else {
+                datalog_structural_model::AggregateGrouping::Keys(
+                    datalog_structural_model::GroupKeys::try_new(keys).unwrap(),
+                )
+            }
+        },
         inner_body: vec![Literal::Positive(atom("input", &["group", "value"]))],
     })
 }

@@ -150,7 +150,7 @@ impl<'a> VariableSources<'a> {
             atoms: Vec::new(),
         };
         inner.add_body(&aggregate.inner_body, Some(path));
-        for key in &aggregate.group_by {
+        for key in aggregate.group_by() {
             if let Some(kind) = inner.clock_invention(key) {
                 self.clocked.insert(key, kind);
             }

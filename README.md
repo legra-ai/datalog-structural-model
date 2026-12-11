@@ -312,12 +312,12 @@ without claiming that their runtime computations are equivalent.
 
 This is a breaking source/transport shape change: update aggregate constructors
 and serialized documents; there is no compatibility reader. The changed
-canonical encoding uses `program-digest/v2`, with separate unary/paired
+canonical encoding uses `program-digest/v3`, with separate unary/paired
 computation identities. All program digests and derived contract digests change.
 Ground-term identities, nonaggregate transport bytes and exact unary operator
 tags retain their meanings. This model defines representation and validation, not execution of
-folds or paired selection. Row-count syntax and shared multi-projection
-aggregate groups remain separate model work.
+folds or paired selection. Row and tuple counts, processing modes and grouping policies are explicit
+computation contracts. Shared multi-projection normalization remains separate.
 
 ## Termination: weak acyclicity
 
@@ -412,7 +412,7 @@ from a Serde encoding, so JSON, Postcard and in-memory construction of the same
 program give the same digest.
 
 The preimage starts with the versioned domain tag
-`datalog-structural-model/program-digest/v2`, then writes fields in a fixed
+`datalog-structural-model/program-digest/v3`, then writes fields in a fixed
 order. Every text field and every sequence is prefixed with its length as a
 `u64` little-endian value, and every enum variant writes its own tag byte. As a
 result:
@@ -636,3 +636,47 @@ Licensed under either of:
 - MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
 at your option.
+
+## Explicit aggregate contracts
+
+Every `AggregateBody` selects a `mode` and `grouping`. `Stable` requests a
+repeatable input order under the evaluator's ordering contract; `Relaxed` uses
+producer order. Providers may stream or spill. The model neither stores groups
+nor selects a sorting or numeric algorithm.
+
+`AggregateGrouping::Global` explicitly selects `EmptyGroupPolicy::Omit` or
+`Emit`. Emit computes once over an empty global group; the function owns its
+empty-input result. `AggregateGrouping::Keys` requires nonempty `GroupKeys` and
+produces only observed key groups. The borrowed `group_by()` getter exposes
+those keys. Source adapters resolve their language's defaults before construction.
+Missing fields and the former `group_by` field are rejected.
+
+Ordinary folds include population/sample standard deviation (`StdDevPop` and
+`StdDevSamp`), population/sample variance (`VarPop` and `VarSamp`), and the modal
+value (`Mode`), each with All/Distinct multiplicity. Mode chooses the minimum
+value under the evaluator's ordering when frequencies tie. Numeric domains,
+precision, undefined values and insufficient-input results belong to the evaluator.
+
+`AggregateComputation::Percentile` carries a Continuous/Discrete exact operation,
+a scalar input, and a checked `Percentile`. Its canonical decimal is `0`, `1`,
+or `0.fraction` ending in a nonzero digit. Arbitrary authored precision is retained;
+JSON numbers and noncanonical spellings are rejected. This is a value descriptor,
+not an XSD lexical parser. Interpolation and discrete-rank conventions belong to
+the selected evaluator.
+
+`CountRows` counts complete logical inner bindings. `CountTuple` counts evaluated
+expression tuples with at least two operands; scalar count remains a Fold.
+Distinctness applies to complete bindings or complete evaluated tuples,
+respectively. Tuple operands remain in their aggregate context; the evaluator
+owns their definedness and must not turn a component into an earlier body filter.
+
+Profiles require exact processing-mode, function, percentile and count-arity
+capabilities. Emitting an empty global group requires `EmptyGlobalGroup` support.
+Constructors and JSON/Postcard decoding enforce nonempty keys, tuple arity and
+exact percentile parameters. Aggregation remains stratified and unavailable under
+SameAs equality. These descriptors provide no aggregate execution or consumer
+support claim.
+
+The required mode/grouping metadata changes the canonical preimage to
+`program-digest/v3`. Recompute all program identities and derived contract
+identities. Ground identities and existing exact operation tags remain unchanged.

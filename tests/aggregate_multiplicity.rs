@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 fn aggregate(operator: &str) -> Value {
     json!({
         "result_var": "out", "computation": {"Fold": {"aggregator": operator, "input": {"Term": {"Variable": "value"}}}},
-        "group_by": [], "inner_body": [{"Positive": {
+        "mode":"Stable","grouping":{"Global":{"empty":"Omit"}}, "inner_body": [{"Positive": {
             "predicate": "input", "terms": [{"Variable": "row"}, {"Variable": "value"}]
         }}]
     })
@@ -67,6 +67,9 @@ fn all_and_distinct_programs_have_different_identities() {
 #[test]
 fn exact_aggregate_capabilities_do_not_imply_other_modes() {
     let capabilities = DatalogCapabilities::positive()
+        .with(DatalogFeature::AggregateMode(
+            datalog_structural_model::AggregateMode::Stable,
+        ))
         .with(DatalogFeature::Binding(
             datalog_structural_model::BindingKind::Term,
         ))
@@ -124,8 +127,8 @@ fn historical_postcard_tags_keep_their_original_multiplicity() {
             operator
         );
     }
-    assert_eq!(Aggregator::ALL.len(), 16);
-    assert!(postcard::from_bytes::<Aggregator>(&[16]).is_err());
+    assert_eq!(Aggregator::ALL.len(), 26);
+    assert!(postcard::from_bytes::<Aggregator>(&[26]).is_err());
     assert!(serde_json::from_str::<Aggregator>("\"CountRelaxed\"").is_err());
 }
 
@@ -136,51 +139,51 @@ fn exact_aggregate_digest_meanings_are_frozen() {
     for (operator, digest) in [
         (
             "CountDistinct",
-            "6cd878a6e88a05b2d127f8058e81b083617f614f392558cd42044355b8c3375d",
+            "75eecea7824d705aac9a5ed4c8738686073c873ec27e4c625680a880ec50c089",
         ),
         (
             "SumAll",
-            "23cea68c0ff2a1de43b69990a3225950f956243a7c6f8114f443cf3dd3083cdb",
+            "681ad23c6b9c3299bfb97b06d4c8aac42f0151862db5117c60d7dde9cea96f87",
         ),
         (
             "MinAll",
-            "e29bbba3ee06c1a7b3296738f20928c0f6ce46e16b4482dd15854198abfe2b4b",
+            "bb2ec7273dbd3828544023cc88de264a87aa0e79adfa26d8864e13e45b2b7c24",
         ),
         (
             "MaxAll",
-            "3532d9112a27921f624aebd76ee88a2d230324a4b9abe10c83ae77b81794620c",
+            "c245189c4aa19a09e09e2fde661f2f75bd335845b16582708a0d799cf32c137f",
         ),
         (
             "AvgAll",
-            "bde1e4cd4a98642ef301934045acbd780344aaac111b4eff6a596800aa29dc08",
+            "900da1c6b98c9aa084e98b14ab59e3e92533d87c2b428bed5165ccbf85cf5816",
         ),
         (
             "CountAll",
-            "4d04a2eae8254d0f233808830705efd44e2d98f9f783913d65cd4dbea43147eb",
+            "f42a671f8c61e88be01559e797e09bce266c8644e157cdb8e8f13a6510dbbccd",
         ),
         (
             "SumDistinct",
-            "5c5f461861f1b194829d9ff3be8786247b8e83e08e7fdee77ff56f2e2072563f",
+            "208e81a11ca7a7b7d6b18242e564008b147249bafdb13fc3611336694ca7853e",
         ),
         (
             "MinDistinct",
-            "bc6252660b34df80df74dae454249fb0fa1b07755e29bad7ba050745c5d472cc",
+            "53cb8da288c14d85716a2d1addce2e65eb71a026a7275f4506de96747ea9183a",
         ),
         (
             "MaxDistinct",
-            "5c3569c3c55ffa8d58e2bd223df39dbd10258639813c10971d83dd35241f17e8",
+            "8a2462cce25b71619edf14f0ebcd0dc2323d878c4b2aa60433cd0f64637aef1e",
         ),
         (
             "AvgDistinct",
-            "30e5b45b14cc75002a6089997dcbf7f0f7dea17ac8e1e3fa7480afe72c57ff31",
+            "904b0385e4a30d9363c627bba687feda3cf76f76411bedc5046f3155eadbf9ed",
         ),
         (
             "ProductAll",
-            "159101be8c50ff89a598111fceee60877654f42f6ddd4b77cd4b86f364c3064d",
+            "eb2e7f4cadccf0ed71fad2157b39a58cd3035583e3c49a23e14cd4771725ba5b",
         ),
         (
             "ProductDistinct",
-            "8b8a781dad463e6829b6ad6f631297d4654f3ee5efd0ae619bb56b32fbeb77ea",
+            "9b8f17b878c84e0c867f088ad538594878c6785df6ab1dc68f9ea7954ea49a46",
         ),
     ] {
         assert_eq!(program(operator).digest().to_string(), digest);
@@ -199,6 +202,9 @@ fn product_capabilities_require_the_exact_multiplicity() {
         assert_eq!(operator.name(), diagnostic);
         let profile = DatalogProfile::new(
             DatalogCapabilities::positive()
+                .with(DatalogFeature::AggregateMode(
+                    datalog_structural_model::AggregateMode::Stable,
+                ))
                 .with(DatalogFeature::Binding(
                     datalog_structural_model::BindingKind::Term,
                 ))
@@ -227,8 +233,14 @@ fn product_does_not_bypass_aggregate_scope_validation() {
         assert!(serde_json::from_value::<Program>(input).is_err());
 
         let mut collision = serde_json::to_value(program(operator)).unwrap();
-        collision["rules"][0]["body"][0]["Aggregate"]["group_by"] =
-            serde_json::to_value(["row"]).unwrap();
+        collision["rules"][0]["body"][0]["Aggregate"]["grouping"] =
+            serde_json::to_value(datalog_structural_model::AggregateGrouping::Keys(
+                datalog_structural_model::GroupKeys::try_new(vec![
+                    datalog_structural_model::VariableSymbol::new("row"),
+                ])
+                .unwrap(),
+            ))
+            .unwrap();
         collision["rules"][0]["body"][0]["Aggregate"]["result_var"] =
             Value::String("row".to_owned());
         collision["rules"][0]["head"]["Atom"]["terms"][0]["Variable"] =

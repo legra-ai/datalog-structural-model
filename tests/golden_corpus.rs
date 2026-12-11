@@ -76,7 +76,11 @@ fn aggregate() -> Program {
                     datalog_structural_model::Term::Variable(VariableSymbol::new("sal")),
                 ),
             },
-            group_by: vec![VariableSymbol::new("dept")],
+            mode: datalog_structural_model::AggregateMode::Stable,
+            grouping: datalog_structural_model::AggregateGrouping::Keys(
+                datalog_structural_model::GroupKeys::try_new(vec![VariableSymbol::new("dept")])
+                    .unwrap(),
+            ),
             inner_body: vec![Literal::Positive(atom(
                 "salary",
                 vec![var("e"), var("dept"), var("sal")],

@@ -1,5 +1,8 @@
 //! Finite sets of explicitly supported Datalog language features.
-use crate::{Aggregator, BindingKind, FilterKind, HeadForm, KeyedAggregator};
+use crate::{
+    AggregateMode, AggregateMultiplicity, Aggregator, BindingKind, FilterKind, HeadForm,
+    KeyedAggregator, PercentileAggregator,
+};
 use std::collections::BTreeSet;
 
 /// A language feature required by a rule program.
@@ -30,6 +33,16 @@ pub enum DatalogFeature {
     InconsistencyConstraints,
     /// An exact paired value/key aggregate operation.
     KeyedAggregate(KeyedAggregator),
+    /// An explicit aggregate processing-order contract.
+    AggregateMode(AggregateMode),
+    /// An exact parameterized percentile operation.
+    PercentileAggregate(PercentileAggregator),
+    /// Count complete inner bindings with the selected multiplicity.
+    RowCount(AggregateMultiplicity),
+    /// Count defined expression tuples with the selected multiplicity.
+    TupleCount(AggregateMultiplicity),
+    /// Compute an aggregate over an empty global group.
+    EmptyGlobalGroup,
 }
 
 /// Language feature set. This describes a contract; it does not certify an engine.
@@ -81,6 +94,19 @@ impl DatalogCapabilities {
         for &kind in KeyedAggregator::ALL {
             result.0.insert(DatalogFeature::KeyedAggregate(kind));
         }
+        for &mode in AggregateMode::ALL {
+            result.0.insert(DatalogFeature::AggregateMode(mode));
+        }
+        for &aggregator in PercentileAggregator::ALL {
+            result
+                .0
+                .insert(DatalogFeature::PercentileAggregate(aggregator));
+        }
+        for multiplicity in [AggregateMultiplicity::All, AggregateMultiplicity::Distinct] {
+            result.0.insert(DatalogFeature::RowCount(multiplicity));
+            result.0.insert(DatalogFeature::TupleCount(multiplicity));
+        }
+        result.0.insert(DatalogFeature::EmptyGlobalGroup);
         result
     }
     pub(crate) fn insert(&mut self, feature: DatalogFeature) {

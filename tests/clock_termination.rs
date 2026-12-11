@@ -153,10 +153,22 @@ fn aggregate_clock(group_key: bool) -> Program {
                 })),
             ),
         },
-        group_by: if group_key {
-            vec![VariableSymbol::new("instant")]
-        } else {
-            vec![]
+        mode: datalog_structural_model::AggregateMode::Stable,
+        grouping: {
+            let keys: Vec<datalog_structural_model::VariableSymbol> = if group_key {
+                vec![VariableSymbol::new("instant")]
+            } else {
+                vec![]
+            };
+            if keys.is_empty() {
+                datalog_structural_model::AggregateGrouping::Global {
+                    empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                }
+            } else {
+                datalog_structural_model::AggregateGrouping::Keys(
+                    datalog_structural_model::GroupKeys::try_new(keys).unwrap(),
+                )
+            }
         },
         result_var: VariableSymbol::new("count"),
         inner_body: vec![

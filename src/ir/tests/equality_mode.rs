@@ -64,7 +64,10 @@ fn equality_mode_sameas_rejects_aggregation() {
                     aggregator: Aggregator::SumAll,
                     input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new("sal"))),
                 },
-                group_by: vec![VariableSymbol::new("dept")],
+                mode: crate::AggregateMode::Stable,
+                grouping: crate::AggregateGrouping::Keys(
+                    crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
+                ),
                 inner_body: vec![Literal::Positive(atom(
                     "salary",
                     vec![var("e"), var("dept"), var("sal")],
@@ -111,7 +114,10 @@ fn equality_mode_default_permits_negation_and_aggregation() {
                             "e",
                         ))),
                     },
-                    group_by: vec![VariableSymbol::new("dept")],
+                    mode: crate::AggregateMode::Stable,
+                    grouping: crate::AggregateGrouping::Keys(
+                        crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
+                    ),
                     inner_body: vec![Literal::Positive(atom(
                         "works_in",
                         vec![var("e"), var("dept")],
@@ -155,7 +161,10 @@ fn equality_mode_sameas_reports_first_offending_rule() {
                             "e",
                         ))),
                     },
-                    group_by: vec![VariableSymbol::new("dept")],
+                    mode: crate::AggregateMode::Stable,
+                    grouping: crate::AggregateGrouping::Keys(
+                        crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
+                    ),
                     inner_body: vec![Literal::Positive(atom(
                         "works_in",
                         vec![var("e"), var("dept")],

@@ -203,12 +203,12 @@ impl Rule {
                     .difference(&inner_bound)
                     .cloned(),
             );
-            for key in &agg.group_by {
+            for key in agg.group_by() {
                 if !inner_bound.contains(key) {
                     errors.insert(key.clone());
                 }
             }
-            if already_bound.contains(&agg.result_var) || agg.group_by.contains(&agg.result_var) {
+            if already_bound.contains(&agg.result_var) || agg.group_by().contains(&agg.result_var) {
                 errors.insert(agg.result_var.clone());
             }
             errors.extend(unsafe_inner_body_variables(agg, &inner_bound));

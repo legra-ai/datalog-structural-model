@@ -76,7 +76,18 @@ pub(super) fn agg_body_with_inner(
             aggregator,
             input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new(input))),
         },
-        group_by: group_by.into_iter().map(VariableSymbol::new).collect(),
+        mode: crate::AggregateMode::Stable,
+        grouping: {
+            let keys: Vec<crate::VariableSymbol> =
+                group_by.into_iter().map(VariableSymbol::new).collect();
+            if keys.is_empty() {
+                crate::AggregateGrouping::Global {
+                    empty: crate::EmptyGroupPolicy::Omit,
+                }
+            } else {
+                crate::AggregateGrouping::Keys(crate::GroupKeys::try_new(keys).unwrap())
+            }
+        },
         inner_body,
     }
 }

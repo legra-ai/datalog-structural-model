@@ -28,7 +28,10 @@ fn aggregate() -> Literal {
                 datalog_structural_model::Term::Variable(variable("value")),
             ),
         },
-        group_by: vec![variable("group")],
+        mode: datalog_structural_model::AggregateMode::Stable,
+        grouping: datalog_structural_model::AggregateGrouping::Keys(
+            datalog_structural_model::GroupKeys::try_new(vec![variable("group")]).unwrap(),
+        ),
         inner_body: vec![Literal::Positive(atom("input", &["group", "value"]))],
     })
 }

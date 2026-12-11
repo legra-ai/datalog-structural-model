@@ -97,10 +97,22 @@ fn aggregate_inner_forward_bindings_feed_exported_values() {
                         )),
                     ),
                 },
-                group_by: if group_key {
-                    vec![VariableSymbol::new("generated")]
-                } else {
-                    vec![]
+                mode: datalog_structural_model::AggregateMode::Stable,
+                grouping: {
+                    let keys: Vec<datalog_structural_model::VariableSymbol> = if group_key {
+                        vec![VariableSymbol::new("generated")]
+                    } else {
+                        vec![]
+                    };
+                    if keys.is_empty() {
+                        datalog_structural_model::AggregateGrouping::Global {
+                            empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                        }
+                    } else {
+                        datalog_structural_model::AggregateGrouping::Keys(
+                            datalog_structural_model::GroupKeys::try_new(keys).unwrap(),
+                        )
+                    }
                 },
                 inner_body: vec![
                     increment("x", "generated"),

@@ -128,7 +128,10 @@ fn nested_aggregate_in_inner_body_is_rejected() {
             aggregator: Aggregator::SumAll,
             input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new("sal"))),
         },
-        group_by: vec![VariableSymbol::new("dept")],
+        mode: crate::AggregateMode::Stable,
+        grouping: crate::AggregateGrouping::Keys(
+            crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
+        ),
         inner_body: vec![Literal::Positive(atom(
             "salary",
             vec![var("e"), var("dept"), var("sal")],
@@ -140,7 +143,10 @@ fn nested_aggregate_in_inner_body_is_rejected() {
             aggregator: Aggregator::SumAll,
             input: crate::BindExpr::Term(crate::Term::Variable(VariableSymbol::new("inner_total"))),
         },
-        group_by: vec![],
+        mode: crate::AggregateMode::Stable,
+        grouping: crate::AggregateGrouping::Global {
+            empty: crate::EmptyGroupPolicy::Omit,
+        },
         inner_body: vec![Literal::Aggregate(inner_agg)],
     };
     let program = Program {

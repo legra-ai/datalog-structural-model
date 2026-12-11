@@ -158,7 +158,10 @@ fn skolem_in_aggregate_inner_body_is_rejected() {
                         "dept",
                     ))),
                 },
-                group_by: vec![VariableSymbol::new("dept")],
+                mode: crate::AggregateMode::Stable,
+                grouping: crate::AggregateGrouping::Keys(
+                    crate::GroupKeys::try_new(vec![VariableSymbol::new("dept")]).unwrap(),
+                ),
                 inner_body: vec![Literal::Positive(inner)],
             })],
         )],

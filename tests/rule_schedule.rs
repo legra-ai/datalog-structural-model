@@ -93,7 +93,10 @@ fn aggregate_waits_for_each_matching_tuple_producer() {
                         datalog_structural_model::Term::Variable(VariableSymbol::new("value")),
                     ),
                 },
-                group_by: vec![],
+                mode: datalog_structural_model::AggregateMode::Stable,
+                grouping: datalog_structural_model::AggregateGrouping::Global {
+                    empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                },
                 inner_body: vec![Literal::Positive(tuple("input", variable("value")))],
             })],
         ),

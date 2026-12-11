@@ -170,7 +170,10 @@ fn every_aggregate_round_trips_with_nested_requirements() {
                     datalog_structural_model::Term::Variable(VariableSymbol::new("x")),
                 ),
             },
-            group_by: vec![],
+            mode: datalog_structural_model::AggregateMode::Stable,
+            grouping: datalog_structural_model::AggregateGrouping::Global {
+                empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+            },
             inner_body: vec![
                 Literal::Positive(atom()),
                 Literal::Filter(BuiltinFilter::IsLiteral(Term::Variable(

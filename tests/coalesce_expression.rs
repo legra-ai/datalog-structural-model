@@ -229,27 +229,27 @@ fn independent_fixed_width_coalesce_digest_vectors_are_frozen() {
         (
             "concat-control",
             &["alpha", "beta"],
-            "87d98980d9b7652c1ff18bb895bac94261b736086d94e84cd00f00d7d825a821",
+            "e5b7d20ba58e8b74c152ede66f88b5228929086fc690a4ba06e4ac2098284eab",
         ),
         (
             "empty",
             &[],
-            "51dc3f6d090caf824e279ce2e8f1618d6826a5beeee39454cb61eed4df67ac65",
+            "8a34e0315f815fb282a33e8a446c9cea1f8ea85c245649423e610363bc9877de",
         ),
         (
             "single",
             &["alpha"],
-            "7f383d00f745ac40f603810da4be7686115f1f4d75204ae32511e597bc0cf2a8",
+            "70fd0f1c32915883d5a3ae5f23b131697103141afef3f70ef2e6e6d547ca5030",
         ),
         (
             "ordered",
             &["alpha", "beta"],
-            "2bd8d6ce25cbdd22f84cf0d22cee6ead1eeee63ea71fa4c273ad6c4a22dbeb37",
+            "d1328e37a0ad80e185b86504c7c6f6eadd79cd9545e89ce2293ca3ae36b7799d",
         ),
         (
             "reversed",
             &["beta", "alpha"],
-            "bba94d6db06c96d81a96d309371d717138ab966ce76633ff188f9553f757de14",
+            "cb758b05594352da2b488df8ef9125d1703ee8060430fb3aaf1dd60ab7d1cf59",
         ),
     ];
     for (name, values, expected) in cases {

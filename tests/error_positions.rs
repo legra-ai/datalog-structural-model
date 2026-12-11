@@ -154,7 +154,10 @@ fn aggregation_cycle_names_the_inner_literal() {
                         datalog_structural_model::Term::Variable(VariableSymbol::new("x")),
                     ),
                 },
-                group_by: vec![],
+                mode: datalog_structural_model::AggregateMode::Stable,
+                grouping: datalog_structural_model::AggregateGrouping::Global {
+                    empty: datalog_structural_model::EmptyGroupPolicy::Omit,
+                },
                 inner_body: vec![Literal::Positive(atom("total", vec![var("x")]))],
             })],
         )],

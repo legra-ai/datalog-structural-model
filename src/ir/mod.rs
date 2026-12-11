@@ -2,6 +2,7 @@
 
 mod aggregate;
 mod aggregate_computation;
+mod aggregate_contract;
 mod atom;
 mod bind;
 mod equality_mode;
@@ -44,3 +45,8 @@ pub use symbols::{ConstantSymbol, PredicateSymbol, VariableSymbol};
 pub use term::Term;
 
 pub use structural_term::TermShapeError;
+
+pub use aggregate_contract::{
+    AggregateContractError, AggregateGrouping, AggregateMode, CountTuple, EmptyGroupPolicy,
+    GroupKeys, Percentile, PercentileAggregator, PercentileFunction,
+};

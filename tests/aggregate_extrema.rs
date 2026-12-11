@@ -10,7 +10,7 @@ const OPERATIONS: [&str; 4] = [
     "CountMaxAll",
     "CountMaxDistinct",
 ];
-const TEMPLATE: &str = r#"{"rules":[{"head":{"Atom":{"predicate":"output","terms":[{"Variable":"out"}]}},"body":[{"Aggregate":{"result_var":"out","computation":{"Fold":{"aggregator":"OP","input":{"Term":{"Variable":"value"}}}},"group_by":[],"inner_body":[{"Positive":{"predicate":"input","terms":[{"Variable":"row"},{"Variable":"value"}]}}]}}]}]}"#;
+const TEMPLATE: &str = r#"{"rules":[{"head":{"Atom":{"predicate":"output","terms":[{"Variable":"out"}]}},"body":[{"Aggregate":{"result_var":"out","computation":{"Fold":{"aggregator":"OP","input":{"Term":{"Variable":"value"}}}},"mode":"Stable","grouping":{"Global":{"empty":"Omit"}},"inner_body":[{"Positive":{"predicate":"input","terms":[{"Variable":"row"},{"Variable":"value"}]}}]}}]}]}"#;
 
 fn program(operation: &str) -> Program {
     serde_json::from_str(&TEMPLATE.replace("OP", operation)).unwrap()
@@ -41,9 +41,13 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
         let supported = [Aggregator::CountAll, Aggregator::MinAll, Aggregator::MaxAll]
             .into_iter()
             .fold(
-                DatalogCapabilities::positive().with(DatalogFeature::Binding(
-                    datalog_structural_model::BindingKind::Term,
-                )),
+                DatalogCapabilities::positive()
+                    .with(DatalogFeature::AggregateMode(
+                        datalog_structural_model::AggregateMode::Stable,
+                    ))
+                    .with(DatalogFeature::Binding(
+                        datalog_structural_model::BindingKind::Term,
+                    )),
                 |caps, op| caps.with(DatalogFeature::Aggregate(op)),
             );
         let p = program(operation);
@@ -56,6 +60,9 @@ fn count_or_extremum_support_does_not_admit_extremum_counts() {
         }
         p.validate_for(&DatalogProfile::new(
             DatalogCapabilities::positive()
+                .with(DatalogFeature::AggregateMode(
+                    datalog_structural_model::AggregateMode::Stable,
+                ))
                 .with(DatalogFeature::Binding(
                     datalog_structural_model::BindingKind::Term,
                 ))
@@ -137,7 +144,7 @@ fn new_function_and_multiplicity_tags_append_after_existing_operations() {
         assert_eq!(postcard::from_bytes::<Aggregator>(&[tag]).unwrap(), op);
         assert!(Aggregator::ALL.contains(&op));
     }
-    assert!(postcard::from_bytes::<Aggregator>(&[16]).is_err());
+    assert!(postcard::from_bytes::<Aggregator>(&[26]).is_err());
     for name in ["CountMin", "CountMax"] {
         assert!(serde_json::from_str::<Aggregator>(&format!("\"{name}\"")).is_err());
     }
@@ -149,19 +156,19 @@ fn independent_fixed_width_extremum_count_digest_vectors_are_frozen() {
     for (name, expected) in [
         (
             "CountMinAll",
-            "37db8d1d368dbbb2b01b305374cabb118d026215bed37218836be903de06b0d1",
+            "3ffe1a5560954d00982fb1f79409a53e1722693794573e2074f4eb58d080d6ea",
         ),
         (
             "CountMinDistinct",
-            "c3f9c8bd80367225168a7ab25dc73a7b2d7fe87f452b901f261a209f7f76710a",
+            "cd523e77678ef337ffbac01c817c3a4a86d9f4d387b27f6cfdc6d01748a6241d",
         ),
         (
             "CountMaxAll",
-            "e60db079eab36f14416516080d61594eb49d695dcfde24aa4f48ba83440cade9",
+            "724871a95bf5ecbc2f3f65d03b80dcb87013eb32881b7293423e89417128dd4b",
         ),
         (
             "CountMaxDistinct",
-            "f934fd264de34feb2890463d7590388dd936ecac62ee0e4e8aab3e760f92ccd7",
+            "1155c601ffcd6230a8972d7b419b33bcbe547bb1ccc167836692a7c33775bcc7",
         ),
     ] {
         assert_eq!(program(name).digest().to_string(), expected);
@@ -172,6 +179,6 @@ fn independent_fixed_width_extremum_count_digest_vectors_are_frozen() {
 fn count_identity_uses_the_current_computation_schema() {
     assert_eq!(
         program("CountDistinct").digest().to_string(),
-        "6cd878a6e88a05b2d127f8058e81b083617f614f392558cd42044355b8c3375d"
+        "75eecea7824d705aac9a5ed4c8738686073c873ec27e4c625680a880ec50c089"
     );
 }

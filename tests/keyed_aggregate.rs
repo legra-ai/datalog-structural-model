@@ -19,7 +19,7 @@ const OPERATIONS: [&str; 8] = [
 ];
 fn program(computation: &str) -> Program {
     let body: AggregateBody = serde_json::from_str(&format!(
-        r#"{{"result_var":"out","computation":{computation},"group_by":[],"inner_body":[{{"Positive":{{"predicate":"rows","terms":[{{"Variable":"value"}},{{"Variable":"key"}}]}}}}]}}"#
+        r#"{{"result_var":"out","computation":{computation},"mode":"Stable","grouping":{{"Global":{{"empty":"Omit"}}}},"inner_body":[{{"Positive":{{"predicate":"rows","terms":[{{"Variable":"value"}},{{"Variable":"key"}}]}}}}]}}"#
     )).unwrap();
     Program {
         rules: vec![Rule::new(
@@ -65,6 +65,9 @@ fn keyed_operations_round_trip_without_operand_hoisting() {
 fn existing_extrema_capabilities_do_not_admit_keyed_selection() {
     let p = keyed("MinArgMaxAll", VALUE, KEY);
     let old = DatalogCapabilities::positive()
+        .with(DatalogFeature::AggregateMode(
+            datalog_structural_model::AggregateMode::Stable,
+        ))
         .with(DatalogFeature::Binding(
             datalog_structural_model::BindingKind::Term,
         ))
@@ -167,39 +170,39 @@ fn ordinary_positive_rules_remain_valid() {
 }
 
 #[test]
-fn paired_operation_tags_and_v2_digest_vectors_are_frozen() {
+fn paired_operation_tags_and_v3_digest_vectors_are_frozen() {
     let cases = [
         (
             "MinArgMinAll",
-            "9c07310199abb35bd0574540afb431060f4cc12db20a4c1633d082860dc48829",
+            "3fa1ad1bf0d86639636ad390e904c9ed07f0161860d7f8dfc8393e77669a71fe",
         ),
         (
             "MinArgMinDistinct",
-            "ada39f49c7691434a6247202ce3473fc46deb4920d5aacbc9bddbf2fec8502b8",
+            "f03563dc201e1ea5cf23d2c1d36a5b716cea338dc79671bd439ce56a1791c133",
         ),
         (
             "MaxArgMinAll",
-            "b39e4b722ffcb96909bfaffc9da39f118559955011933ae71e66d19ce3cd6986",
+            "c10c8b7896fa1fc8d2b6d16a2589cb365b3544cee8ab9dadbd5dca80bf4ef57e",
         ),
         (
             "MaxArgMinDistinct",
-            "48f9a2aa711e3720412fe12a357ee59ae957a6a4306319a54f9cb4bb0bfccc4e",
+            "24f97298c976a701c17eeb2032be9acf1188e1d40a12967799d8e4332226db09",
         ),
         (
             "MinArgMaxAll",
-            "186e6e35c3bc6ee5520643638e2ccc6148503b1dc27ac9b44d8e1d2ddb394998",
+            "b78d6590eb2baee8072513c8eca9501dd1482b55b27d3725f9b62b24be8e58ed",
         ),
         (
             "MinArgMaxDistinct",
-            "32faa34aa7661d46218b20b3acbd4b8ad61376c0ec1aff9bb474e8f6d5f5b3c8",
+            "7875fb5edb83af4ff46d202caa4393f8e156d37616791be54a29476751b5b5ee",
         ),
         (
             "MaxArgMaxAll",
-            "46c7b9ad9641705881222e8dcb74f68bc8c909c60a63d87882a95bbd7c50098a",
+            "ddf3638ba426ced98c5a69bc52b2b434f5fa5c0ba265ffaee6812f2f1485daf7",
         ),
         (
             "MaxArgMaxDistinct",
-            "7bbab7c8fff7e16cd8cd583960eed69b1d787ae9e858d018ccf08c74a69bab3d",
+            "b280bf2b416284c2c81a79261aed85ebe5f70cd9fe43a0adb4c902d8e0a1e186",
         ),
     ];
     assert_eq!(KeyedAggregator::ALL.len(), cases.len());
@@ -230,7 +233,7 @@ fn paired_operation_tags_and_v2_digest_vectors_are_frozen() {
         fold(r#"{"Add":[{"Term":{"Variable":"value"}},{"Term":{"Variable":"key"}}]}"#)
             .digest()
             .to_string(),
-        "931f07935570b90d0b73333f655eaa60a8f8cc3911665a8623090cd1e7f26c3a"
+        "97c1f4b0c7aada64311eb8cd6b4e24b95724b2fa61bbf33caa94250273128771"
     );
 }
 

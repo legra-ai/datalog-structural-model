@@ -28,9 +28,12 @@
                 }
               }
             },
-            "group_by": [
-              "dept"
-            ],
+            "mode": "Stable",
+            "grouping": {
+              "Keys": [
+                "dept"
+              ]
+            },
             "inner_body": [
               {
                 "Positive": {

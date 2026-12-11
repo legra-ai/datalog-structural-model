@@ -20,11 +20,13 @@ pub use digest::{
 };
 pub use error_code::ErrorCode;
 pub use ir::{
-    AggregateBody, AggregateComputation, AggregateFunction, AggregateMultiplicity, Aggregator,
-    Atom, BindExpr, BuiltinFilter, ConstantSymbol, EmptyHeadCollection, EqualityMode,
-    ExistentialVariables, GroundAtom, GroundTerm, HeadCollectionKind, HeadConjunction,
-    HeadDisjunction, HeadForm, KeyedAggregateFunction, KeyedAggregator, Literal, PredicateSymbol,
-    Program, ProgramValidationError, Rule, RuleHead, Term, TermShapeError, VariableSymbol,
+    AggregateBody, AggregateComputation, AggregateContractError, AggregateFunction,
+    AggregateGrouping, AggregateMode, AggregateMultiplicity, Aggregator, Atom, BindExpr,
+    BuiltinFilter, ConstantSymbol, CountTuple, EmptyGroupPolicy, EmptyHeadCollection, EqualityMode,
+    ExistentialVariables, GroundAtom, GroundTerm, GroupKeys, HeadCollectionKind, HeadConjunction,
+    HeadDisjunction, HeadForm, KeyedAggregateFunction, KeyedAggregator, Literal, Percentile,
+    PercentileAggregator, PercentileFunction, PredicateSymbol, Program, ProgramValidationError,
+    Rule, RuleHead, Term, TermShapeError, VariableSymbol,
 };
 pub use limits::ValidationLimits;
 pub use position::{
