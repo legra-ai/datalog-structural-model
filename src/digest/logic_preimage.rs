@@ -182,6 +182,9 @@ impl CanonicalPreimage for BindExpr {
             Self::StrLang(left, right) => Self::write_binary(47, left, right, sink),
             Self::CastBoolean(operand) => Self::write_unary(48, operand, sink),
             Self::CastDateTime(operand) => Self::write_unary(49, operand, sink),
+            Self::IntegerDiv(left, right) => Self::write_binary(50, left, right, sink),
+            Self::Mod(left, right) => Self::write_binary(51, left, right, sink),
+            Self::Pos(operand) => Self::write_unary(52, operand, sink),
         }
     }
 }

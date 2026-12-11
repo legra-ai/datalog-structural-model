@@ -265,6 +265,17 @@ pub enum BindExpr {
     /// reads a clock nor chooses a timezone; undefined conversion remains in
     /// its enclosing scalar expression.
     CastDateTime(Box<BindExpr>),
+    /// `idiv(left, right)` — integer quotient with the fractional part
+    /// discarded toward zero. The evaluator owns supported numeric domains,
+    /// precision, error handling and integer term encoding.
+    IntegerDiv(Box<BindExpr>, Box<BindExpr>),
+    /// `mod(left, right)` — numeric remainder. Promotion, special values and
+    /// undefined results follow the evaluator's selected arithmetic contract.
+    Mod(Box<BindExpr>, Box<BindExpr>),
+    /// Unary arithmetic plus. The evaluator validates the arithmetic domain
+    /// and owns promotion and result encoding; this is not unconditional
+    /// term assignment.
+    Pos(Box<BindExpr>),
 }
 
 impl BindExpr {
@@ -285,12 +296,15 @@ impl BindExpr {
             | Self::Sub(lhs, rhs)
             | Self::Mul(lhs, rhs)
             | Self::Div(lhs, rhs)
+            | Self::IntegerDiv(lhs, rhs)
+            | Self::Mod(lhs, rhs)
             | Self::StrDt(lhs, rhs)
             | Self::StrLang(lhs, rhs) => {
                 lhs.collect_variables(out);
                 rhs.collect_variables(out);
             }
             Self::Neg(inner)
+            | Self::Pos(inner)
             | Self::Abs(inner)
             | Self::Ceil(inner)
             | Self::Floor(inner)
