@@ -246,3 +246,24 @@ fn existing_arithmetic_is_the_positive_control() {
     ))
     .unwrap();
 }
+
+#[test]
+fn independently_encoded_temporal_identities_are_frozen() {
+    for line in include_str!("golden/temporal_programs.txt").lines() {
+        let (name, expected) = line.split_once(' ').expect("named digest vector");
+        let expr = if let Some(inner) = name.strip_prefix("Coalesce-") {
+            BindExpr::Coalesce(vec![
+                expression(inner),
+                BindExpr::Term(Term::Constant(ConstantSymbol::new("fallback"))),
+            ])
+        } else {
+            expression(name)
+        };
+        let mut p = program(expr, false);
+        let RuleHead::Atom(head) = &mut p.rules[0].head else {
+            panic!("atomic head")
+        };
+        head.terms.pop();
+        assert_eq!(p.digest().to_string(), expected, "{name}");
+    }
+}

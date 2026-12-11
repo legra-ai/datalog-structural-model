@@ -198,9 +198,9 @@ pub enum BindExpr {
     /// §17.4.2.4 "two calls with the same string return the same
     /// blank node within one solution sequence" and gives rules
     /// reproducible blank-node identity across firings. The
-    /// 0-arg `BNODE()` / `UUID()` / `STRUUID()` forms remain
-    /// non-deterministic and stay out of `BindExpr` (they require
-    /// the extension skolemization track).
+    /// Nullary generation is represented separately by [`Self::FreshBNode`],
+    /// [`Self::Uuid`] and [`Self::StrUuid`]; those operations do not derive
+    /// reproducible identities from this seed.
     BNode(Box<BindExpr>),
     /// Ordered `COALESCE` operands. Evaluation selects the first operand that
     /// succeeds and does not evaluate later operands. If every operand is
@@ -387,7 +387,7 @@ pub enum BindExpr {
     /// Extract the total decimal-second component of a duration value.
     /// Supported datatypes, precision and undefined results are evaluator-owned.
     DurationSeconds(Box<BindExpr>),
-    /// Map a temporal value to decimal seconds from the calendar timeline origin.
+    /// Map a temporal value to decimal seconds from `0001-01-01T00:00:00`.
     /// Supported datatypes, precision and undefined results are evaluator-owned.
     TimeOnTimeline(Box<BindExpr>),
     /// Extract the local ISO weekday number (Monday 1 through Sunday 7).
