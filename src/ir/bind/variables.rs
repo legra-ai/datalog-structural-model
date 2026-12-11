@@ -32,7 +32,8 @@ impl BindExpr {
             | Self::StrLang(lhs, rhs)
             | Self::Pow(lhs, rhs)
             | Self::Hypot(lhs, rhs)
-            | Self::Atan2(lhs, rhs) => {
+            | Self::Atan2(lhs, rhs)
+            | Self::IriWithBase(lhs, rhs) => {
                 lhs.collect_variables(out);
                 rhs.collect_variables(out);
             }

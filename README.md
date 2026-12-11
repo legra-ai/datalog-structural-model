@@ -756,3 +756,19 @@ unchanged: every referenced variable must have a source in its rule scope,
 even underneath definedness. Query adapters with possibly unbound variables
 must resolve their query-binding semantics before constructing this rule IR.
 The selected evaluator owns value/undefined results and execution support.
+
+## Explicit IRI bases
+
+`BindExpr::IriWithBase(value, base)` retains two independent expressions, in
+value-then-base order. `BindingKind::IriWithBase` is an exact capability; unary
+`Iri(value)` support does not admit it. The unary form uses the selected
+evaluator's context. Source adapters must retain an explicit base as an operand
+rather than concatenate strings or hoist its evaluation out of lazy expressions.
+
+The evaluator owns admissible source/base terms, absolute-base validation, IRI
+reference resolution, result encoding, and undefined results. The model does not
+resolve references or choose a default base. It does not prescribe eager
+evaluation of both operands or base handling when the value is already absolute.
+Static scope, structural limits, capability discovery, invocation controls and
+identity conservatively traverse both operands, including a fallible base.
+Operand order and base value participate in the canonical program digest.

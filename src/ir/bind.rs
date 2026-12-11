@@ -188,8 +188,7 @@ pub enum BindExpr {
     /// recognition, language-tag handling and undefined results for unsupported
     /// operand kinds.
     Lang(Box<BindExpr>),
-    /// `IRI(value)` — IRI construction or conversion. The evaluator owns
-    /// admissible source terms, IRI validation and output representation.
+    /// Context-based IRI construction; explicit bases use [`Self::IriWithBase`].
     Iri(Box<BindExpr>),
     /// `BNODE(?seed)` — construct a blank node deterministically
     /// from a string seed. Multiple calls with the same seed
@@ -395,4 +394,6 @@ pub enum BindExpr {
     /// Explicit target-timezone adjustment or local-value offset removal.
     /// See [`TimezoneAdjustment`] for operand and evaluator contracts.
     ToTimezone(TimezoneAdjustment),
+    /// IRI construction with independent value and explicit base expressions.
+    IriWithBase(Box<BindExpr>, Box<BindExpr>),
 }
