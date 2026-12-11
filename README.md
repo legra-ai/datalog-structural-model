@@ -393,16 +393,16 @@ inner bodies retain their independent scope. Law 4 corrects certificates that
 previously lost sources occurring after a binding. Recompute cached contracts;
 program digests are unchanged and contract digests include the new law.
 
-Law 5 also carries clock dependence through existential witnesses: a witness
-has special control edges when any frontier variable is clock-derived, even
+Law 6 carries volatile value dependence through existential witnesses: a witness
+has special control edges when any frontier variable is volatile-derived, even
 when that variable occurs in a different head atom. The equivalent explicit
 Skolem construction and existential head must both reject the recursive case.
 A fixed frontier still has a finite witness set.
 
-Clock-derived head values need control edges even when the expression has no
+Volatile-derived head values need control edges even when the expression has no
 variable inputs. `NOW()` is stable within one firing, but different firings may
 observe different instants. Such values receive special edges from every positive
-body slot of the rule, including atoms after the binding. Clock dependence survives
+body slot of the rule, including atoms after the binding. Volatile dependence survives
 nested expressions, binding aliases and aggregate exports. Constant assignments
 remain finite and do not acquire these control edges.
 
@@ -888,3 +888,24 @@ identities use `program-digest/v4`: the ordered binding sequence (each target,
 computation and mode), then grouping and the shared inner body. Recompute program
 and derived validation-contract identities. Historical golden fixtures remain
 frozen; new fixtures record the v4 encoding. No runtime support is implied.
+
+
+### Per-call value generators
+
+`BindExpr::Rand`, `Uuid`, `StrUuid`, and `FreshBNode` represent the nullary
+[SPARQL function forms](https://www.w3.org/TR/sparql11-query/#func-rand).
+`FreshBNode` selects zero-argument `BNODE()`; the existing `BNode` keeps its
+operand. Each form requires its exact `BindingKind` capability. Runtime adapters
+own random sources, fresh UUID/blank-node allocation, scope and term encoding.
+The model performs no generation and establishes no executor support.
+
+Law 6 conservatively treats generated head values like per-firing clock values:
+no finite range is assumed, and every positive body slot supplies an invocation
+control edge. Dependence survives nested scalar contexts, aliases, aggregate
+results/group keys, and existential frontiers. An unused generated value does
+not invent a copied head value. Rejection is a sufficient-criterion failure,
+not proof that every execution diverges. Lazy expression contexts stay authored.
+
+Certificates and violations require law 6 and reject law-5 evidence. Contract
+digests change because the law is an explicit input; historical law vectors stay
+frozen. Existing program/ground preimages and operation tags are unchanged.
