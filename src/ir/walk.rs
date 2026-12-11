@@ -350,7 +350,7 @@ impl<Operand> BuiltinFilter<Operand> {
             Self::IsBlank(a0) => {
                 a0.walk_operand(visitor);
             }
-            Self::IsNumeric(a0) => {
+            Self::IsNumeric(a0) | Self::IsInteger(a0) | Self::IsDecimal(a0) => {
                 a0.walk_operand(visitor);
             }
             Self::LangMatches(a0, a1) => {

@@ -22,6 +22,7 @@ def test_vectors(directory, target, environment):
          "--test", "boolean_binding", "--test", "boolean_scalar_operands",
          "--test", "conditional_expression",
          "--test", "term_identity",
+         "--test", "numeric_term_predicates",
          "--test", "expression_composition",
          "--test", "datatype_binding",
          "--test", "literal_construction",

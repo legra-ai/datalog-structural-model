@@ -92,6 +92,14 @@ pub enum BuiltinFilter<Operand = Term> {
     /// literal representation, blank-node scope and equality-mode handling.
     /// This IR neither decodes constant payloads nor implements comparison.
     SameTerm(Operand, Operand),
+    /// Test whether a resolved literal has an integer-family datatype.
+    /// The evaluator owns term classification and supported integer datatypes;
+    /// this predicate does not convert the operand to an integer.
+    IsInteger(Operand),
+    /// Test whether a resolved literal has the exact `xsd:decimal` datatype,
+    /// independently of integer-family classification or numeric coercion.
+    /// The evaluator owns term classification and undefined-result handling.
+    IsDecimal(Operand),
 }
 
 impl BuiltinFilter {
@@ -135,7 +143,12 @@ impl<Operand> BuiltinFilter<Operand> {
                     visit(flags);
                 }
             }
-            Self::IsIri(t) | Self::IsLiteral(t) | Self::IsBlank(t) | Self::IsNumeric(t) => visit(t),
+            Self::IsIri(t)
+            | Self::IsLiteral(t)
+            | Self::IsBlank(t)
+            | Self::IsNumeric(t)
+            | Self::IsInteger(t)
+            | Self::IsDecimal(t) => visit(t),
             Self::And(lhs, rhs) | Self::Or(lhs, rhs) => {
                 lhs.visit_operands(visit);
                 rhs.visit_operands(visit);
