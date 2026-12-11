@@ -14,6 +14,21 @@ impl BindExpr {
 
     fn collect_variables(&self, out: &mut BTreeSet<VariableSymbol>) {
         match self {
+            Self::ConstructTemporal(constructor) => {
+                for operand in constructor.operands() {
+                    operand.collect_variables(out);
+                }
+            }
+            Self::GeoDistance(distance) => {
+                for operand in distance.operands() {
+                    operand.collect_variables(out);
+                }
+            }
+            Self::ToTimezone(adjustment) => {
+                for operand in adjustment.operands() {
+                    operand.collect_variables(out);
+                }
+            }
             Self::Term(term) => {
                 term.collect_variables(out);
             }
@@ -27,11 +42,19 @@ impl BindExpr {
             | Self::StrLang(lhs, rhs)
             | Self::Pow(lhs, rhs)
             | Self::Hypot(lhs, rhs)
-            | Self::Atan2(lhs, rhs) => {
+            | Self::Atan2(lhs, rhs)
+            | Self::IriWithBase(lhs, rhs) => {
                 lhs.collect_variables(out);
                 rhs.collect_variables(out);
             }
-            Self::Neg(inner)
+            Self::Years(inner)
+            | Self::Months(inner)
+            | Self::Days(inner)
+            | Self::DurationMonths(inner)
+            | Self::DurationSeconds(inner)
+            | Self::TimeOnTimeline(inner)
+            | Self::DayOfWeek(inner)
+            | Self::Neg(inner)
             | Self::Pos(inner)
             | Self::Abs(inner)
             | Self::Ceil(inner)
@@ -62,6 +85,21 @@ impl BindExpr {
             | Self::Tz(inner)
             | Self::Lang(inner)
             | Self::Iri(inner)
+            | Self::TermString(inner)
+            | Self::IriToUri(inner)
+            | Self::EscapeHtmlUri(inner)
+            | Self::CastAnyUri(inner)
+            | Self::CastDate(inner)
+            | Self::CastDateTimeStamp(inner)
+            | Self::CastDayTimeDuration(inner)
+            | Self::CastDuration(inner)
+            | Self::CastGDay(inner)
+            | Self::CastGMonth(inner)
+            | Self::CastGMonthDay(inner)
+            | Self::CastGYear(inner)
+            | Self::CastGYearMonth(inner)
+            | Self::CastTime(inner)
+            | Self::CastYearMonthDuration(inner)
             | Self::Datatype(inner)
             | Self::CastBoolean(inner)
             | Self::CastDateTime(inner)

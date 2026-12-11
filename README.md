@@ -805,7 +805,7 @@ datatypes, lexical validation, timezone treatment and result encoding under its
 [constructor contract](https://www.w3.org/TR/sparql11-query/#FunctionMapping).
 Casting reads no clock and inserts no implicit timezone. Nested clock operands
 still remain visible to conservative analysis. Together with the numeric,
-string and Boolean casts, this completes representation of the seven primitive
+string and Boolean casts, this completes representation of the seven
 constructor targets in the SPARQL 1.1 table; it does not certify their execution.
 
 ### Integer division, remainder and unary plus
@@ -936,3 +936,205 @@ arithmetic support does not imply support for these operations. Consumers must
 update exhaustive matches or reject their exact capabilities. Existing expression
 and capability tags and existing program identities are preserved; new operations
 append tags 57 through 86.
+
+
+## Temporal accessors
+
+`Years`, `Months` and `Days` select duration components independently of the
+calendar `Year`, `Month` and `Day` operations. `DurationMonths` and
+`DurationSeconds` select the two total components of a duration value.
+`TimeOnTimeline` uses decimal seconds from the calendar timeline origin,
+and `DayOfWeek` selects the local ISO weekday (Monday 1 through Sunday 7).
+These unary expressions neither read a clock nor choose a timezone. Their
+selected evaluator owns admissible datatypes, the timeline mapping, timezone
+uncertainty, exact arithmetic and undefined results. All operand variables and
+features remain visible in nested Boolean, conditional and aggregate contexts.
+Structural representation does not provide temporal execution support.
+
+
+## Explicit timezone adjustment
+
+`BindExpr::ToTimezone(TimezoneAdjustment)` retains a required temporal-value
+expression and an optional target-timezone expression. `TimezoneAdjustment::new`
+constructs the operands; `value()` and `timezone()` borrow them. No target means
+remove the timezone while preserving the local value. A present target attaches
+an offset to an unzoned value or adjusts a zoned value under the selected temporal
+contract. Date-time adjustment preserves the instant; other datatypes have their
+own adjustment rules. An undefined target stays an undefined result; it does not
+become offset removal. Both operands stay inside the scalar expression context.
+
+Source adapters with an implicit timezone must supply it explicitly; this model
+does not select a host timezone. Evaluators own datatype support, target-offset
+validation, precision, encoding and undefined-result behavior. Representation
+does not provide temporal execution or datatype parsing.
+
+
+## Numeric term predicates
+
+`BuiltinFilter::IsInteger` selects integer-family literal datatypes, while
+`IsDecimal` selects the exact `xsd:decimal` datatype. These are separate from
+`IsNumeric`, numeric value equality and datatype conversion; each requires its
+own exact `FilterKind` capability. The predicates support both term operands
+and nested scalar operands inside `BindExpr::Boolean`. Operand scope, nested
+requirements and structural limits remain visible without hoisting evaluation
+out of Boolean, conditional or coalescing contexts.
+
+The evaluator owns RDF term classification, supported datatype families and
+undefined-result behavior. This structural model neither parses constant
+payloads nor implements these predicates in a reasoner.
+
+
+## Expression definedness
+
+`BuiltinFilter::Bound` observes one operand result. Any defined value produces
+true, including false, zero and values without an effective Boolean value. An
+undefined expression result produces false. The operation retains the operand
+inside its current expression context; it neither coerces the operand to a
+Boolean nor interprets constant payloads. Operational failures must propagate
+rather than being converted to false.
+
+Use term operands for body predicates and `BuiltinFilter<BindExpr>` inside
+`BindExpr::Boolean` for arbitrary scalar operands. `FilterKind::Bound` is an
+exact capability independent of term classification. Static rule safety is
+unchanged: every referenced variable must have a source in its rule scope,
+even underneath definedness. Query adapters with possibly unbound variables
+must resolve their query-binding semantics before constructing this rule IR.
+The selected evaluator owns value/undefined results and execution support.
+
+## Explicit IRI bases
+
+`BindExpr::IriWithBase(value, base)` retains two independent expressions, in
+value-then-base order. `BindingKind::IriWithBase` is an exact capability; unary
+`Iri(value)` support does not admit it. The unary form uses the selected
+evaluator's context. Source adapters must retain an explicit base as an operand
+rather than concatenate strings or hoist its evaluation out of lazy expressions.
+
+The evaluator owns admissible source/base terms, absolute-base validation, IRI
+reference resolution, result encoding, and undefined results. The model does not
+resolve references or choose a default base. It does not prescribe eager
+evaluation of both operands or base handling when the value is already absolute.
+Static scope, structural limits, capability discovery, invocation controls and
+identity conservatively traverse both operands, including a fallible base.
+Operand order and base value participate in the canonical program digest.
+
+## General term strings and URI escaping
+
+`BindExpr::TermString(value)` requests a string representation of an arbitrary
+RDF term, including a blank node. It is distinct from `Str` lexical extraction
+and `CastString` datatype conversion. The selected evaluator owns term
+classification, string formatting, blank-node scope and result encoding; the
+model's `Term::Display` is not the implementation or a serialization guarantee.
+
+`IriToUri(value)` records [XPath IRI-to-URI conversion](https://www.w3.org/TR/xpath-functions-31/#func-iri-to-uri).
+It preserves URI delimiters and percent signs while percent-encoding non-ASCII
+and characters invalid in URI/IRI strings. It does not establish IRI validity.
+`EscapeHtmlUri(value)` records [XPath HTML URI escaping](https://www.w3.org/TR/xpath-functions-31/#func-escape-html-uri),
+which preserves printable ASCII, including spaces, and escapes other characters
+as UTF-8 octets. This operation is distinct from HTML entity escaping.
+`EncodeForUri` remains component encoding, which also escapes URI delimiters.
+For example, these three operations treat spaces and delimiters differently;
+an adapter must preserve the selected operation rather than replace it with
+another encoding policy.
+
+Each conversion has its own `BindingKind` capability. Support for existing
+string operations does not admit these operations. Scope, structural limits,
+invocation controls and identity retain the nested operand. Undefined operands
+remain inside enclosing expression contexts; they are not implicitly converted
+to the XPath empty sequence or an empty string. Evaluators own source literal
+metadata, typed result encoding and error handling. This crate implements no
+term stringifier, parser, percent-encoding algorithm or expression evaluation.
+
+## Datatype cast targets
+
+Every unary datatype cast records an exact target and retains its operand in
+place. Each needs its own `BindingKind`; support for one cast does not admit
+another. These targets follow the [XSD datatype vocabulary](https://www.w3.org/TR/xmlschema11-2/#built-in-datatypes)
+and the selected evaluator's [casting contract](https://www.w3.org/TR/xpath-functions-31/#casting).
+
+| Target | Binding expression |
+| --- | --- |
+| `xsd:integer` | `CastInteger(value)` |
+| `xsd:decimal` | `CastDecimal(value)` |
+| `xsd:double` | `CastDouble(value)` |
+| `xsd:float` | `CastFloat(value)` |
+| `xsd:string` | `CastString(value)` |
+| `xsd:boolean` | `CastBoolean(value)` |
+| `xsd:dateTime` | `CastDateTime(value)` |
+| `xsd:anyURI` | `CastAnyUri(value)` |
+| `xsd:date` | `CastDate(value)` |
+| `xsd:dateTimeStamp` | `CastDateTimeStamp(value)` |
+| `xsd:dayTimeDuration` | `CastDayTimeDuration(value)` |
+| `xsd:duration` | `CastDuration(value)` |
+| `xsd:gDay` | `CastGDay(value)` |
+| `xsd:gMonth` | `CastGMonth(value)` |
+| `xsd:gMonthDay` | `CastGMonthDay(value)` |
+| `xsd:gYear` | `CastGYear(value)` |
+| `xsd:gYearMonth` | `CastGYearMonth(value)` |
+| `xsd:time` | `CastTime(value)` |
+| `xsd:yearMonthDuration` | `CastYearMonthDuration(value)` |
+
+`CastAnyUri` selects a literal datatype, distinct from RDF IRI construction or
+URI character escaping. Date/time and duration targets remain distinct even
+when their admitted source types overlap. `dateTimeStamp` has a timezone-required
+value domain; the selected evaluator applies its source-to-target conversion rules.
+
+The evaluator owns admissible source-target pairs, lexical validation, numeric
+precision/range and special values, calendar/duration/timezone semantics, result
+encoding and undefined results. The model chooses neither machine integer width
+nor a decimal implementation. Cast nodes read no clock and insert no implicit
+timezone; explicit nested clock or generator operands retain their controls.
+Undefined results remain within enclosing scalar contexts. This crate records
+operations without implementing parsers, conversion algorithms or value membership.
+
+### Geographic distance expression
+
+`BindExpr::GeoDistance(GeographicDistance::new(latitude_a, longitude_a,
+latitude_b, longitude_b))` records two latitude/longitude pairs in decimal
+degrees and a great-circle distance in metres using the Haversine formula.
+`BindingKind::GeoDistance` is a separate exact capability; numeric or
+trigonometric capabilities alone do not admit this expression. Every coordinate
+remains an independent scalar operand for scope, validation, nested requirements,
+invocation controls, and canonical structural identity. Operand roles and order
+are retained even though a selected value-level distance function may be symmetric.
+
+The evaluator selects the Earth radius, supported numeric types, coordinate
+range checks, precision, result datatype and encoding, and undefined-result
+policy. The structural model preserves opaque and fallible operands inside lazy
+contexts; it performs no coordinate parsing or geographic calculation. Exhaustive
+`BindExpr` and `BindingKind` matches must add this variant before adoption.
+
+### Temporal component construction
+
+`BindExpr::ConstructTemporal(TemporalConstructor::...)` records calendar or
+duration construction from named scalar component expressions, separately from
+unary `Cast...` conversions. Each target requires its own
+`BindingKind::Construct...` capability; support for a cast or a different target
+does not admit it.
+
+| Constructor | Required components | Optional component |
+| --- | --- | --- |
+| `Duration` | `years`, `months`, `days`, `hours`, `minutes`, `seconds` | none |
+| `YearMonthDuration` | `years`, `months` | none |
+| `DayTimeDuration` | `days`, `hours`, `minutes`, `seconds` | none |
+| `DateTime` | `year`, `month`, `day`, `hour`, `minute`, `second` | `offset` |
+| `DateTimeStamp` | `year`, `month`, `day`, `hour`, `minute`, `second`, `offset` | none |
+| `Time` | `hour`, `minute`, `second` | `offset` |
+| `Date` | `year`, `month`, `day` | `offset` |
+| `GDay` | `day` | `offset` |
+| `GMonth` | `month` | `offset` |
+| `GMonthDay` | `month`, `day` | `offset` |
+| `GYearMonth` | `year`, `month` | `offset` |
+| `GYear` | `year` | `offset` |
+
+An omitted calendar offset (`None`) represents an unzoned local value, with no
+implicit timezone lookup. `DateTimeStamp` requires a non-null offset expression.
+A present expression that evaluates to undefined differs from omission and stays
+inside its enclosing lazy expression. All required components, and any present
+offset, participate in scope, exact capability discovery, limits, invocation
+controls and ordered structural identity.
+
+Evaluators own component/offset value types and ranges, calendar validity,
+normalization, duration sign rules, precision, result datatype/encoding and
+undefined or operational-error handling. This model neither parses components
+nor computes temporal values. Exhaustive `BindExpr`, `BindingKind` and
+`TemporalConstructor` matches must handle the new contracts before adoption.
