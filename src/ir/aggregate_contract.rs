@@ -163,7 +163,7 @@ pub struct Percentile(String);
 impl Percentile {
     /// Construct an exact canonical unit-interval value.
     /// # Errors
-    /// Rejects noncanonical text or values outside [0,1].
+    /// Rejects noncanonical text or values outside `[0,1]`.
     pub fn try_new(value: impl Into<String>) -> Result<Self, AggregateContractError> {
         let value = value.into();
         let valid = value == "0"
