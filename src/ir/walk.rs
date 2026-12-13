@@ -21,302 +21,342 @@ impl Rule {
 }
 impl Atom {
     pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
-        for term in &self.terms {
-            term.walk(visitor);
-        }
-    }
-}
-impl Term {
-    pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
-        visitor.term(self);
-        match self {
-            Self::Variable(_) | Self::Constant(_) => {}
-            Self::TripleTerm(atom) => atom.walk(visitor),
-            Self::Skolem { args, .. } => {
-                for term in args {
-                    term.walk(visitor);
-                }
-            }
-        }
-        visitor.leave_term(self);
+        walk(Frame::Atom(self), visitor);
     }
 }
 impl Literal {
     pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
-        visitor.literal(self);
-        match self {
-            Self::Positive(atom) | Self::Negative(atom) => atom.walk(visitor),
-            Self::Filter(filter) => filter.walk(visitor),
-            Self::Bind { expr, .. } => expr.walk(visitor),
-            Self::Aggregate(aggregate) => {
-                for binding in &aggregate.bindings {
-                    for operand in binding.computation.operands() {
-                        operand.walk(visitor);
-                    }
-                }
-                for literal in &aggregate.inner_body {
-                    literal.walk(visitor);
-                }
-            }
-        }
+        walk(Frame::Literal(self), visitor);
     }
 }
 impl BindExpr {
     pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
-        visitor.binding(self);
-        match self {
-            Self::Term(a0) => a0.walk(visitor),
-            Self::ConstructTemporal(constructor) => {
-                constructor
-                    .operands()
-                    .for_each(|operand| operand.walk(visitor));
-            }
-            Self::GeoDistance(distance) => {
-                for operand in distance.operands() {
-                    operand.walk(visitor);
-                }
-            }
-            Self::ToTimezone(adjustment) => {
-                for operand in adjustment.operands() {
-                    operand.walk(visitor);
-                }
-            }
-            Self::Years(operand)
-            | Self::Months(operand)
-            | Self::Days(operand)
-            | Self::DurationMonths(operand)
-            | Self::DurationSeconds(operand)
-            | Self::TimeOnTimeline(operand)
-            | Self::DayOfWeek(operand)
-            | Self::Sqrt(operand)
-            | Self::Cbrt(operand)
-            | Self::Log(operand)
-            | Self::Log10(operand)
-            | Self::Log2(operand)
-            | Self::Exp(operand)
-            | Self::Exp10(operand)
-            | Self::Exp2(operand)
-            | Self::Sin(operand)
-            | Self::Cos(operand)
-            | Self::Asin(operand)
-            | Self::Acos(operand)
-            | Self::Tan(operand)
-            | Self::Atan(operand)
-            | Self::Sinh(operand)
-            | Self::Cosh(operand)
-            | Self::Tanh(operand)
-            | Self::Asinh(operand)
-            | Self::Acosh(operand)
-            | Self::Atanh(operand)
-            | Self::Erf(operand)
-            | Self::Erfc(operand)
-            | Self::Gamma(operand)
-            | Self::Lgamma(operand) => operand.walk(visitor),
-            Self::Pow(left, right)
-            | Self::Hypot(left, right)
-            | Self::Atan2(left, right)
-            | Self::IriWithBase(left, right) => {
-                left.walk(visitor);
-                right.walk(visitor);
-            }
-            Self::MinFn(parts) | Self::MaxFn(parts) => {
-                for part in parts {
-                    part.walk(visitor);
-                }
-            }
-            Self::Boolean(filter) => filter.walk(visitor),
-            Self::If {
-                condition,
-                then_branch,
-                else_branch,
-            } => {
-                condition.walk(visitor);
-                then_branch.walk(visitor);
-                else_branch.walk(visitor);
-            }
-            Self::Add(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
-            }
-            Self::Sub(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
-            }
-            Self::Mul(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
-            }
-            Self::Div(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
-            }
-            Self::Neg(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Abs(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Ceil(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Floor(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Round(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Str(a0) => {
-                a0.walk(visitor);
-            }
-            Self::StrLen(a0) => {
-                a0.walk(visitor);
-            }
-            Self::UCase(a0) => {
-                a0.walk(visitor);
-            }
-            Self::LCase(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Concat(a0) | Self::Coalesce(a0) => {
-                for item in a0 {
-                    item.walk(visitor);
-                }
-            }
-            Self::SubStr { value, start, len } => {
-                value.walk(visitor);
-                start.walk(visitor);
-                if let Some(item) = len {
-                    item.walk(visitor);
-                }
-            }
-            Self::StrBefore(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
-            }
-            Self::StrAfter(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
-            }
-            Self::Replace {
-                value,
-                pattern,
-                replacement,
-                flags,
-            } => {
-                value.walk(visitor);
-                pattern.walk(visitor);
-                replacement.walk(visitor);
-                if let Some(item) = flags {
-                    item.walk(visitor);
-                }
-            }
-            Self::EncodeForUri(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Md5(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Sha1(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Sha256(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Sha384(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Sha512(a0) => {
-                a0.walk(visitor);
-            }
-            Self::CastInteger(a0) => {
-                a0.walk(visitor);
-            }
-            Self::CastDecimal(a0) => {
-                a0.walk(visitor);
-            }
-            Self::CastDouble(a0) => {
-                a0.walk(visitor);
-            }
-            Self::CastFloat(a0) => {
-                a0.walk(visitor);
-            }
-            Self::CastString(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Year(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Month(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Day(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Hours(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Minutes(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Seconds(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Timezone(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Tz(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Pi | Self::Now | Self::Rand | Self::Uuid | Self::StrUuid | Self::FreshBNode => {}
-            Self::Lang(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Iri(a0) => {
-                a0.walk(visitor);
-            }
-            Self::BNode(a0) => {
-                a0.walk(visitor);
-            }
-            Self::Datatype(a0)
-            | Self::CastBoolean(a0)
-            | Self::CastDateTime(a0)
-            | Self::Pos(a0)
-            | Self::TermString(a0)
-            | Self::IriToUri(a0)
-            | Self::EscapeHtmlUri(a0)
-            | Self::CastAnyUri(a0)
-            | Self::CastDate(a0)
-            | Self::CastDateTimeStamp(a0)
-            | Self::CastDayTimeDuration(a0)
-            | Self::CastDuration(a0)
-            | Self::CastGDay(a0)
-            | Self::CastGMonth(a0)
-            | Self::CastGMonthDay(a0)
-            | Self::CastGYear(a0)
-            | Self::CastGYearMonth(a0)
-            | Self::CastTime(a0)
-            | Self::CastYearMonthDuration(a0) => a0.walk(visitor),
-            Self::StrDt(left, right)
-            | Self::StrLang(left, right)
-            | Self::IntegerDiv(left, right)
-            | Self::Mod(left, right) => {
-                left.walk(visitor);
-                right.walk(visitor);
-            }
-        }
+        walk(Frame::Binding(self), visitor);
     }
 }
-pub(crate) trait FilterOperand {
-    fn walk_operand(&self, visitor: &mut impl Visitor);
+/// Pending borrowed syntax; never expanded substitutions or runtime facts.
+pub(crate) enum Frame<'a> {
+    Atom(&'a Atom),
+    Term(&'a Term),
+    LeaveTerm(&'a Term),
+    Literal(&'a Literal),
+    Binding(&'a BindExpr),
+    TermFilter(&'a BuiltinFilter),
+    ExpressionFilter(&'a BuiltinFilter<BindExpr>),
+}
+fn walk(first: Frame<'_>, visitor: &mut impl Visitor) {
+    // bounded: the pending frontier of one finite authored syntax tree.
+    let mut pending = vec![first];
+    while let Some(frame) = pending.pop() {
+        let mut reverse_from = pending.len();
+        match frame {
+            Frame::Atom(atom) => pending.extend(atom.terms.iter().map(Frame::Term)),
+            Frame::Term(term) => {
+                visitor.term(term);
+                pending.push(Frame::LeaveTerm(term));
+                reverse_from = pending.len();
+                match term {
+                    Term::Variable(_) | Term::Constant(_) => {}
+                    Term::TripleTerm(atom) => pending.push(Frame::Atom(atom)),
+                    Term::Skolem { args, .. } => pending.extend(args.iter().map(Frame::Term)),
+                }
+            }
+            Frame::LeaveTerm(term) => visitor.leave_term(term),
+            Frame::Literal(literal) => {
+                visitor.literal(literal);
+                match literal {
+                    Literal::Positive(atom) | Literal::Negative(atom) => {
+                        pending.push(Frame::Atom(atom))
+                    }
+                    Literal::Filter(filter) => pending.push(Frame::TermFilter(filter)),
+                    Literal::Bind { expr, .. } => pending.push(Frame::Binding(expr)),
+                    Literal::Aggregate(aggregate) => {
+                        for binding in &aggregate.bindings {
+                            pending.extend(binding.computation.operands().map(Frame::Binding));
+                        }
+                        pending.extend(aggregate.inner_body.iter().map(Frame::Literal));
+                    }
+                }
+            }
+            Frame::Binding(expr) => {
+                visitor.binding(expr);
+                match expr {
+                    BindExpr::Term(a0) => pending.push(Frame::Term(a0)),
+                    BindExpr::ConstructTemporal(constructor) => {
+                        constructor
+                            .operands()
+                            .for_each(|operand| pending.push(Frame::Binding(operand)));
+                    }
+                    BindExpr::GeoDistance(distance) => {
+                        for operand in distance.operands() {
+                            pending.push(Frame::Binding(operand));
+                        }
+                    }
+                    BindExpr::ToTimezone(adjustment) => {
+                        for operand in adjustment.operands() {
+                            pending.push(Frame::Binding(operand));
+                        }
+                    }
+                    BindExpr::Years(operand)
+                    | BindExpr::Months(operand)
+                    | BindExpr::Days(operand)
+                    | BindExpr::DurationMonths(operand)
+                    | BindExpr::DurationSeconds(operand)
+                    | BindExpr::TimeOnTimeline(operand)
+                    | BindExpr::DayOfWeek(operand)
+                    | BindExpr::Sqrt(operand)
+                    | BindExpr::Cbrt(operand)
+                    | BindExpr::Log(operand)
+                    | BindExpr::Log10(operand)
+                    | BindExpr::Log2(operand)
+                    | BindExpr::Exp(operand)
+                    | BindExpr::Exp10(operand)
+                    | BindExpr::Exp2(operand)
+                    | BindExpr::Sin(operand)
+                    | BindExpr::Cos(operand)
+                    | BindExpr::Asin(operand)
+                    | BindExpr::Acos(operand)
+                    | BindExpr::Tan(operand)
+                    | BindExpr::Atan(operand)
+                    | BindExpr::Sinh(operand)
+                    | BindExpr::Cosh(operand)
+                    | BindExpr::Tanh(operand)
+                    | BindExpr::Asinh(operand)
+                    | BindExpr::Acosh(operand)
+                    | BindExpr::Atanh(operand)
+                    | BindExpr::Erf(operand)
+                    | BindExpr::Erfc(operand)
+                    | BindExpr::Gamma(operand)
+                    | BindExpr::Lgamma(operand) => pending.push(Frame::Binding(operand)),
+                    BindExpr::Pow(left, right)
+                    | BindExpr::Hypot(left, right)
+                    | BindExpr::Atan2(left, right)
+                    | BindExpr::IriWithBase(left, right) => {
+                        pending.push(Frame::Binding(left));
+                        pending.push(Frame::Binding(right));
+                    }
+                    BindExpr::MinFn(parts) | BindExpr::MaxFn(parts) => {
+                        for part in parts {
+                            pending.push(Frame::Binding(part));
+                        }
+                    }
+                    BindExpr::Boolean(filter) => pending.push(Frame::ExpressionFilter(filter)),
+                    BindExpr::If {
+                        condition,
+                        then_branch,
+                        else_branch,
+                    } => {
+                        pending.push(Frame::Binding(condition));
+                        pending.push(Frame::Binding(then_branch));
+                        pending.push(Frame::Binding(else_branch));
+                    }
+                    BindExpr::Add(a0, a1) => {
+                        pending.push(Frame::Binding(a0));
+                        pending.push(Frame::Binding(a1));
+                    }
+                    BindExpr::Sub(a0, a1) => {
+                        pending.push(Frame::Binding(a0));
+                        pending.push(Frame::Binding(a1));
+                    }
+                    BindExpr::Mul(a0, a1) => {
+                        pending.push(Frame::Binding(a0));
+                        pending.push(Frame::Binding(a1));
+                    }
+                    BindExpr::Div(a0, a1) => {
+                        pending.push(Frame::Binding(a0));
+                        pending.push(Frame::Binding(a1));
+                    }
+                    BindExpr::Neg(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Abs(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Ceil(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Floor(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Round(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Str(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::StrLen(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::UCase(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::LCase(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Concat(a0) | BindExpr::Coalesce(a0) => {
+                        for item in a0 {
+                            pending.push(Frame::Binding(item));
+                        }
+                    }
+                    BindExpr::SubStr { value, start, len } => {
+                        pending.push(Frame::Binding(value));
+                        pending.push(Frame::Binding(start));
+                        if let Some(item) = len {
+                            pending.push(Frame::Binding(item));
+                        }
+                    }
+                    BindExpr::StrBefore(a0, a1) => {
+                        pending.push(Frame::Binding(a0));
+                        pending.push(Frame::Binding(a1));
+                    }
+                    BindExpr::StrAfter(a0, a1) => {
+                        pending.push(Frame::Binding(a0));
+                        pending.push(Frame::Binding(a1));
+                    }
+                    BindExpr::Replace {
+                        value,
+                        pattern,
+                        replacement,
+                        flags,
+                    } => {
+                        pending.push(Frame::Binding(value));
+                        pending.push(Frame::Binding(pattern));
+                        pending.push(Frame::Binding(replacement));
+                        if let Some(item) = flags {
+                            pending.push(Frame::Binding(item));
+                        }
+                    }
+                    BindExpr::EncodeForUri(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Md5(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Sha1(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Sha256(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Sha384(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Sha512(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::CastInteger(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::CastDecimal(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::CastDouble(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::CastFloat(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::CastString(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Year(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Month(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Day(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Hours(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Minutes(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Seconds(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Timezone(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Tz(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Pi
+                    | BindExpr::Now
+                    | BindExpr::Rand
+                    | BindExpr::Uuid
+                    | BindExpr::StrUuid
+                    | BindExpr::FreshBNode => {}
+                    BindExpr::Lang(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Iri(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::BNode(a0) => {
+                        pending.push(Frame::Binding(a0));
+                    }
+                    BindExpr::Datatype(a0)
+                    | BindExpr::CastBoolean(a0)
+                    | BindExpr::CastDateTime(a0)
+                    | BindExpr::Pos(a0)
+                    | BindExpr::TermString(a0)
+                    | BindExpr::IriToUri(a0)
+                    | BindExpr::EscapeHtmlUri(a0)
+                    | BindExpr::CastAnyUri(a0)
+                    | BindExpr::CastDate(a0)
+                    | BindExpr::CastDateTimeStamp(a0)
+                    | BindExpr::CastDayTimeDuration(a0)
+                    | BindExpr::CastDuration(a0)
+                    | BindExpr::CastGDay(a0)
+                    | BindExpr::CastGMonth(a0)
+                    | BindExpr::CastGMonthDay(a0)
+                    | BindExpr::CastGYear(a0)
+                    | BindExpr::CastGYearMonth(a0)
+                    | BindExpr::CastTime(a0)
+                    | BindExpr::CastYearMonthDuration(a0) => pending.push(Frame::Binding(a0)),
+                    BindExpr::StrDt(left, right)
+                    | BindExpr::StrLang(left, right)
+                    | BindExpr::IntegerDiv(left, right)
+                    | BindExpr::Mod(left, right) => {
+                        pending.push(Frame::Binding(left));
+                        pending.push(Frame::Binding(right));
+                    }
+                }
+            }
+            Frame::TermFilter(filter) => {
+                visitor.filter(filter.kind());
+                filter.push_frames(&mut pending);
+            }
+            Frame::ExpressionFilter(filter) => {
+                visitor.filter(filter.kind());
+                filter.push_frames(&mut pending);
+            }
+        }
+        // Preserve the previous preorder and term entry/exit callbacks.
+        pending[reverse_from..].reverse();
+    }
+}
+pub(crate) trait FilterOperand: Sized {
+    fn frame(&self) -> Frame<'_>;
+    fn filter_frame(filter: &BuiltinFilter<Self>) -> Frame<'_>;
 }
 impl FilterOperand for Term {
-    fn walk_operand(&self, visitor: &mut impl Visitor) {
-        self.walk(visitor);
+    fn frame(&self) -> Frame<'_> {
+        Frame::Term(self)
+    }
+    fn filter_frame(filter: &BuiltinFilter<Self>) -> Frame<'_> {
+        Frame::TermFilter(filter)
     }
 }
 impl FilterOperand for BindExpr {
-    fn walk_operand(&self, visitor: &mut impl Visitor) {
-        self.walk(visitor);
+    fn frame(&self) -> Frame<'_> {
+        Frame::Binding(self)
+    }
+    fn filter_frame(filter: &BuiltinFilter<Self>) -> Frame<'_> {
+        Frame::ExpressionFilter(filter)
     }
 }
 impl<Operand> BuiltinFilter<Operand> {
@@ -324,79 +364,87 @@ impl<Operand> BuiltinFilter<Operand> {
     where
         Operand: FilterOperand,
     {
-        visitor.filter(self.kind());
+        walk(Operand::filter_frame(self), visitor);
+    }
+    fn push_frames<'a>(&'a self, pending: &mut Vec<Frame<'a>>)
+    where
+        Operand: FilterOperand,
+    {
         match self {
-            Self::Eq(a0, a1) | Self::SameTerm(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::Eq(a0, a1) | BuiltinFilter::SameTerm(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::Ne(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::Ne(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::Lt(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::Lt(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::Le(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::Le(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::Gt(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::Gt(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::Ge(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::Ge(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::StrStarts(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::StrStarts(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::StrEnds(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::StrEnds(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::Contains(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::Contains(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::RegexMatch {
+            BuiltinFilter::RegexMatch {
                 value,
                 pattern,
                 flags,
             } => {
-                value.walk_operand(visitor);
-                pattern.walk_operand(visitor);
+                pending.push(value.frame());
+                pending.push(pattern.frame());
                 if let Some(item) = flags {
-                    item.walk_operand(visitor);
+                    pending.push(item.frame());
                 }
             }
-            Self::IsIri(a0) => a0.walk_operand(visitor),
-            Self::IsLiteral(a0) => {
-                a0.walk_operand(visitor);
+            BuiltinFilter::IsIri(a0) => pending.push(a0.frame()),
+            BuiltinFilter::IsLiteral(a0) => {
+                pending.push(a0.frame());
             }
-            Self::IsBlank(a0) => {
-                a0.walk_operand(visitor);
+            BuiltinFilter::IsBlank(a0) => {
+                pending.push(a0.frame());
             }
-            Self::IsNumeric(a0) | Self::IsInteger(a0) | Self::IsDecimal(a0) | Self::Bound(a0) => {
-                a0.walk_operand(visitor);
+            BuiltinFilter::IsNumeric(a0)
+            | BuiltinFilter::IsInteger(a0)
+            | BuiltinFilter::IsDecimal(a0)
+            | BuiltinFilter::Bound(a0) => {
+                pending.push(a0.frame());
             }
-            Self::LangMatches(a0, a1) => {
-                a0.walk_operand(visitor);
-                a1.walk_operand(visitor);
+            BuiltinFilter::LangMatches(a0, a1) => {
+                pending.push(a0.frame());
+                pending.push(a1.frame());
             }
-            Self::And(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+            BuiltinFilter::And(a0, a1) => {
+                pending.push(Operand::filter_frame(a0));
+                pending.push(Operand::filter_frame(a1));
             }
-            Self::Or(a0, a1) => {
-                a0.walk(visitor);
-                a1.walk(visitor);
+            BuiltinFilter::Or(a0, a1) => {
+                pending.push(Operand::filter_frame(a0));
+                pending.push(Operand::filter_frame(a1));
             }
-            Self::Not(a0) => {
-                a0.walk(visitor);
+            BuiltinFilter::Not(a0) => {
+                pending.push(Operand::filter_frame(a0));
             }
         }
     }
