@@ -63,3 +63,56 @@ fn shared_subterms_do_not_expand_as_ground_trees() {
     *cyclic.terms.last_mut().expect("leaf argument") = variable("z", 0);
     assert!(!overlaps(&head, &cyclic), "shared roots must remain finite");
 }
+
+/// A flat tuple uses only equality constraints. Two constants suffice to
+/// witness any satisfiable tuple in this finite vocabulary; variables on
+/// opposite sides have independent substitutions even when names coincide.
+#[test]
+fn flat_overlap_matches_exhaustive_ground_substitutions() {
+    fn tuple(mut code: usize) -> Atom {
+        let terms = (0..3)
+            .map(|_| {
+                let digit = code % 4;
+                code /= 4;
+                match digit {
+                    0 | 1 => Term::Constant(ConstantSymbol::new(format!("c{digit}"))),
+                    _ => variable("x", digit - 2),
+                }
+            })
+            .collect();
+        atom("p", terms)
+    }
+    fn grounded(atom: &Atom, substitution: usize) -> Vec<String> {
+        atom.terms
+            .iter()
+            .map(|term| match term {
+                Term::Constant(value) => value.as_str().to_owned(),
+                Term::Variable(name) => {
+                    let index = match name.as_str() {
+                        "x0" => 0,
+                        "x1" => 1,
+                        _ => panic!("unexpected oracle variable"),
+                    };
+                    format!("c{}", (substitution >> index) & 1)
+                }
+                _ => panic!("oracle only accepts flat tuples"),
+            })
+            .collect()
+    }
+    for left_code in 0..64 {
+        let left = tuple(left_code);
+        for right_code in 0..64 {
+            let right = tuple(right_code);
+            let expected = (0..4).any(|left_substitution| {
+                (0..4).any(|right_substitution| {
+                    grounded(&left, left_substitution) == grounded(&right, right_substitution)
+                })
+            });
+            assert_eq!(
+                overlaps(&left, &right),
+                expected,
+                "left={left:?}, right={right:?}"
+            );
+        }
+    }
+}
