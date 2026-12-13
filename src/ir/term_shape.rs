@@ -55,19 +55,50 @@ impl Term {
         if let Err(error) = self.validate_node_structure_within(limits) {
             return Some((path, TermFault::Shape(error)));
         }
-        let args: &[Term] = match self {
-            Self::Variable(_) | Self::Constant(_) => &[],
-            Self::TripleTerm(atom) => &atom.terms,
-            Self::Skolem { args, .. } => {
-                if in_body {
-                    return Some((path, TermFault::SkolemInBody));
+        enum Frame<'a> {
+            Enter(&'a Term, Option<AtomSlot>),
+            Leave(bool),
+        }
+        // bounded: traversal frames and path slots in one finite authored term.
+        let mut pending = vec![Frame::Enter(self, None)];
+        let mut slots = Vec::new();
+        while let Some(frame) = pending.pop() {
+            let (term, slot) = match frame {
+                Frame::Enter(term, slot) => (term, slot),
+                Frame::Leave(pop) => {
+                    if pop {
+                        slots.pop().expect("entered child path");
+                    }
+                    continue;
                 }
-                args
+            };
+            if let Some(slot) = slot {
+                slots.push(slot);
             }
-        };
-        args.iter().enumerate().find_map(|(slot, arg)| {
-            arg.locate_fault(path.child(AtomSlot::new(slot)), in_body, limits)
-        })
+            // Root depth bounds every descendant triple. Skolem argument
+            // shape is independent and retains precedence over body position.
+            if matches!(term, Self::Skolem { .. }) {
+                if let Err(error) = term.validate_node_structure_within(limits) {
+                    return Some((path.with_nested_suffix(&slots), TermFault::Shape(error)));
+                }
+                if in_body {
+                    return Some((path.with_nested_suffix(&slots), TermFault::SkolemInBody));
+                }
+            }
+            let args: &[Term] = match term {
+                Self::Variable(_) | Self::Constant(_) => &[],
+                Self::TripleTerm(atom) => &atom.terms,
+                Self::Skolem { args, .. } => args,
+            };
+            pending.push(Frame::Leave(slot.is_some()));
+            pending.extend(
+                args.iter()
+                    .enumerate()
+                    .rev()
+                    .map(|(index, term)| Frame::Enter(term, Some(AtomSlot::new(index)))),
+            );
+        }
+        None
     }
 }
 

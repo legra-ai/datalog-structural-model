@@ -3,17 +3,21 @@
 use crate::ir::{Atom, ConstantSymbol, PredicateSymbol, Term, VariableSymbol};
 use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct NodeId(usize);
+
 enum Pattern {
     Variable(usize),
     Constant(ConstantSymbol),
-    Triple(PredicateSymbol, Vec<Self>),
+    Triple(PredicateSymbol, Vec<NodeId>),
 }
 
 #[derive(Default)]
 struct Unifier {
-    variables: BTreeMap<(bool, VariableSymbol), usize>,
-    bindings: Vec<Option<Pattern>>,
+    variables: BTreeMap<(bool, VariableSymbol), NodeId>,
+    bindings: Vec<Option<NodeId>>,
+    // bounded: one flat arena node per term in two finite authored atoms.
+    nodes: Vec<Pattern>,
     #[cfg(test)]
     work: std::cell::Cell<usize>,
 }
@@ -37,7 +41,7 @@ impl Unifier {
             .zip(&body.terms)
             .map(|(left, right)| (self.pattern(left, false), self.pattern(right, true)))
             .collect();
-        // bounded: distinct equations over the two finite authored term DAGs.
+        // bounded: distinct node equations over the two finite authored term DAGs.
         // Bindings only gain constraints, so a processed equation stays satisfied.
         let mut processed = BTreeSet::new();
         while let Some((left, right)) = pending.pop() {
@@ -45,22 +49,28 @@ impl Unifier {
             self.work.set(self.work.get() + 1);
             let left = self.resolve(left);
             let right = self.resolve(right);
-            if !processed.insert((left.clone(), right.clone())) {
+            if !processed.insert((left, right)) {
                 continue;
             }
-            match (left, right) {
+            match (&self.nodes[left.0], &self.nodes[right.0]) {
                 (Pattern::Variable(a), Pattern::Variable(b)) if a == b => {}
-                (Pattern::Variable(variable), value) | (value, Pattern::Variable(variable)) => {
-                    if self.occurs(variable, &value) {
+                (Pattern::Variable(variable), _) => {
+                    if self.occurs(*variable, right) {
                         return false;
                     }
-                    self.bindings[variable] = Some(value);
+                    self.bindings[*variable] = Some(right);
+                }
+                (_, Pattern::Variable(variable)) => {
+                    if self.occurs(*variable, left) {
+                        return false;
+                    }
+                    self.bindings[*variable] = Some(left);
                 }
                 (Pattern::Constant(a), Pattern::Constant(b)) if a == b => {}
                 (Pattern::Triple(a, left), Pattern::Triple(b, right))
                     if a == b && left.len() == right.len() =>
                 {
-                    pending.extend(left.into_iter().zip(right));
+                    pending.extend(left.iter().copied().zip(right.iter().copied()));
                 }
                 _ => return false,
             }
@@ -68,66 +78,92 @@ impl Unifier {
         true
     }
 
-    fn fresh(&mut self) -> usize {
-        let index = self.bindings.len();
+    fn add(&mut self, pattern: Pattern) -> NodeId {
+        let node = NodeId(self.nodes.len());
+        self.nodes.push(pattern);
+        node
+    }
+
+    fn fresh(&mut self) -> NodeId {
+        let variable = self.bindings.len();
         self.bindings.push(None);
-        index
+        self.add(Pattern::Variable(variable))
     }
 
-    fn pattern(&mut self, term: &Term, side: bool) -> Pattern {
-        match term {
-            Term::Variable(name) => {
-                let key = (side, name.clone());
-                let index = if let Some(&index) = self.variables.get(&key) {
-                    index
-                } else {
-                    let index = self.fresh();
-                    self.variables.insert(key, index);
-                    index
-                };
-                Pattern::Variable(index)
-            }
-            Term::Constant(value) => Pattern::Constant(value.clone()),
-            Term::TripleTerm(atom) => Pattern::Triple(
-                atom.predicate.clone(),
-                atom.terms
-                    .iter()
-                    .map(|term| self.pattern(term, side))
-                    .collect(),
-            ),
-            Term::Skolem { .. } => Pattern::Variable(self.fresh()),
+    fn variable(&mut self, name: &VariableSymbol, side: bool) -> NodeId {
+        let key = (side, name.clone());
+        if let Some(&node) = self.variables.get(&key) {
+            return node;
         }
+        let node = self.fresh();
+        self.variables.insert(key, node);
+        node
     }
 
-    fn resolve(&self, mut pattern: Pattern) -> Pattern {
-        while let Pattern::Variable(variable) = pattern {
-            let Some(value) = &self.bindings[variable] else {
-                break;
-            };
-            pattern = value.clone();
+    fn pattern(&mut self, term: &Term, side: bool) -> NodeId {
+        enum Frame<'a> {
+            Term(&'a Term),
+            Triple(&'a PredicateSymbol, usize),
         }
-        pattern
-    }
-
-    fn occurs(&self, variable: usize, value: &Pattern) -> bool {
-        // bounded: terms and bindings of the two finite rule atoms.
-        let mut pending = vec![value];
-        // bounded: each variable binding is visited at most once per occurs check.
-        let mut visited = BTreeSet::new();
-        while let Some(value) = pending.pop() {
+        // bounded: frames and completed operands of this finite authored term.
+        let mut pending = vec![Frame::Term(term)];
+        let mut completed = Vec::new();
+        while let Some(frame) = pending.pop() {
             #[cfg(test)]
             self.work.set(self.work.get() + 1);
-            match value {
+            let node = match frame {
+                Frame::Term(Term::Variable(name)) => self.variable(name, side),
+                Frame::Term(Term::Constant(value)) => self.add(Pattern::Constant(value.clone())),
+                Frame::Term(Term::Skolem { .. }) => self.fresh(),
+                Frame::Term(Term::TripleTerm(atom)) => {
+                    pending.push(Frame::Triple(&atom.predicate, atom.terms.len()));
+                    pending.extend(atom.terms.iter().rev().map(Frame::Term));
+                    continue;
+                }
+                Frame::Triple(predicate, arity) => {
+                    let start = completed
+                        .len()
+                        .checked_sub(arity)
+                        .expect("completed operands");
+                    let args = completed.split_off(start);
+                    self.add(Pattern::Triple(predicate.clone(), args))
+                }
+            };
+            completed.push(node);
+        }
+        assert_eq!(completed.len(), 1, "one completed pattern root");
+        completed.pop().expect("completed root")
+    }
+
+    fn resolve(&self, mut node: NodeId) -> NodeId {
+        while let Pattern::Variable(variable) = self.nodes[node.0] {
+            let Some(value) = self.bindings[variable] else {
+                break;
+            };
+            node = value;
+        }
+        node
+    }
+
+    fn occurs(&self, variable: usize, value: NodeId) -> bool {
+        // bounded: nodes and bindings of the two finite authored rule atoms.
+        let mut pending = vec![value];
+        // Visit each shared node at most once per occurs check.
+        let mut visited = BTreeSet::new();
+        while let Some(node) = pending.pop() {
+            #[cfg(test)]
+            self.work.set(self.work.get() + 1);
+            if !visited.insert(node) {
+                continue;
+            }
+            match &self.nodes[node.0] {
                 Pattern::Variable(index) if *index == variable => return true,
                 Pattern::Variable(index) => {
-                    if !visited.insert(*index) {
-                        continue;
-                    }
-                    if let Some(bound) = &self.bindings[*index] {
+                    if let Some(bound) = self.bindings[*index] {
                         pending.push(bound);
                     }
                 }
-                Pattern::Triple(_, terms) => pending.extend(terms),
+                Pattern::Triple(_, terms) => pending.extend(terms.iter().copied()),
                 Pattern::Constant(_) => {}
             }
         }
