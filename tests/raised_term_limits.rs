@@ -1,8 +1,8 @@
 //! Explicit nesting limits apply to program admission and dependency matching.
 use datalog_structural_model::{
-    Atom, AtomSlot, ConstantSymbol, EqualityMode, Literal, LiteralIndex, LiteralPath,
-    PredicateSymbol, Program, ProgramValidationError, Rule, Term, TermRoot, ValidationLimits,
-    VariableSymbol,
+    Atom, AtomSlot, ConstantSymbol, DatalogCapabilities, DatalogProfile, EqualityMode, Literal,
+    LiteralIndex, LiteralPath, PredicateSymbol, ProfileCheckError, Program, ProgramValidationError,
+    Rule, Term, TermRoot, ValidationLimits, VariableSymbol,
 };
 use std::{env, process::Command, thread};
 
@@ -89,12 +89,30 @@ fn raised_term_limits_preserve_admission_matching_and_fault_paths() {
                     _ => panic!("unknown scenario"),
                 };
                 let program = Program { rules };
-                let result = program.validate_within(
-                    EqualityMode::Default,
-                    &ValidationLimits::standard().with_triple_term_nesting(depth),
+                let limits = ValidationLimits::standard().with_triple_term_nesting(depth);
+                let result = program.validate_within(EqualityMode::Default, &limits);
+                let profile_result = program.validate_for(
+                    &DatalogProfile::new(
+                        DatalogCapabilities::all_model_features(),
+                        EqualityMode::Default,
+                    )
+                    .with_limits(limits),
                 );
                 // Isolate borrowed admission from recursive destruction of accepted IR.
                 std::mem::forget(program);
+                match scenario.as_str() {
+                    "body-skolem" | "invalid-skolem" => {
+                        let Err(ProfileCheckError::InvalidProgram(error)) = profile_result else {
+                            panic!("profile must preserve the structural error");
+                        };
+                        assert_eq!(Some(&error), result.as_ref().err());
+                    }
+                    "positive-cycle" => assert!(matches!(
+                        profile_result,
+                        Err(ProfileCheckError::TerminationUncertified(_))
+                    )),
+                    _ => assert_eq!(profile_result, Ok(())),
+                }
                 let term = match (scenario.as_str(), result) {
                     (
                         "body-skolem",
