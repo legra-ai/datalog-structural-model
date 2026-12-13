@@ -230,4 +230,51 @@ mod tests {
         let ordered: Vec<&str> = set.iter().map(ConstantSymbol::as_str).collect();
         assert_eq!(ordered, ["a", "b", "c"]);
     }
+
+    #[test]
+    fn rejected_term_constructors_release_every_owned_leaf() {
+        use crate::{Atom, GroundAtom, GroundTerm, Term};
+        for mode in ["term", "ground", "skolem"] {
+            let leaf = ConstantSymbol::new("rejected-leaf");
+            let witness = Arc::downgrade(&leaf.value);
+            if mode == "ground" {
+                let mut term = GroundTerm::Constant(leaf.clone());
+                for _ in 0..8 {
+                    term = GroundTerm::TripleTerm(Box::new(GroundAtom {
+                        predicate: PredicateSymbol::new("triple"),
+                        args: vec![term],
+                    }));
+                }
+                assert!(
+                    GroundTerm::try_triple_term(GroundAtom {
+                        predicate: PredicateSymbol::new("outer"),
+                        args: vec![term, GroundTerm::Constant(leaf)],
+                    })
+                    .is_err()
+                );
+            } else {
+                let mut term = Term::Constant(leaf.clone());
+                for _ in 0..8 {
+                    term = Term::TripleTerm(Box::new(Atom {
+                        predicate: PredicateSymbol::new("triple"),
+                        terms: vec![term],
+                    }));
+                }
+                let args = vec![term, Term::Constant(leaf)];
+                let result = if mode == "skolem" {
+                    Term::try_skolem(ConstantSymbol::new("outer"), args)
+                } else {
+                    Term::try_triple_term(Atom {
+                        predicate: PredicateSymbol::new("outer"),
+                        terms: args,
+                    })
+                };
+                assert!(result.is_err());
+            }
+            assert!(
+                witness.upgrade().is_none(),
+                "{mode} retained rejected leaves"
+            );
+        }
+    }
 }
