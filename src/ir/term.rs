@@ -76,14 +76,14 @@ impl Term {
     /// triple terms and Skolem arguments. Repeated occurrences are retained.
     /// This traverses authored syntax without cloning symbols or resolving values.
     pub fn visit_variables<'a>(&'a self, visitor: &mut impl FnMut(&'a VariableSymbol)) {
-        match self {
-            Self::Variable(variable) => visitor(variable),
-            Self::Constant(_) => {}
-            Self::TripleTerm(atom) => atom.visit_variables(visitor),
-            Self::Skolem { args, .. } => {
-                for term in args {
-                    term.visit_variables(visitor);
-                }
+        // bounded: pending subterms in this finite authored term.
+        let mut pending = vec![self];
+        while let Some(term) = pending.pop() {
+            match term {
+                Self::Variable(variable) => visitor(variable),
+                Self::Constant(_) => {}
+                Self::TripleTerm(atom) => pending.extend(atom.terms.iter().rev()),
+                Self::Skolem { args, .. } => pending.extend(args.iter().rev()),
             }
         }
     }

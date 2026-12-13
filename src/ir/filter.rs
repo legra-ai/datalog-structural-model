@@ -123,45 +123,49 @@ impl BuiltinFilter {
 
 impl<Operand> BuiltinFilter<Operand> {
     /// Visit operands in authored order without changing Boolean evaluation.
-    pub(crate) fn visit_operands(&self, visit: &mut impl FnMut(&Operand)) {
-        match self {
-            Self::Eq(a, b)
-            | Self::SameTerm(a, b)
-            | Self::Ne(a, b)
-            | Self::Lt(a, b)
-            | Self::Le(a, b)
-            | Self::Gt(a, b)
-            | Self::Ge(a, b)
-            | Self::StrStarts(a, b)
-            | Self::StrEnds(a, b)
-            | Self::Contains(a, b)
-            | Self::LangMatches(a, b) => {
-                visit(a);
-                visit(b);
-            }
-            Self::RegexMatch {
-                value,
-                pattern,
-                flags,
-            } => {
-                visit(value);
-                visit(pattern);
-                if let Some(flags) = flags {
-                    visit(flags);
+    pub(crate) fn visit_operands<'a>(&'a self, visit: &mut impl FnMut(&'a Operand)) {
+        // bounded: pending filters in this finite authored expression.
+        let mut pending = vec![self];
+        while let Some(filter) = pending.pop() {
+            match filter {
+                Self::Eq(a, b)
+                | Self::SameTerm(a, b)
+                | Self::Ne(a, b)
+                | Self::Lt(a, b)
+                | Self::Le(a, b)
+                | Self::Gt(a, b)
+                | Self::Ge(a, b)
+                | Self::StrStarts(a, b)
+                | Self::StrEnds(a, b)
+                | Self::Contains(a, b)
+                | Self::LangMatches(a, b) => {
+                    visit(a);
+                    visit(b);
                 }
+                Self::RegexMatch {
+                    value,
+                    pattern,
+                    flags,
+                } => {
+                    visit(value);
+                    visit(pattern);
+                    if let Some(flags) = flags {
+                        visit(flags);
+                    }
+                }
+                Self::IsIri(t)
+                | Self::IsLiteral(t)
+                | Self::IsBlank(t)
+                | Self::IsNumeric(t)
+                | Self::IsInteger(t)
+                | Self::IsDecimal(t)
+                | Self::Bound(t) => visit(t),
+                Self::And(lhs, rhs) | Self::Or(lhs, rhs) => {
+                    pending.push(rhs.as_ref());
+                    pending.push(lhs.as_ref());
+                }
+                Self::Not(inner) => pending.push(inner.as_ref()),
             }
-            Self::IsIri(t)
-            | Self::IsLiteral(t)
-            | Self::IsBlank(t)
-            | Self::IsNumeric(t)
-            | Self::IsInteger(t)
-            | Self::IsDecimal(t)
-            | Self::Bound(t) => visit(t),
-            Self::And(lhs, rhs) | Self::Or(lhs, rhs) => {
-                lhs.visit_operands(visit);
-                rhs.visit_operands(visit);
-            }
-            Self::Not(inner) => inner.visit_operands(visit),
         }
     }
 }
