@@ -79,9 +79,15 @@ impl Term {
         limits: &ValidationLimits,
     ) -> Result<(), TermShapeError> {
         self.validate_node_structure_within(limits)?;
-        if let Self::TripleTerm(atom) = self {
-            for term in &atom.terms {
-                term.validate_structure_within(limits)?;
+        // The root's maximum depth bounds every descendant triple term.
+        // Only Skolem argument shape remains to check below it.
+        // bounded: pending nodes in this finite authored term, never facts.
+        let mut pending = vec![self];
+        while let Some(term) = pending.pop() {
+            match term {
+                Self::TripleTerm(atom) => pending.extend(atom.terms.iter().rev()),
+                Self::Skolem { .. } => term.validate_node_structure_within(limits)?,
+                Self::Variable(_) | Self::Constant(_) => {}
             }
         }
         Ok(())
@@ -113,12 +119,17 @@ impl Term {
 }
 impl GroundTerm {
     fn nesting_depth(&self) -> usize {
-        match self {
-            Self::Constant(_) => 0,
-            Self::TripleTerm(atom) => {
-                1 + atom.args.iter().map(Self::nesting_depth).max().unwrap_or(0)
+        // bounded: pending nodes in this finite authored ground term, never facts.
+        let mut pending = vec![(self, 0_usize)];
+        let mut maximum = 0;
+        while let Some((term, depth)) = pending.pop() {
+            if let Self::TripleTerm(atom) = term {
+                let depth = depth + 1;
+                maximum = maximum.max(depth);
+                pending.extend(atom.args.iter().map(|term| (term, depth)));
             }
         }
+        maximum
     }
     /// Construct a grounded structured term with checked nesting.
     /// # Errors

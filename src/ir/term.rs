@@ -101,10 +101,17 @@ impl Term {
     /// contains other terms.
     #[must_use]
     pub(super) fn nesting_depth(&self) -> usize {
-        match self {
-            Self::Variable(_) | Self::Constant(_) | Self::Skolem { .. } => 0,
-            Self::TripleTerm(atom) => 1 + atom.nesting_depth(),
+        // bounded: pending nodes in this finite authored term, never facts.
+        let mut pending = vec![(self, 0_usize)];
+        let mut maximum = 0;
+        while let Some((term, depth)) = pending.pop() {
+            if let Self::TripleTerm(atom) = term {
+                let depth = depth + 1;
+                maximum = maximum.max(depth);
+                pending.extend(atom.terms.iter().map(|term| (term, depth)));
+            }
         }
+        maximum
     }
 
     /// Returns `true` when the term is a `SKOLEM(...)` function

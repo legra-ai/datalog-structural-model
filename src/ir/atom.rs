@@ -46,19 +46,6 @@ impl Atom {
             acc.insert(variable.clone());
         });
     }
-
-    /// Maximum [`Term::TripleTerm`] nesting depth observed
-    /// anywhere in this atom's argument tree. `0` for a
-    /// plain-term atom; otherwise the depth of the deepest
-    /// nested triple-term.
-    #[must_use]
-    pub(super) fn nesting_depth(&self) -> usize {
-        self.terms
-            .iter()
-            .map(Term::nesting_depth)
-            .max()
-            .unwrap_or(0)
-    }
 }
 
 /// Display an [`Atom`] as `predicate(term_1, term_2, …)`. Used
