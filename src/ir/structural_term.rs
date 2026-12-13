@@ -51,18 +51,36 @@ impl Term {
     /// # Errors
     /// Rejects excessive nesting or invalid nested Skolem arguments.
     pub fn try_triple_term(atom: Atom) -> Result<Self, TermShapeError> {
-        let term = Self::TripleTerm(Box::new(atom));
-        term.validate_structure()?;
-        Ok(term)
+        Self::TripleTerm(Box::new(atom)).into_checked()
     }
     /// Construct a deterministic head term with flat arguments.
     /// # Errors
     /// Rejects arguments other than variables and constants.
     pub fn try_skolem(name: ConstantSymbol, args: Vec<Self>) -> Result<Self, TermShapeError> {
-        let term = Self::Skolem { name, args };
-        term.validate_structure()?;
-        Ok(term)
+        Self::Skolem { name, args }.into_checked()
     }
+    pub(super) fn into_checked(self) -> Result<Self, TermShapeError> {
+        match self.validate_structure() {
+            Ok(()) => Ok(self),
+            Err(error) => {
+                self.discard_rejected();
+                Err(error)
+            }
+        }
+    }
+
+    fn discard_rejected(self) {
+        // bounded: owned nodes of this finite rejected term, never facts.
+        let mut pending = vec![self];
+        while let Some(term) = pending.pop() {
+            match term {
+                Self::TripleTerm(atom) => pending.extend(atom.terms),
+                Self::Skolem { args, .. } => pending.extend(args),
+                Self::Variable(_) | Self::Constant(_) => {}
+            }
+        }
+    }
+
     /// Check context-free structure under the standard
     /// [`ValidationLimits`]. Rule-position and binding checks require
     /// [`super::Program::validate`].
@@ -135,10 +153,24 @@ impl GroundTerm {
     /// # Errors
     /// Rejects excessive triple-term nesting.
     pub fn try_triple_term(atom: GroundAtom) -> Result<Self, TermShapeError> {
-        let term = Self::TripleTerm(Box::new(atom));
-        term.validate_structure()?;
-        Ok(term)
+        Self::TripleTerm(Box::new(atom)).into_checked()
     }
+    pub(super) fn into_checked(self) -> Result<Self, TermShapeError> {
+        match self.validate_structure() {
+            Ok(()) => Ok(self),
+            Err(error) => {
+                // bounded: owned nodes of this finite rejected ground term, never facts.
+                let mut pending = vec![self];
+                while let Some(term) = pending.pop() {
+                    if let Self::TripleTerm(atom) = term {
+                        pending.extend(atom.args);
+                    }
+                }
+                Err(error)
+            }
+        }
+    }
+
     /// Check the standard nesting invariant used before grounding a program.
     /// # Errors
     /// Rejects excessive triple-term nesting.

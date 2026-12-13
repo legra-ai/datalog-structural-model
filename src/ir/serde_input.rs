@@ -60,8 +60,7 @@ impl TryFrom<TermInput> for super::Term {
             TermInput::TripleTerm(value) => Self::TripleTerm(value),
             TermInput::Skolem { name, args } => Self::Skolem { name, args },
         };
-        term.validate_structure()?;
-        Ok(term)
+        term.into_checked()
     }
 }
 #[derive(serde::Deserialize)]
@@ -77,7 +76,6 @@ impl TryFrom<GroundTermInput> for super::GroundTerm {
             GroundTermInput::Constant(value) => Self::Constant(value),
             GroundTermInput::TripleTerm(value) => Self::TripleTerm(value),
         };
-        term.validate_structure()?;
-        Ok(term)
+        term.into_checked()
     }
 }
