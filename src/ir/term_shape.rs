@@ -150,12 +150,8 @@ impl Visitor for ExpressionScanner<'_> {
 }
 
 impl Literal {
-    fn locate_fault(
-        &self,
-        path: &LiteralPath,
-        limits: &ValidationLimits,
-    ) -> Option<(LiteralPath, TermPath, TermFault)> {
-        let found = match self {
+    fn locate_fault(&self, limits: &ValidationLimits) -> Option<(TermPath, TermFault)> {
+        match self {
             Self::Positive(atom) | Self::Negative(atom) => atom.locate_fault(true, limits),
             Self::Filter(filter) => {
                 let mut scanner = ExpressionScanner::new(limits);
@@ -174,26 +170,39 @@ impl Literal {
                         operand.walk(&mut scanner);
                     }
                 }
-                if scanner.fault.is_none() {
-                    return locate_in_body(&aggregate.inner_body, Some(path), limits);
-                }
                 scanner.fault
             }
-        };
-        found.map(|(term, fault)| (path.clone(), term, fault))
+        }
     }
 }
 
 fn locate_in_body(
     body: &[Literal],
-    parent: Option<&LiteralPath>,
     limits: &ValidationLimits,
 ) -> Option<(LiteralPath, TermPath, TermFault)> {
-    body.iter().enumerate().find_map(|(index, literal)| {
-        let index = LiteralIndex::new(index);
-        let path = parent.map_or_else(|| LiteralPath::top(index), |path| path.inner(index));
-        literal.locate_fault(&path, limits)
-    })
+    // bounded: one iterator and path step per enclosing authored aggregate.
+    // Materialize the diagnostic path only for the first pre-order fault.
+    let mut scopes = vec![body.iter().enumerate()];
+    let mut steps = Vec::new();
+    while let Some(scope) = scopes.last_mut() {
+        if let Some((index, literal)) = scope.next() {
+            steps.push(LiteralIndex::new(index));
+            if let Some((term, fault)) = literal.locate_fault(limits) {
+                return Some((LiteralPath::from_steps(steps), term, fault));
+            }
+            if let Literal::Aggregate(aggregate) = literal {
+                scopes.push(aggregate.inner_body.iter().enumerate());
+            } else {
+                steps.pop().expect("entered literal");
+            }
+        } else {
+            scopes.pop();
+            if !scopes.is_empty() {
+                steps.pop().expect("entered aggregate");
+            }
+        }
+    }
+    None
 }
 
 impl Rule {
@@ -207,7 +216,7 @@ impl Rule {
                 return Err(fault.into_error(rule, RuleSite::Head(atom), term));
             }
         }
-        match locate_in_body(&self.body, None, limits) {
+        match locate_in_body(&self.body, limits) {
             Some((literal, term, fault)) => {
                 Err(fault.into_error(rule, RuleSite::Body(literal), term))
             }

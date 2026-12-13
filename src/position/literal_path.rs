@@ -30,6 +30,11 @@ where
 }
 
 impl LiteralPath {
+    pub(crate) fn from_steps(steps: Vec<LiteralIndex>) -> Self {
+        assert!(!steps.is_empty(), "literal path needs an outer position");
+        Self(steps)
+    }
+
     /// Path to a literal directly in the rule body.
     #[must_use]
     pub fn top(index: LiteralIndex) -> Self {
