@@ -109,13 +109,17 @@ impl Literal {
 }
 
 impl Literal {
-    /// Number of literals in `body`, recursing into aggregate inner bodies.
+    /// Number of literals in `body`, including aggregate inner bodies.
     pub(super) fn count(body: &[Self]) -> usize {
-        body.iter()
-            .map(|literal| match literal {
-                Self::Aggregate(aggregate) => 1 + Self::count(&aggregate.inner_body),
-                _ => 1,
-            })
-            .sum()
+        // bounded: pending literals of one finite authored rule body.
+        let mut pending: Vec<_> = body.iter().collect();
+        let mut count = 0;
+        while let Some(literal) = pending.pop() {
+            count += 1;
+            if let Self::Aggregate(aggregate) = literal {
+                pending.extend(&aggregate.inner_body);
+            }
+        }
+        count
     }
 }

@@ -454,6 +454,11 @@ depth within the limit. Limit errors (`rule-count-exceeded`,
 `body-length-exceeded`, `triple-term-nesting-exceeded`, `skolem-depth-exceeded`)
 report the limit and the value reached.
 
+Literal counting and term-shape scanning use heap traversal through aggregate
+bodies, including invalid nesting. Validation retains its error order: body
+length, term-shape faults, then safety and nested-aggregate rejection. Raising
+the body-length limit does not enable nested aggregates.
+
 ## Program and contract digests
 
 `Program::digest` returns a `ProgramDigest`: a 32-byte BLAKE3 content identity
