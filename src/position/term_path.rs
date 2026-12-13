@@ -50,6 +50,15 @@ impl TermPath {
         }
     }
 
+    pub(crate) fn with_nested_suffix(&self, suffix: &[AtomSlot]) -> Self {
+        let mut nested = self.nested.clone();
+        nested.extend_from_slice(suffix);
+        Self {
+            root: self.root,
+            nested,
+        }
+    }
+
     /// The outermost term's position.
     #[must_use]
     pub fn root(&self) -> TermRoot {
