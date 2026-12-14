@@ -48,7 +48,7 @@ pub(super) enum TermInput {
     TripleTerm(Box<Atom>),
     Skolem {
         name: super::ConstantSymbol,
-        args: Vec<super::Term>,
+        args: Vec<SkolemArgumentInput>,
     },
 }
 impl TryFrom<TermInput> for super::Term {
@@ -58,9 +58,30 @@ impl TryFrom<TermInput> for super::Term {
             TermInput::Variable(value) => Self::Variable(value),
             TermInput::Constant(value) => Self::Constant(value),
             TermInput::TripleTerm(value) => Self::TripleTerm(value),
-            TermInput::Skolem { name, args } => Self::Skolem { name, args },
+            TermInput::Skolem { name, args } => Self::Skolem {
+                name,
+                // bounded: flat arguments of this finite authored term.
+                args: args.into_iter().map(super::Term::from).collect(),
+            },
         };
         term.into_checked()
+    }
+}
+
+// Match the accepted Term variant names and binary indices, while rejecting
+// nested term tags before asking the deserializer to read their contents.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) enum SkolemArgumentInput {
+    Variable(super::VariableSymbol),
+    Constant(super::ConstantSymbol),
+}
+impl From<SkolemArgumentInput> for super::Term {
+    fn from(input: SkolemArgumentInput) -> Self {
+        match input {
+            SkolemArgumentInput::Variable(value) => Self::Variable(value),
+            SkolemArgumentInput::Constant(value) => Self::Constant(value),
+        }
     }
 }
 #[derive(serde::Deserialize)]
