@@ -9,20 +9,7 @@ include!(concat!(
 #[test]
 fn checked_constructors_release_each_owned_fixture_leaf() {
     for constructor in ["program", "rule"] {
-        for shape in [
-            "aggregate",
-            "head",
-            "filter",
-            "scalar",
-            "boolean",
-            "timezone-value",
-            "timezone-target",
-            "geographic",
-            "temporal-year",
-            "temporal-offset",
-            "aggregate-input",
-            "accepted-scalar",
-        ] {
+        for &shape in OWNED_SHAPES {
             let leaf = ConstantSymbol::new("owned-constructor-weak-witness");
             let weak = Arc::downgrade(&leaf.value);
             let program = fixture(shape, 4, leaf);

@@ -1,10 +1,17 @@
 // Shared authored syntax fixtures for constructor and ownership regressions.
 use datalog_structural_model::{
-    AggregateBinding, AggregateBody, AggregateComputation, AggregateGrouping, AggregateMode,
-    Aggregator, Atom, BindExpr, BuiltinFilter, ConstantSymbol, EmptyGroupPolicy,
-    GeographicDistance, Literal, PredicateSymbol, Program, Rule, TemporalConstructor, Term,
+    AggregateBinding, AggregateBody, AggregateComputation, AggregateGrouping, AggregateMode, AggregateMultiplicity,
+    Aggregator, Atom, BindExpr, BuiltinFilter, ConstantSymbol, CountTuple, EmptyGroupPolicy,
+    GeographicDistance, KeyedAggregator, Literal, Percentile, PercentileAggregator, PredicateSymbol, Program, Rule, TemporalConstructor, Term,
     TimezoneAdjustment, VariableSymbol,
 };
+
+const OWNED_SHAPES: &[&str] = &[
+    "aggregate", "head", "filter", "scalar", "boolean", "timezone-value",
+    "timezone-target", "geographic", "temporal-year", "temporal-offset",
+    "aggregate-input", "aggregate-value", "aggregate-key", "aggregate-percentile",
+    "aggregate-tuple-first", "aggregate-tuple-last", "accepted-scalar",
+];
 
 fn atom(terms: Vec<Term>) -> Atom {
     Atom {
@@ -67,7 +74,7 @@ fn fixture(shape: &str, depth: usize, sentinel: ConstantSymbol) -> Program {
             };
             for _ in 0..depth {
                 expr = match shape {
-                    "scalar" | "accepted-scalar" | "aggregate-input" => {
+                    "scalar" | "accepted-scalar" | "aggregate-input" | "aggregate-value" | "aggregate-key" | "aggregate-percentile" | "aggregate-tuple-first" | "aggregate-tuple-last" => {
                         BindExpr::Pos(Box::new(expr))
                     }
                     "boolean" => BindExpr::Boolean(Box::new(BuiltinFilter::Bound(expr))),
@@ -96,13 +103,42 @@ fn fixture(shape: &str, depth: usize, sentinel: ConstantSymbol) -> Program {
                     _ => panic!("unknown fixture shape"),
                 };
             }
-            if shape == "aggregate-input" {
+            if shape.starts_with("aggregate-") {
                 let mut aggregate = aggregate(vec![]);
                 aggregate.bindings.push(AggregateBinding {
                     result_var: VariableSymbol::new("result"),
-                    computation: AggregateComputation::Fold {
-                        aggregator: Aggregator::SumAll,
-                        input: expr,
+                    computation: match shape {
+                        "aggregate-input" => AggregateComputation::Fold {
+                            aggregator: Aggregator::SumAll,
+                            input: expr,
+                        },
+                        "aggregate-value" => AggregateComputation::Keyed {
+                            aggregator: KeyedAggregator::MinArgMaxAll,
+                            value: expr,
+                            key: BindExpr::Pi,
+                        },
+                        "aggregate-key" => AggregateComputation::Keyed {
+                            aggregator: KeyedAggregator::MinArgMaxAll,
+                            value: BindExpr::Pi,
+                            key: expr,
+                        },
+                        "aggregate-percentile" => AggregateComputation::Percentile {
+                            aggregator: PercentileAggregator::ContinuousAll,
+                            input: expr,
+                            percentile: Percentile::try_new("0.5").unwrap(),
+                        },
+                        "aggregate-tuple-first" | "aggregate-tuple-last" => {
+                            let inputs = if shape == "aggregate-tuple-first" {
+                                vec![expr, BindExpr::Pi]
+                            } else {
+                                vec![BindExpr::Pi, expr]
+                            };
+                            AggregateComputation::CountTuple {
+                                multiplicity: AggregateMultiplicity::All,
+                                inputs: CountTuple::try_new(inputs).unwrap(),
+                            }
+                        }
+                        _ => panic!("unknown aggregate fixture"),
                     },
                     mode: AggregateMode::Stable,
                 });

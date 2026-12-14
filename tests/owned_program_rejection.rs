@@ -40,22 +40,9 @@ fn checked_program_and_rule_constructors_release_owned_syntax_without_recursion(
         return;
     }
     let mut failures = Vec::new();
-    // bounded: twelve authored ownership shapes at two depths and two entrypoints.
+    // bounded: seventeen authored ownership shapes at two depths and two entrypoints.
     for constructor in ["program", "rule"] {
-        for shape in [
-            "aggregate",
-            "head",
-            "filter",
-            "scalar",
-            "boolean",
-            "timezone-value",
-            "timezone-target",
-            "geographic",
-            "temporal-year",
-            "temporal-offset",
-            "aggregate-input",
-            "accepted-scalar",
-        ] {
+        for &shape in OWNED_SHAPES {
             for depth in [4, 4096] {
                 let mode = format!("{constructor}:{shape}:{depth}");
                 let output = Command::new(env::current_exe().unwrap())
