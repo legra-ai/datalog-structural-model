@@ -48,13 +48,9 @@ impl Rule {
         head: impl Into<RuleHead>,
         body: Vec<Literal>,
     ) -> Result<Self, super::ProgramValidationError> {
-        let rule = Self::new(head, body);
         // bounded: one authored rule, not a fact relation or graph.
-        super::Program {
-            rules: vec![rule.clone()],
-        }
-        .validate()?;
-        Ok(rule)
+        let mut program = super::Program::try_new(vec![Self::new(head, body)])?;
+        Ok(program.rules.pop().expect("one validated standalone rule"))
     }
 
     /// Number of body literals, counting each aggregate's inner body.

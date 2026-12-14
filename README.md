@@ -459,6 +459,11 @@ bodies, including invalid nesting. Validation retains its error order: body
 length, term-shape faults, then safety and nested-aggregate rejection. Raising
 the body-length limit does not enable nested aggregates.
 
+`Program::try_new` and `Rule::try_new` validate their owned syntax without a
+prevalidation clone. On rejection they release recursive terms, expressions,
+filters and aggregate bodies with heap traversal before returning the original
+validation error.
+
 ## Program and contract digests
 
 `Program::digest` returns a `ProgramDigest`: a 32-byte BLAKE3 content identity

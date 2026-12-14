@@ -168,4 +168,49 @@ impl<Operand> BuiltinFilter<Operand> {
             }
         }
     }
+    pub(super) fn discard_with(self, mut discard: impl FnMut(Operand)) {
+        // bounded: owned filters in this finite rejected expression.
+        let mut pending = vec![self];
+        while let Some(filter) = pending.pop() {
+            match filter {
+                Self::Eq(a, b)
+                | Self::SameTerm(a, b)
+                | Self::Ne(a, b)
+                | Self::Lt(a, b)
+                | Self::Le(a, b)
+                | Self::Gt(a, b)
+                | Self::Ge(a, b)
+                | Self::StrStarts(a, b)
+                | Self::StrEnds(a, b)
+                | Self::Contains(a, b)
+                | Self::LangMatches(a, b) => {
+                    discard(a);
+                    discard(b);
+                }
+                Self::RegexMatch {
+                    value,
+                    pattern,
+                    flags,
+                } => {
+                    discard(value);
+                    discard(pattern);
+                    if let Some(flags) = flags {
+                        discard(flags);
+                    }
+                }
+                Self::IsIri(t)
+                | Self::IsLiteral(t)
+                | Self::IsBlank(t)
+                | Self::IsNumeric(t)
+                | Self::IsInteger(t)
+                | Self::IsDecimal(t)
+                | Self::Bound(t) => discard(t),
+                Self::And(lhs, rhs) | Self::Or(lhs, rhs) => {
+                    pending.push(*rhs);
+                    pending.push(*lhs);
+                }
+                Self::Not(inner) => pending.push(*inner),
+            }
+        }
+    }
 }
