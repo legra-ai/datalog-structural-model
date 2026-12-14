@@ -5,6 +5,7 @@ mod aggregate_computation;
 mod aggregate_contract;
 mod atom;
 mod bind;
+mod discard;
 mod equality_mode;
 mod error;
 mod filter;

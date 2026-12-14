@@ -45,4 +45,7 @@ impl TimezoneAdjustment {
     pub(crate) fn operands(&self) -> impl Iterator<Item = &BindExpr> {
         std::iter::once(self.value()).chain(self.timezone())
     }
+    pub(crate) fn into_operands(self) -> impl Iterator<Item = BindExpr> {
+        std::iter::once(*self.value).chain(self.timezone.map(|operand| *operand))
+    }
 }

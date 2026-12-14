@@ -24,8 +24,13 @@ impl Program {
     /// Returns the same structural failures as [`Self::validate`].
     pub fn try_new(rules: Vec<Rule>) -> Result<Self, ProgramValidationError> {
         let program = Self { rules };
-        program.validate()?;
-        Ok(program)
+        match program.validate() {
+            Ok(()) => Ok(program),
+            Err(error) => {
+                program.discard_rejected();
+                Err(error)
+            }
+        }
     }
 
     /// Validate all rules in the program for safety and

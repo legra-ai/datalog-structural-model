@@ -69,7 +69,7 @@ impl Term {
         }
     }
 
-    fn discard_rejected(self) {
+    pub(super) fn discard_rejected(self) {
         // bounded: owned nodes of this finite rejected term, never facts.
         let mut pending = vec![self];
         while let Some(term) = pending.pop() {

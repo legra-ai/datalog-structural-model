@@ -68,4 +68,12 @@ impl GeographicDistance {
             self.longitude_b(),
         ]
     }
+    pub(crate) fn into_operands(self) -> [BindExpr; 4] {
+        [
+            *self.latitude_a,
+            *self.longitude_a,
+            *self.latitude_b,
+            *self.longitude_b,
+        ]
+    }
 }

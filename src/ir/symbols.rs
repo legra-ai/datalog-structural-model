@@ -278,3 +278,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "symbols/owned_program_tests.rs"]
+mod owned_program_tests;
