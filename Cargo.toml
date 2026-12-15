@@ -26,7 +26,7 @@ postcard = { version = "1.1.3", default-features = false, features = ["alloc"] }
 proptest = { version = "1", default-features = false, features = ["std"] }
 
 [build-dependencies]
-rhusky = "2.0.1"
+rhusky = "2.0.20"
 
 [lints.rust]
 missing_docs = "deny"
