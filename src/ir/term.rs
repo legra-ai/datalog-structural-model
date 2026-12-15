@@ -77,14 +77,19 @@ impl Term {
     /// This traverses authored syntax without cloning symbols or resolving values.
     pub fn visit_variables<'a>(&'a self, visitor: &mut impl FnMut(&'a VariableSymbol)) {
         // bounded: pending subterms in this finite authored term.
-        let mut pending = vec![self];
-        while let Some(term) = pending.pop() {
-            match term {
+        let mut pending = Vec::new();
+        let mut current = self;
+        loop {
+            match current {
                 Self::Variable(variable) => visitor(variable),
                 Self::Constant(_) => {}
                 Self::TripleTerm(atom) => pending.extend(atom.terms.iter().rev()),
                 Self::Skolem { args, .. } => pending.extend(args.iter().rev()),
             }
+            let Some(next) = pending.pop() else {
+                break;
+            };
+            current = next;
         }
     }
 
