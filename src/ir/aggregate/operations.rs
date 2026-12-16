@@ -41,6 +41,8 @@ pub enum AggregateFunction {
     VarSamp,
     /// The Mode statistical function.
     Mode,
+    /// Select the first defined input in the result's processing order.
+    Sample,
 }
 
 /// An exact aggregate operation, including input multiplicity.
@@ -107,6 +109,10 @@ pub enum Aggregator {
     ModeAll,
     /// Mode with distinct input values.
     ModeDistinct,
+    /// First defined input in processing order, retaining duplicates.
+    SampleAll,
+    /// First defined input in processing order after distinct-value selection.
+    SampleDistinct,
 }
 
 impl Aggregator {
@@ -138,6 +144,8 @@ impl Aggregator {
         Self::VarSampDistinct,
         Self::ModeAll,
         Self::ModeDistinct,
+        Self::SampleAll,
+        Self::SampleDistinct,
     ];
 
     /// Select an exact function and multiplicity combination.
@@ -178,6 +186,8 @@ impl Aggregator {
             (AggregateFunction::VarSamp, AggregateMultiplicity::Distinct) => Self::VarSampDistinct,
             (AggregateFunction::Mode, AggregateMultiplicity::All) => Self::ModeAll,
             (AggregateFunction::Mode, AggregateMultiplicity::Distinct) => Self::ModeDistinct,
+            (AggregateFunction::Sample, AggregateMultiplicity::All) => Self::SampleAll,
+            (AggregateFunction::Sample, AggregateMultiplicity::Distinct) => Self::SampleDistinct,
         }
     }
 
@@ -198,6 +208,7 @@ impl Aggregator {
             Self::VarPopAll | Self::VarPopDistinct => AggregateFunction::VarPop,
             Self::VarSampAll | Self::VarSampDistinct => AggregateFunction::VarSamp,
             Self::ModeAll | Self::ModeDistinct => AggregateFunction::Mode,
+            Self::SampleAll | Self::SampleDistinct => AggregateFunction::Sample,
         }
     }
 
@@ -217,7 +228,8 @@ impl Aggregator {
             | Self::StdDevSampAll
             | Self::VarPopAll
             | Self::VarSampAll
-            | Self::ModeAll => AggregateMultiplicity::All,
+            | Self::ModeAll
+            | Self::SampleAll => AggregateMultiplicity::All,
             Self::CountDistinct
             | Self::SumDistinct
             | Self::MinDistinct
@@ -230,7 +242,8 @@ impl Aggregator {
             | Self::StdDevSampDistinct
             | Self::VarPopDistinct
             | Self::VarSampDistinct
-            | Self::ModeDistinct => AggregateMultiplicity::Distinct,
+            | Self::ModeDistinct
+            | Self::SampleDistinct => AggregateMultiplicity::Distinct,
         }
     }
 
@@ -264,6 +277,8 @@ impl Aggregator {
             Self::VarSampDistinct => "VAR_SAMP DISTINCT",
             Self::ModeAll => "MODE",
             Self::ModeDistinct => "MODE DISTINCT",
+            Self::SampleAll => "SAMPLE",
+            Self::SampleDistinct => "SAMPLE DISTINCT",
         }
     }
 }

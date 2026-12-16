@@ -356,7 +356,7 @@ freshness retain their scope rules. Validation, checked JSON/Postcard decoding,
 feature discovery, structural limits and conservative clock analysis inspect
 all operands. Aggregation remains unavailable in `SameAs` mode. Scalar-fold
 source analysis agrees with an explicit inner binding; paired analysis retains
-both operand origins. These checks use the existing conservative law-5 graph,
+both operand origins. These checks use the current conservative argument-position graph,
 without claiming that their runtime computations are equivalent.
 
 This is a breaking source/transport shape change: update aggregate constructors
@@ -367,6 +367,39 @@ Ground-term identities, nonaggregate transport bytes and exact unary operator
 tags retain their meanings. This model defines representation and validation, not execution of
 folds or paired selection. Row and tuple counts, processing modes and grouping policies are explicit
 computation contracts. Multiple result bindings retain the same authored group context.
+
+### Sampling and string concatenation
+
+`Aggregator::SampleAll` and `SampleDistinct` select the first defined input in
+the result's processing order. `KeyedAggregator::SampleArgMinAll`,
+`SampleArgMinDistinct`, `SampleArgMaxAll` and `SampleArgMaxDistinct` first select
+the key extremum, then sample a defined payload among its ties. Payloads remain
+inside that selection context; a fallible payload must not discard a row before
+the key extremum is established. Each operation requires its own exact aggregate
+capability. These represent [SAMPLE](https://www.w3.org/TR/sparql11-query/#defn_aggSample)
+selection without defining an evaluator's value ordering or result encoding.
+No defined input yields an undefined sample; the grouping policy separately
+controls whether an empty global group exists.
+
+`AggregateComputation::GroupConcat { multiplicity, input, separator }` models
+[GROUP_CONCAT](https://www.w3.org/TR/sparql11-query/#defn_aggGroupConcat).
+Its separator is mandatory authored UTF-8 text; an empty separator is valid.
+The source adapter must explicitly provide any source-language default, such as
+a space. Exact text bytes, input multiplicity and the existing per-result
+`AggregateMode` all participate in structural identity. Admission requires
+`DatalogFeature::GroupConcat(multiplicity)` and each nested input capability.
+
+`Stable` requires repeatable processing under the selected evaluator's ordering
+contract; `Relaxed` retains producer order and may change order-sensitive results.
+Evaluators own definedness, string admission, distinct-value identity and result
+encoding. The model retains finite authored expressions and separator parameters,
+never runtime groups or generated strings.
+
+Exhaustive matches on `AggregateFunction`, `Aggregator`, `KeyedAggregateFunction`,
+`KeyedAggregator`, `AggregateComputation` and `DatalogFeature` must handle the new
+variants. Existing variants retain their transport tags and digest preimages.
+This extension neither enables evaluator support nor changes conservative
+termination analysis.
 
 ## Termination: weak acyclicity
 

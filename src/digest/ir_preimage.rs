@@ -176,6 +176,8 @@ impl CanonicalPreimage for Aggregator {
             Self::VarSampDistinct => 23,
             Self::ModeAll => 24,
             Self::ModeDistinct => 25,
+            Self::SampleAll => 26,
+            Self::SampleDistinct => 27,
         });
     }
 }
@@ -240,6 +242,16 @@ impl CanonicalPreimage for AggregateComputation {
                 multiplicity.write_preimage(sink);
                 crate::BindExpr::write_sequence(inputs.as_slice(), sink);
             }
+            Self::GroupConcat {
+                multiplicity,
+                input,
+                separator,
+            } => {
+                sink.tag(5);
+                multiplicity.write_preimage(sink);
+                input.write_preimage(sink);
+                sink.text(separator);
+            }
         }
     }
 }
@@ -254,6 +266,10 @@ impl CanonicalPreimage for KeyedAggregator {
             Self::MinArgMaxDistinct => 5,
             Self::MaxArgMaxAll => 6,
             Self::MaxArgMaxDistinct => 7,
+            Self::SampleArgMinAll => 8,
+            Self::SampleArgMinDistinct => 9,
+            Self::SampleArgMaxAll => 10,
+            Self::SampleArgMaxDistinct => 11,
         });
     }
 }

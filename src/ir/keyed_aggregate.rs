@@ -1,4 +1,4 @@
-//! Exact deterministic extrema selection over paired inputs.
+//! Exact extrema-key and ordered payload selection over paired inputs.
 use super::AggregateMultiplicity;
 /// Paired value/key aggregate function, independent of multiplicity.
 #[derive(
@@ -13,8 +13,13 @@ pub enum KeyedAggregateFunction {
     MinArgMax,
     /// Maximum value among rows with the maximum key.
     MaxArgMax,
+    /// First defined payload at the minimum key in processing order.
+    SampleArgMin,
+    /// First defined payload at the maximum key in processing order.
+    SampleArgMax,
 }
-/// An exact paired aggregate operation. The evaluator owns value/key ordering,
+/// An exact paired aggregate operation. Processing mode controls sampling order.
+/// The evaluator owns value/key ordering,
 /// tie equality, undefined operands and result encoding. Distinctness applies
 /// to evaluated (value, key) pairs under the evaluator's input identity.
 /// This vocabulary provides no evaluator implementation.
@@ -38,6 +43,14 @@ pub enum KeyedAggregator {
     MaxArgMaxAll,
     /// Maximum value among rows with the maximum key. Input multiplicity: distinct.
     MaxArgMaxDistinct,
+    /// Ordered payload sampling with exact key selection and multiplicity.
+    SampleArgMinAll,
+    /// Ordered payload sampling with exact key selection and multiplicity.
+    SampleArgMinDistinct,
+    /// Ordered payload sampling with exact key selection and multiplicity.
+    SampleArgMaxAll,
+    /// Ordered payload sampling with exact key selection and multiplicity.
+    SampleArgMaxDistinct,
 }
 impl KeyedAggregator {
     /// Every exact paired operation in declaration order.
@@ -50,6 +63,10 @@ impl KeyedAggregator {
         Self::MinArgMaxDistinct,
         Self::MaxArgMaxAll,
         Self::MaxArgMaxDistinct,
+        Self::SampleArgMinAll,
+        Self::SampleArgMinDistinct,
+        Self::SampleArgMaxAll,
+        Self::SampleArgMaxDistinct,
     ];
     /// Select the exact function and multiplicity.
     #[must_use]
@@ -58,6 +75,18 @@ impl KeyedAggregator {
         multiplicity: AggregateMultiplicity,
     ) -> Self {
         match (function, multiplicity) {
+            (KeyedAggregateFunction::SampleArgMin, AggregateMultiplicity::All) => {
+                Self::SampleArgMinAll
+            }
+            (KeyedAggregateFunction::SampleArgMin, AggregateMultiplicity::Distinct) => {
+                Self::SampleArgMinDistinct
+            }
+            (KeyedAggregateFunction::SampleArgMax, AggregateMultiplicity::All) => {
+                Self::SampleArgMaxAll
+            }
+            (KeyedAggregateFunction::SampleArgMax, AggregateMultiplicity::Distinct) => {
+                Self::SampleArgMaxDistinct
+            }
             (KeyedAggregateFunction::MinArgMin, AggregateMultiplicity::All) => Self::MinArgMinAll,
             (KeyedAggregateFunction::MinArgMin, AggregateMultiplicity::Distinct) => {
                 Self::MinArgMinDistinct
@@ -80,6 +109,12 @@ impl KeyedAggregator {
     #[must_use]
     pub const fn function(self) -> KeyedAggregateFunction {
         match self {
+            Self::SampleArgMinAll | Self::SampleArgMinDistinct => {
+                KeyedAggregateFunction::SampleArgMin
+            }
+            Self::SampleArgMaxAll | Self::SampleArgMaxDistinct => {
+                KeyedAggregateFunction::SampleArgMax
+            }
             Self::MinArgMinAll | Self::MinArgMinDistinct => KeyedAggregateFunction::MinArgMin,
             Self::MaxArgMinAll | Self::MaxArgMinDistinct => KeyedAggregateFunction::MaxArgMin,
             Self::MinArgMaxAll | Self::MinArgMaxDistinct => KeyedAggregateFunction::MinArgMax,
@@ -90,6 +125,10 @@ impl KeyedAggregator {
     #[must_use]
     pub const fn multiplicity(self) -> AggregateMultiplicity {
         match self {
+            Self::SampleArgMinAll | Self::SampleArgMaxAll => AggregateMultiplicity::All,
+            Self::SampleArgMinDistinct | Self::SampleArgMaxDistinct => {
+                AggregateMultiplicity::Distinct
+            }
             Self::MinArgMinAll | Self::MaxArgMinAll | Self::MinArgMaxAll | Self::MaxArgMaxAll => {
                 AggregateMultiplicity::All
             }
@@ -103,6 +142,10 @@ impl KeyedAggregator {
     #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
+            Self::SampleArgMinAll => "SAMPLE_ARGMIN",
+            Self::SampleArgMinDistinct => "SAMPLE_ARGMIN DISTINCT",
+            Self::SampleArgMaxAll => "SAMPLE_ARGMAX",
+            Self::SampleArgMaxDistinct => "SAMPLE_ARGMAX DISTINCT",
             Self::MinArgMinAll => "MIN_ARGMIN",
             Self::MinArgMinDistinct => "MIN_ARGMIN DISTINCT",
             Self::MaxArgMinAll => "MAX_ARGMIN",

@@ -45,6 +45,8 @@ pub enum DatalogFeature {
     EmptyGlobalGroup,
     /// One shared grouping scope with zero or more independently-modeled results.
     AggregateGroups,
+    /// String concatenation with an explicit separator and input multiplicity.
+    GroupConcat(AggregateMultiplicity),
 }
 
 /// Language feature set. This describes a contract; it does not certify an engine.
@@ -107,6 +109,7 @@ impl DatalogCapabilities {
         for multiplicity in [AggregateMultiplicity::All, AggregateMultiplicity::Distinct] {
             result.0.insert(DatalogFeature::RowCount(multiplicity));
             result.0.insert(DatalogFeature::TupleCount(multiplicity));
+            result.0.insert(DatalogFeature::GroupConcat(multiplicity));
         }
         result.0.insert(DatalogFeature::EmptyGlobalGroup);
         result.0.insert(DatalogFeature::AggregateGroups);

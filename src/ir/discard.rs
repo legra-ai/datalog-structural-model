@@ -23,7 +23,10 @@ impl Program {
                     for binding in aggregate.bindings {
                         match binding.computation {
                             AggregateComputation::Fold { input, .. }
-                            | AggregateComputation::Percentile { input, .. } => discard_expr(input),
+                            | AggregateComputation::Percentile { input, .. }
+                            | AggregateComputation::GroupConcat { input, .. } => {
+                                discard_expr(input)
+                            }
                             AggregateComputation::Keyed { value, key, .. } => {
                                 discard_expr(value);
                                 discard_expr(key);

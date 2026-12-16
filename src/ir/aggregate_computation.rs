@@ -18,13 +18,13 @@ pub enum AggregateComputation {
         /// Input expression, evaluated in the inner scope.
         input: BindExpr,
     },
-    /// Select a key extremum, then select a value extremum among its ties.
+    /// Select a key extremum, then select a value among its ties.
     /// Payload and key expressions must remain separate: evaluating a fallible
     /// payload must not remove rows before the key selection.
     Keyed {
         /// Exact paired function and input multiplicity.
         aggregator: KeyedAggregator,
-        /// Value expression returned through the selected value extremum.
+        /// Value expression selected by the requested extrema or sampling function.
         value: BindExpr,
         /// Key expression used to select the candidate rows.
         key: BindExpr,
@@ -50,6 +50,17 @@ pub enum AggregateComputation {
         /// At least two operands, evaluated in the inner scope without hoisting.
         inputs: CountTuple,
     },
+    /// Concatenate input strings using authored separator text and the result's
+    /// processing mode. The evaluator owns string admission and result encoding.
+    GroupConcat {
+        /// Whether to eliminate duplicate input values before concatenation.
+        multiplicity: AggregateMultiplicity,
+        /// Scalar input evaluated in the inner aggregate scope.
+        input: BindExpr,
+        /// Exact separator text, including an empty separator. Source-language
+        /// adapters must make any language-specific default explicit here.
+        separator: String,
+    },
 }
 impl AggregateComputation {
     /// All operand variables, local to the aggregate's inner scope.
@@ -60,7 +71,9 @@ impl AggregateComputation {
     }
     pub(crate) fn operands(&self) -> impl Iterator<Item = &BindExpr> {
         let (prefix, tail): ([Option<&BindExpr>; 2], &[BindExpr]) = match self {
-            Self::Fold { input, .. } | Self::Percentile { input, .. } => ([Some(input), None], &[]),
+            Self::Fold { input, .. }
+            | Self::Percentile { input, .. }
+            | Self::GroupConcat { input, .. } => ([Some(input), None], &[]),
             Self::Keyed { value, key, .. } => ([Some(value), Some(key)], &[]),
             Self::CountRows { .. } => ([None, None], &[]),
             Self::CountTuple { inputs, .. } => ([None, None], inputs.as_slice()),
