@@ -256,6 +256,8 @@ pub enum BindingKind {
     ConstructGYearMonth,
     /// Component-based `xsd:gYear` construction.
     ConstructGYear,
+    /// Similarity under an evaluator-selected embedding model.
+    SemanticSimilarity,
 }
 impl BindingKind {
     /// Every operation in this model revision.
@@ -384,5 +386,6 @@ impl BindingKind {
         Self::ConstructGMonthDay,
         Self::ConstructGYearMonth,
         Self::ConstructGYear,
+        Self::SemanticSimilarity,
     ];
 }

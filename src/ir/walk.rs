@@ -130,6 +130,7 @@ fn walk(first: Frame<'_>, visitor: &mut impl Visitor) {
                     | BindExpr::Lgamma(operand) => pending.push(Frame::Binding(operand)),
                     BindExpr::Pow(left, right)
                     | BindExpr::Hypot(left, right)
+                    | BindExpr::SemanticSimilarity(left, right)
                     | BindExpr::Atan2(left, right)
                     | BindExpr::IriWithBase(left, right) => {
                         pending.push(Frame::Binding(left));

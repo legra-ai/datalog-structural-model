@@ -8,7 +8,7 @@ use crate::ir::walk::Visitor;
 use crate::ir::{AggregateBody, Atom, BindExpr, Literal, VariableSymbol};
 use crate::position::{AtomSlot, LiteralIndex, LiteralPath, RuleIndex, RuleSite};
 
-/// Discover per-invocation generation through the existing exhaustive expression traversal.
+/// Discover invocation- or evaluator-context-driven generation through expression traversal.
 #[derive(Default)]
 struct VolatileUse(bool);
 
@@ -21,6 +21,7 @@ impl Visitor for VolatileUse {
                 | BindExpr::Uuid
                 | BindExpr::StrUuid
                 | BindExpr::FreshBNode
+                | BindExpr::SemanticSimilarity(..)
         );
     }
 }

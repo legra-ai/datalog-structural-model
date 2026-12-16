@@ -91,6 +91,7 @@ impl BindExpr {
             Self::Lgamma(..) => BindingKind::Lgamma,
             Self::Pow(..) => BindingKind::Pow,
             Self::Hypot(..) => BindingKind::Hypot,
+            Self::SemanticSimilarity(..) => BindingKind::SemanticSimilarity,
             Self::Atan2(..) => BindingKind::Atan2,
             Self::Pi => BindingKind::Pi,
             Self::MinFn(..) => BindingKind::MinFn,

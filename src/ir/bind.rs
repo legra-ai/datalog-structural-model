@@ -396,4 +396,17 @@ pub enum BindExpr {
     GeoDistance(GeographicDistance),
     /// Component construction with target-specific arity; see [`TemporalConstructor`].
     ConstructTemporal(TemporalConstructor),
+    /// Similarity of two strings under the evaluator's selected embedding model.
+    ///
+    /// The evaluator owns string admission, model selection and revision,
+    /// embedding resources, numerical evaluation and undefined-result policy.
+    /// This expression records ordered operands; it neither embeds model data
+    /// nor computes a score. A successful evaluation produces a 32-bit
+    /// floating-point score in the interval `[-1, 1]`.
+    /// Program identity includes the operands, not external model configuration;
+    /// result caches must separately bind the evaluator context they depend on.
+    /// Termination analysis conservatively treats the result as context-driven
+    /// invention, even for constant operands: the IR cannot certify that an
+    /// external model and its configuration remain unchanged across calls.
+    SemanticSimilarity(Box<BindExpr>, Box<BindExpr>),
 }

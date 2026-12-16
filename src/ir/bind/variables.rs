@@ -45,6 +45,7 @@ impl BindExpr {
                 | Self::StrLang(lhs, rhs)
                 | Self::Pow(lhs, rhs)
                 | Self::Hypot(lhs, rhs)
+                | Self::SemanticSimilarity(lhs, rhs)
                 | Self::Atan2(lhs, rhs)
                 | Self::IriWithBase(lhs, rhs) => {
                     pending.push(lhs);
