@@ -51,6 +51,9 @@ impl Visitor for Requirements {
                         AggregateComputation::CountTuple { multiplicity, .. } => {
                             DatalogFeature::TupleCount(*multiplicity)
                         }
+                        AggregateComputation::GroupConcat { multiplicity, .. } => {
+                            DatalogFeature::GroupConcat(*multiplicity)
+                        }
                     });
                 }
             }

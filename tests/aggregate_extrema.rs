@@ -146,7 +146,7 @@ fn new_function_and_multiplicity_tags_append_after_existing_operations() {
         assert_eq!(postcard::from_bytes::<Aggregator>(&[tag]).unwrap(), op);
         assert!(Aggregator::ALL.contains(&op));
     }
-    assert!(postcard::from_bytes::<Aggregator>(&[26]).is_err());
+    assert!(postcard::from_bytes::<Aggregator>(&[28]).is_err());
     for name in ["CountMin", "CountMax"] {
         assert!(serde_json::from_str::<Aggregator>(&format!("\"{name}\"")).is_err());
     }

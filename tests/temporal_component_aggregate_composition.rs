@@ -312,7 +312,8 @@ fn opaque_payloads_and_undefined_results_are_not_rewritten() {
             };
             match &b.bindings[0].computation {
                 AggregateComputation::Fold { input, .. }
-                | AggregateComputation::Percentile { input, .. } => assert_eq!(input, &expected),
+                | AggregateComputation::Percentile { input, .. }
+                | AggregateComputation::GroupConcat { input, .. } => assert_eq!(input, &expected),
                 AggregateComputation::Keyed { value, key, .. } => {
                     assert!(value == &expected || key == &expected)
                 }

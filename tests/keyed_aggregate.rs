@@ -206,7 +206,8 @@ fn paired_operation_tags_and_v4_digest_vectors_are_frozen() {
             "14521f339733de467e1546bee72115808fcbdb84624b1fb3170e67359bf9dca5",
         ),
     ];
-    assert_eq!(KeyedAggregator::ALL.len(), cases.len());
+    assert_eq!(cases.len(), 8);
+    assert_eq!(KeyedAggregator::ALL.len(), 12);
     for (tag, (name, expected)) in cases.into_iter().enumerate() {
         let operator: KeyedAggregator = serde_json::from_str(&format!("\"{name}\"")).unwrap();
         assert_eq!(KeyedAggregator::ALL[tag], operator);
@@ -228,7 +229,7 @@ fn paired_operation_tags_and_v4_digest_vectors_are_frozen() {
                 .contains(&DatalogFeature::KeyedAggregate(operator))
         );
     }
-    assert!(postcard::from_bytes::<KeyedAggregator>(&[8]).is_err());
+    assert!(postcard::from_bytes::<KeyedAggregator>(&[12]).is_err());
     assert!(serde_json::from_str::<KeyedAggregator>("\"MinArgMax\"").is_err());
     assert_eq!(
         fold(r#"{"Add":[{"Term":{"Variable":"value"}},{"Term":{"Variable":"key"}}]}"#)
