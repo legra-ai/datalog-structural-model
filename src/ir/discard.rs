@@ -83,6 +83,7 @@ fn discard_expr(expr: BindExpr) {
             | BindExpr::StrLang(lhs, rhs)
             | BindExpr::Pow(lhs, rhs)
             | BindExpr::Hypot(lhs, rhs)
+            | BindExpr::SemanticSimilarity(lhs, rhs)
             | BindExpr::Atan2(lhs, rhs)
             | BindExpr::IriWithBase(lhs, rhs) => {
                 pending.push(*lhs);

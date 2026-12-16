@@ -118,7 +118,7 @@ fn verify(program: &Program) {
 }
 #[test]
 fn all_scalar_descriptors_round_trip_in_every_shared_operand_and_result_slot() {
-    // bounded: the fixed 124-kind authored model vocabulary.
+    // bounded: the fixed authored model vocabulary.
     let mut seen = BTreeSet::new();
     for expression in scalar_catalogue::cases() {
         seen.insert(expression.kind());

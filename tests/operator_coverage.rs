@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 124] {
+fn binding_cases() -> [BindExpr; 125] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -227,6 +227,7 @@ fn binding_cases() -> [BindExpr; 124] {
             year: expr(),
             offset: Some(expr()),
         }),
+        BindExpr::SemanticSimilarity(expr(), expr()),
     ]
 }
 fn filter_cases() -> [BuiltinFilter; 22] {

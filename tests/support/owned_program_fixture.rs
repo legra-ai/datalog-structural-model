@@ -9,6 +9,7 @@ use datalog_structural_model::{
 const OWNED_SHAPES: &[&str] = &[
     "aggregate", "head", "filter", "scalar", "boolean", "timezone-value",
     "timezone-target", "geographic", "temporal-year", "temporal-offset",
+    "similarity-left", "similarity-right",
     "aggregate-input", "aggregate-value", "aggregate-key", "aggregate-percentile",
     "aggregate-tuple-first", "aggregate-tuple-last", "accepted-scalar",
 ];
@@ -84,6 +85,8 @@ fn fixture(shape: &str, depth: usize, sentinel: ConstantSymbol) -> Program {
                     "timezone-target" => {
                         BindExpr::ToTimezone(TimezoneAdjustment::new(BindExpr::Pi, Some(expr)))
                     }
+                    "similarity-left" => BindExpr::SemanticSimilarity(Box::new(expr), Box::new(BindExpr::Pi)),
+                    "similarity-right" => BindExpr::SemanticSimilarity(Box::new(BindExpr::Pi), Box::new(expr)),
                     "geographic" => BindExpr::GeoDistance(GeographicDistance::new(
                         BindExpr::Pi,
                         BindExpr::Pi,
