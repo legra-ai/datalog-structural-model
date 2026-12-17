@@ -6,6 +6,8 @@ mod capability;
 mod digest;
 mod error_code;
 mod feature;
+#[cfg(doctest)]
+mod guides;
 mod ir;
 mod limits;
 mod position;
