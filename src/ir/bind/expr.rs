@@ -1,11 +1,9 @@
-//! `BIND(expr AS ?var)` expression tree.
+//! The [`BindExpr`] expression enum.
 
-mod variables;
+use crate::ir::{GeographicDistance, TemporalConstructor};
+use crate::ir::{filter::BuiltinFilter, term::Term, timezone::TimezoneAdjustment};
 
-use super::{GeographicDistance, TemporalConstructor};
-use super::{filter::BuiltinFilter, term::Term, timezone::TimezoneAdjustment};
-
-/// Expression carried by [`Literal::Bind`](super::literal::Literal::Bind).
+/// Expression carried by [`Literal::Bind`](crate::ir::literal::Literal::Bind).
 ///
 /// Evaluators resolve variables from bindings in identity, numeric, string, cast and temporal expressions.
 /// Validates scope and exact requirements without parsing or evaluating payloads.
@@ -250,91 +248,62 @@ pub enum BindExpr {
     FreshBNode,
     /// Square root.
     Sqrt(Box<BindExpr>),
-
     /// Cube root.
     Cbrt(Box<BindExpr>),
-
     /// Natural logarithm.
     Log(Box<BindExpr>),
-
     /// Base-ten logarithm.
     Log10(Box<BindExpr>),
-
     /// Base-two logarithm.
     Log2(Box<BindExpr>),
-
     /// Natural exponential.
     Exp(Box<BindExpr>),
-
     /// Base-ten exponential.
     Exp10(Box<BindExpr>),
-
     /// Base-two exponential.
     Exp2(Box<BindExpr>),
-
     /// Sine, with a radian argument.
     Sin(Box<BindExpr>),
-
     /// Cosine, with a radian argument.
     Cos(Box<BindExpr>),
-
     /// Inverse sine, with a radian result.
     Asin(Box<BindExpr>),
-
     /// Inverse cosine, with a radian result.
     Acos(Box<BindExpr>),
-
     /// Tangent, with a radian argument.
     Tan(Box<BindExpr>),
-
     /// Inverse tangent, with a radian result.
     Atan(Box<BindExpr>),
-
     /// Hyperbolic sine.
     Sinh(Box<BindExpr>),
-
     /// Hyperbolic cosine.
     Cosh(Box<BindExpr>),
-
     /// Hyperbolic tangent.
     Tanh(Box<BindExpr>),
-
     /// Inverse hyperbolic sine.
     Asinh(Box<BindExpr>),
-
     /// Inverse hyperbolic cosine.
     Acosh(Box<BindExpr>),
-
     /// Inverse hyperbolic tangent.
     Atanh(Box<BindExpr>),
-
     /// Error function.
     Erf(Box<BindExpr>),
-
     /// Complementary error function.
     Erfc(Box<BindExpr>),
-
     /// Gamma function.
     Gamma(Box<BindExpr>),
-
     /// Logarithmic gamma function.
     Lgamma(Box<BindExpr>),
-
     /// Power: the first operand is the base, the second the exponent.
     Pow(Box<BindExpr>, Box<BindExpr>),
-
     /// Euclidean norm of two operands.
     Hypot(Box<BindExpr>, Box<BindExpr>),
-
     /// Two-argument inverse tangent: vertical then horizontal component.
     Atan2(Box<BindExpr>, Box<BindExpr>),
-
     /// The mathematical constant pi; this is not a per-call value generator.
     Pi,
-
     /// Scalar minimum of the operands, distinct from aggregate minimum.
     MinFn(Vec<BindExpr>),
-
     /// Scalar maximum of the operands, distinct from aggregate maximum.
     MaxFn(Vec<BindExpr>),
     /// Extract the signed year component of a duration.
