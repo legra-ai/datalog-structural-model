@@ -1,39 +1,8 @@
-//! Internal exhaustive traversal shared by validation and capability inspection.
-use super::{Atom, BindExpr, BuiltinFilter, Literal, Rule, Term};
-use crate::FilterKind;
+//! Pending traversal frames and the iterative preorder walk over them.
 
-pub(crate) trait Visitor {
-    fn term(&mut self, _term: &Term) {}
-    fn leave_term(&mut self, _term: &Term) {}
-    fn binding(&mut self, _expr: &BindExpr) {}
-    fn filter(&mut self, _filter: FilterKind) {}
-    fn literal(&mut self, _literal: &Literal) {}
-}
-impl Rule {
-    pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
-        for (_, atom) in self.head.atoms() {
-            atom.walk(visitor);
-        }
-        for literal in &self.body {
-            literal.walk(visitor);
-        }
-    }
-}
-impl Atom {
-    pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
-        walk(Frame::Atom(self), visitor);
-    }
-}
-impl Literal {
-    pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
-        walk(Frame::Literal(self), visitor);
-    }
-}
-impl BindExpr {
-    pub(crate) fn walk(&self, visitor: &mut impl Visitor) {
-        walk(Frame::Binding(self), visitor);
-    }
-}
+use super::visitor::Visitor;
+use crate::ir::{Atom, BindExpr, BuiltinFilter, Literal, Term};
+
 /// Pending borrowed syntax; never expanded substitutions or runtime facts.
 pub(crate) enum Frame<'a> {
     Atom(&'a Atom),
@@ -44,7 +13,7 @@ pub(crate) enum Frame<'a> {
     TermFilter(&'a BuiltinFilter),
     ExpressionFilter(&'a BuiltinFilter<BindExpr>),
 }
-fn walk(first: Frame<'_>, visitor: &mut impl Visitor) {
+pub(super) fn walk(first: Frame<'_>, visitor: &mut impl Visitor) {
     // bounded: the pending frontier of one finite authored syntax tree.
     let mut pending = vec![first];
     while let Some(frame) = pending.pop() {
@@ -338,115 +307,5 @@ fn walk(first: Frame<'_>, visitor: &mut impl Visitor) {
         }
         // Preserve the previous preorder and term entry/exit callbacks.
         pending[reverse_from..].reverse();
-    }
-}
-pub(crate) trait FilterOperand: Sized {
-    fn frame(&self) -> Frame<'_>;
-    fn filter_frame(filter: &BuiltinFilter<Self>) -> Frame<'_>;
-}
-impl FilterOperand for Term {
-    fn frame(&self) -> Frame<'_> {
-        Frame::Term(self)
-    }
-    fn filter_frame(filter: &BuiltinFilter<Self>) -> Frame<'_> {
-        Frame::TermFilter(filter)
-    }
-}
-impl FilterOperand for BindExpr {
-    fn frame(&self) -> Frame<'_> {
-        Frame::Binding(self)
-    }
-    fn filter_frame(filter: &BuiltinFilter<Self>) -> Frame<'_> {
-        Frame::ExpressionFilter(filter)
-    }
-}
-impl<Operand> BuiltinFilter<Operand> {
-    pub(crate) fn walk(&self, visitor: &mut impl Visitor)
-    where
-        Operand: FilterOperand,
-    {
-        walk(Operand::filter_frame(self), visitor);
-    }
-    fn push_frames<'a>(&'a self, pending: &mut Vec<Frame<'a>>)
-    where
-        Operand: FilterOperand,
-    {
-        match self {
-            BuiltinFilter::Eq(a0, a1) | BuiltinFilter::SameTerm(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::Ne(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::Lt(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::Le(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::Gt(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::Ge(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::StrStarts(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::StrEnds(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::Contains(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::RegexMatch {
-                value,
-                pattern,
-                flags,
-            } => {
-                pending.push(value.frame());
-                pending.push(pattern.frame());
-                if let Some(item) = flags {
-                    pending.push(item.frame());
-                }
-            }
-            BuiltinFilter::IsIri(a0) => pending.push(a0.frame()),
-            BuiltinFilter::IsLiteral(a0) => {
-                pending.push(a0.frame());
-            }
-            BuiltinFilter::IsBlank(a0) => {
-                pending.push(a0.frame());
-            }
-            BuiltinFilter::IsNumeric(a0)
-            | BuiltinFilter::IsInteger(a0)
-            | BuiltinFilter::IsDecimal(a0)
-            | BuiltinFilter::Bound(a0) => {
-                pending.push(a0.frame());
-            }
-            BuiltinFilter::LangMatches(a0, a1) => {
-                pending.push(a0.frame());
-                pending.push(a1.frame());
-            }
-            BuiltinFilter::And(a0, a1) => {
-                pending.push(Operand::filter_frame(a0));
-                pending.push(Operand::filter_frame(a1));
-            }
-            BuiltinFilter::Or(a0, a1) => {
-                pending.push(Operand::filter_frame(a0));
-                pending.push(Operand::filter_frame(a1));
-            }
-            BuiltinFilter::Not(a0) => {
-                pending.push(Operand::filter_frame(a0));
-            }
-        }
     }
 }
