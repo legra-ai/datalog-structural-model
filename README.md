@@ -35,6 +35,7 @@ spill-capable data paths.
 - [Scalar functions and datatypes](https://legra-ai.github.io/datalog-structural-model/scalar-functions/): arithmetic, mathematics, casts, temporal values, IRIs and value generators.
 - [Semantic similarity](https://legra-ai.github.io/datalog-structural-model/semantic-similarity/): string similarity scores evaluated outside the model.
 - [Serialization and identity](https://legra-ai.github.io/datalog-structural-model/serialization/): Serde transport, checked loading and canonical digests.
+- [RDFox coverage](https://legra-ai.github.io/datalog-structural-model/rdfox-coverage/): which RDFox Datalog language capabilities the IR represents.
 
 ## Scope
 

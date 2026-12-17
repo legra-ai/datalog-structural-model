@@ -28,6 +28,7 @@ spill-capable data paths.
 - [Scalar functions and datatypes](scalar-functions.md): arithmetic, mathematics, casts, temporal values, IRIs and value generators.
 - [Semantic similarity](semantic-similarity.md): string similarity scores evaluated outside the model.
 - [Serialization and identity](serialization.md): Serde transport, checked loading and canonical digests.
+- [RDFox coverage](rdfox-coverage.md): which RDFox Datalog language capabilities the IR represents.
 - [Rust API reference](https://docs.rs/datalog-structural-model): generated from the published crate.
 
 Source and issue tracking: [GitHub](https://github.com/legra-ai/datalog-structural-model). Package: [crates.io](https://crates.io/crates/datalog-structural-model). License: MIT OR Apache-2.0.
