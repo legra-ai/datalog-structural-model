@@ -1,3 +1,8 @@
+---
+title: RDFox coverage
+permalink: /rdfox-coverage/
+nav_order: 12
+---
 # RDFox Datalog coverage
 
 This inventory compares this crate's structural IR with the Datalog rule language of
@@ -68,7 +73,7 @@ when they differ.
 | Percentiles (continuous/discrete) | Represented | `AggregateComputation::Percentile`, `PercentileFunction`; `tests/parameterized_aggregate_composition.rs` | |
 | Arg-extrema (`MINARGMIN`, `MAXARGMAX`, `SAMPLEARGMIN`, ...) | Represented | `KeyedAggregateFunction` (`src/ir/keyed_aggregate.rs`); `tests/keyed_aggregate.rs` | |
 | Stable vs relaxed aggregate contract | Represented | `AggregateMode`; `tests/aggregate_contracts.rs` | |
-| `BIND(expr AS ?v)` | Represented | `Literal::Bind`, `BindExpr` (`src/ir/bind.rs`); `tests/forward_binding_termination.rs` | |
+| `BIND(expr AS ?v)` | Represented | `Literal::Bind`, `BindExpr` (`src/ir/bind/expr.rs`); `tests/forward_binding_termination.rs` | |
 | `FILTER(expr)` | Represented | `Literal::Filter`, `BuiltinFilter` (`src/ir/filter.rs`); `tests/filter_expression_normalization.rs` | |
 | Comparisons `= != < <= > >=` | Represented | `BuiltinFilter::Eq`..`Ge`; `tests/operator_coverage.rs` | |
 | Boolean `&&`, `||`, `!` | Represented | `BuiltinFilter::And`/`Or`/`Not`; `tests/boolean_binding.rs` | |
