@@ -56,6 +56,11 @@ pub(super) fn walk(first: Frame<'_>, visitor: &mut impl Visitor) {
                             .operands()
                             .for_each(|operand| pending.push(Frame::Binding(operand)));
                     }
+                    BindExpr::TripleTermFunction(function) => {
+                        for operand in function.operands() {
+                            pending.push(Frame::Binding(operand));
+                        }
+                    }
                     BindExpr::GeoDistance(distance) => {
                         for operand in distance.operands() {
                             pending.push(Frame::Binding(operand));

@@ -9,6 +9,7 @@ impl BindExpr {
             Self::Term(..) => BindingKind::Term,
             Self::GeoDistance(..) => BindingKind::GeoDistance,
             Self::ConstructTemporal(constructor) => constructor.kind(),
+            Self::TripleTermFunction(function) => function.kind(),
             Self::Add(..) => BindingKind::Add,
             Self::Sub(..) => BindingKind::Sub,
             Self::Mul(..) => BindingKind::Mul,

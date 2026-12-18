@@ -29,7 +29,7 @@ pub use ir::{
     HeadCollectionKind, HeadConjunction, HeadDisjunction, HeadForm, KeyedAggregateFunction,
     KeyedAggregator, Literal, Percentile, PercentileAggregator, PercentileFunction,
     PredicateSymbol, Program, ProgramValidationError, Rule, RuleHead, TemporalConstructor, Term,
-    TermShapeError, TimezoneAdjustment, VariableSymbol,
+    TermShapeError, TimezoneAdjustment, TripleTermFunction, VariableSymbol,
 };
 pub use limits::ValidationLimits;
 pub use position::{

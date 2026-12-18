@@ -20,6 +20,33 @@ the explicit `TripleTerms` capability. These checks do not implement term
 construction or unification, validate RDF term domains/scope, or certify an
 entailment regime. Adapters own those contracts. Display text is not identity.
 
+## Triple-term functions
+
+`BindExpr::TripleTermFunction(TripleTermFunction)` represents the SPARQL 1.2
+triple-term functions over scalar operands: `Triple { subject, predicate,
+object }` for [`TRIPLE`](https://www.w3.org/TR/sparql12-query/#func-triple),
+and `Subject`, `Predicate` and `Object` for the
+[`SUBJECT`](https://www.w3.org/TR/sparql12-query/#func-subject),
+[`PREDICATE`](https://www.w3.org/TR/sparql12-query/#func-predicate) and
+[`OBJECT`](https://www.w3.org/TR/sparql12-query/#func-object) accessors.
+`BuiltinFilter::IsTriple` represents
+[`isTRIPLE`](https://www.w3.org/TR/sparql12-query/#func-isTriple). Each
+operation requires its exact `BindingKind::Triple`, `Subject`, `Predicate`,
+`Object` or `FilterKind::IsTriple` capability; the structural `TripleTerms`
+capability neither admits nor is required by them.
+
+Under SPARQL 1.2, construction is undefined when the subject is not an IRI or
+blank node, the predicate is not an IRI, or the object is not an RDF term, and
+each accessor is undefined when its operand is not a triple term. The evaluator
+owns term classification, triple-term encoding and identity, blank-node scope
+and undefined-result handling. These computed values are distinct from the
+authored `Term::TripleTerm` structure and its adapter convention above; the
+program digest distinguishes them. Every operand participates in scope checks,
+nested capability discovery and structural limits, and JSON/Postcard preserve
+operand roles. Termination analysis treats a constructed or extracted value as
+an ordinary `BIND` result over its operand variables, so recursive construction
+is refused as value invention.
+
 ## Ordered error-selecting expressions
 
 `BindExpr::Coalesce` represents an ordered list of expressions. An evaluator

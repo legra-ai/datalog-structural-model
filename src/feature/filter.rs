@@ -54,6 +54,8 @@ pub enum FilterKind {
     In,
     /// Non-membership of a value among ordered candidates.
     NotIn,
+    /// Test for an RDF 1.2 triple term.
+    IsTriple,
 }
 impl FilterKind {
     /// Every operation in this model revision.
@@ -82,6 +84,7 @@ impl FilterKind {
         Self::Bound,
         Self::In,
         Self::NotIn,
+        Self::IsTriple,
     ];
 }
 impl<Operand> BuiltinFilter<Operand> {
@@ -113,6 +116,7 @@ impl<Operand> BuiltinFilter<Operand> {
             Self::Bound(..) => FilterKind::Bound,
             Self::In { .. } => FilterKind::In,
             Self::NotIn { .. } => FilterKind::NotIn,
+            Self::IsTriple(..) => FilterKind::IsTriple,
         }
     }
 }

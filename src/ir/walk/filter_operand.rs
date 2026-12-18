@@ -93,6 +93,7 @@ impl<Operand> BuiltinFilter<Operand> {
             BuiltinFilter::IsNumeric(a0)
             | BuiltinFilter::IsInteger(a0)
             | BuiltinFilter::IsDecimal(a0)
+            | BuiltinFilter::IsTriple(a0)
             | BuiltinFilter::Bound(a0) => {
                 pending.push(a0.frame());
             }

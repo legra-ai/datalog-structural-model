@@ -1,6 +1,6 @@
 //! The [`BindExpr`] expression enum.
 
-use crate::ir::{GeographicDistance, TemporalConstructor};
+use crate::ir::{GeographicDistance, TemporalConstructor, TripleTermFunction};
 use crate::ir::{filter::BuiltinFilter, term::Term, timezone::TimezoneAdjustment};
 
 /// Expression carried by [`Literal::Bind`](crate::ir::literal::Literal::Bind).
@@ -378,4 +378,6 @@ pub enum BindExpr {
     /// invention, even for constant operands: the IR cannot certify that an
     /// external model and its configuration remain unchanged across calls.
     SemanticSimilarity(Box<BindExpr>, Box<BindExpr>),
+    /// RDF 1.2 triple-term construction or access; see [`TripleTermFunction`].
+    TripleTermFunction(TripleTermFunction),
 }

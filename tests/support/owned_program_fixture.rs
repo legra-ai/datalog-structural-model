@@ -3,13 +3,14 @@ use datalog_structural_model::{
     AggregateBinding, AggregateBody, AggregateComputation, AggregateGrouping, AggregateMode, AggregateMultiplicity,
     Aggregator, Atom, BindExpr, BuiltinFilter, ConstantSymbol, CountTuple, EmptyGroupPolicy,
     GeographicDistance, KeyedAggregator, Literal, Percentile, PercentileAggregator, PredicateSymbol, Program, Rule, TemporalConstructor, Term,
-    TimezoneAdjustment, VariableSymbol,
+    TimezoneAdjustment, TripleTermFunction, VariableSymbol,
 };
 
 const OWNED_SHAPES: &[&str] = &[
     "aggregate", "head", "filter", "scalar", "boolean", "timezone-value",
     "timezone-target", "geographic", "temporal-year", "temporal-offset",
     "similarity-left", "similarity-right", "membership-value", "membership-candidate",
+    "triple-subject", "triple-object", "triple-access",
     "aggregate-input", "aggregate-value", "aggregate-key", "aggregate-percentile",
     "aggregate-tuple-first", "aggregate-tuple-last", "accepted-scalar",
 ];
@@ -95,6 +96,19 @@ fn fixture(shape: &str, depth: usize, sentinel: ConstantSymbol) -> Program {
                         value: BindExpr::Pi,
                         candidates: vec![BindExpr::Pi, expr],
                     })),
+                    "triple-subject" => BindExpr::TripleTermFunction(TripleTermFunction::triple(
+                        expr,
+                        BindExpr::Pi,
+                        BindExpr::Pi,
+                    )),
+                    "triple-object" => BindExpr::TripleTermFunction(TripleTermFunction::triple(
+                        BindExpr::Pi,
+                        BindExpr::Pi,
+                        expr,
+                    )),
+                    "triple-access" => {
+                        BindExpr::TripleTermFunction(TripleTermFunction::Object(Box::new(expr)))
+                    }
                     "geographic" => BindExpr::GeoDistance(GeographicDistance::new(
                         BindExpr::Pi,
                         BindExpr::Pi,

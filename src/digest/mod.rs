@@ -9,6 +9,7 @@ mod logic_preimage;
 mod output;
 mod sink;
 mod temporal_preimage;
+mod triple_function_preimage;
 
 pub use contract::ValidationContract;
 pub use hex::DigestParseError;
