@@ -7,7 +7,7 @@ fn expr() -> Box<BindExpr> {
     Box::new(BindExpr::Term(term()))
 }
 // bounded: the fixed authored model catalogue, never relation rows.
-pub fn cases() -> [BindExpr; 125] {
+pub fn cases() -> [BindExpr; 129] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -205,5 +205,13 @@ pub fn cases() -> [BindExpr; 125] {
             offset: Some(expr()),
         }),
         BindExpr::SemanticSimilarity(expr(), expr()),
+        BindExpr::TripleTermFunction(TripleTermFunction::triple(
+            BindExpr::Term(term()),
+            BindExpr::Term(term()),
+            BindExpr::Term(term()),
+        )),
+        BindExpr::TripleTermFunction(TripleTermFunction::Subject(expr())),
+        BindExpr::TripleTermFunction(TripleTermFunction::Predicate(expr())),
+        BindExpr::TripleTermFunction(TripleTermFunction::Object(expr())),
     ]
 }

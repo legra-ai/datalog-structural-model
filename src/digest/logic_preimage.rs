@@ -76,6 +76,7 @@ impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
             Self::IsInteger(a) => Self::write_unary(19, a, sink),
             Self::IsDecimal(a) => Self::write_unary(20, a, sink),
             Self::Bound(a) => Self::write_unary(21, a, sink),
+            Self::IsTriple(a) => Self::write_unary(24, a, sink),
             Self::LangMatches(a, b) => Self::write_pair(14, a, b, sink),
             Self::And(a, b) => {
                 sink.tag(15);
@@ -118,6 +119,10 @@ impl CanonicalPreimage for BindExpr {
             Self::ConstructTemporal(constructor) => {
                 sink.tag(112);
                 constructor.write_preimage(sink);
+            }
+            Self::TripleTermFunction(function) => {
+                sink.tag(114);
+                function.write_preimage(sink);
             }
             Self::GeoDistance(distance) => {
                 sink.tag(111);

@@ -24,6 +24,7 @@ mod temporal;
 mod term;
 mod term_shape;
 mod timezone;
+mod triple_function;
 pub(crate) mod walk;
 
 #[cfg(test)]
@@ -52,6 +53,7 @@ pub use symbols::{ConstantSymbol, PredicateSymbol, VariableSymbol};
 pub use temporal::TemporalConstructor;
 pub use term::Term;
 pub use timezone::TimezoneAdjustment;
+pub use triple_function::TripleTermFunction;
 
 pub use structural_term::TermShapeError;
 

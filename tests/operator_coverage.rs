@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 125] {
+fn binding_cases() -> [BindExpr; 129] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -228,9 +228,17 @@ fn binding_cases() -> [BindExpr; 125] {
             offset: Some(expr()),
         }),
         BindExpr::SemanticSimilarity(expr(), expr()),
+        BindExpr::TripleTermFunction(TripleTermFunction::triple(
+            BindExpr::Term(term()),
+            BindExpr::Term(term()),
+            BindExpr::Term(term()),
+        )),
+        BindExpr::TripleTermFunction(TripleTermFunction::Subject(expr())),
+        BindExpr::TripleTermFunction(TripleTermFunction::Predicate(expr())),
+        BindExpr::TripleTermFunction(TripleTermFunction::Object(expr())),
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 24] {
+fn filter_cases() -> [BuiltinFilter; 25] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -272,6 +280,7 @@ fn filter_cases() -> [BuiltinFilter; 24] {
             value: term(),
             candidates: vec![term()],
         },
+        BuiltinFilter::IsTriple(term()),
     ]
 }
 

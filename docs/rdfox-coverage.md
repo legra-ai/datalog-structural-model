@@ -26,7 +26,7 @@ certification. Grouped rows (for example the hash functions) count once.
 
 | Represented | Boundary | Not represented | Total | Represented share |
 | ---: | ---: | ---: | ---: | ---: |
-| 77 | 9 | 11 | 97 | 79.4% |
+| 78 | 9 | 10 | 97 | 80.4% |
 <!-- rdfox-summary:end -->
 
 `python3 scripts/test_rdfox_coverage.py` recomputes the summary from the table below and fails
@@ -48,7 +48,7 @@ when they differ.
 | Variables and constants (IRIs, literals) | Represented | `Term::Variable`, `Term::Constant` (`src/ir/term.rs`); `tests/term_identity.rs` | Literal value spaces are evaluator-owned. |
 | Blank nodes in rules | Boundary | `Term::Constant`; `tests/seeded_blank_nodes.rs` | Scoping of authored blank nodes is adapter-owned. |
 | RDF-star triple terms `<< s p o >>` | Represented | `Term::TripleTerm` (`src/ir/term.rs`); `tests/three_slot_triple_terms.rs` | |
-| Triple-term functions (`TRIPLE`, `SUBJECT`, `PREDICATE`, `OBJECT`, `isTRIPLE`) | Not represented | none | No `BindExpr`/`BuiltinFilter` variants. |
+| Triple-term functions (`TRIPLE`, `SUBJECT`, `PREDICATE`, `OBJECT`, `isTRIPLE`) | Represented | `BindExpr::TripleTermFunction`, `TripleTermFunction` (`src/ir/triple_function.rs`), `BuiltinFilter::IsTriple`; `tests/triple_term_functions.rs` | SPARQL 1.2 semantics; not in RDFox's documented function list (checked 2026-12-18). |
 | `SKOLEM(...)` value invention | Represented | `Term::Skolem` (`src/ir/term.rs`); `tests/skolem_argument_decoding.rs` | Termination checked by `src/termination`. |
 | Conjunctive heads `H1, H2 :- B` | Represented | `RuleHead::Conjunction`, `HeadConjunction`; `tests/rule_heads.rs` | |
 | Constraint rules (head `FALSE` / `owl:Nothing`) | Represented | `RuleHead::Falsum`, `HeadForm::Inconsistency`; `tests/rule_heads.rs` | |

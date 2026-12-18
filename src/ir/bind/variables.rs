@@ -22,6 +22,11 @@ impl BindExpr {
                         pending.push(operand);
                     }
                 }
+                Self::TripleTermFunction(function) => {
+                    for operand in function.operands() {
+                        pending.push(operand);
+                    }
+                }
                 Self::GeoDistance(distance) => {
                     for operand in distance.operands() {
                         pending.push(operand);

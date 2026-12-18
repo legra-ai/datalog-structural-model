@@ -60,6 +60,11 @@ fn discard_expr(expr: BindExpr) {
                     pending.push(operand);
                 }
             }
+            BindExpr::TripleTermFunction(function) => {
+                for operand in function.into_operands() {
+                    pending.push(operand);
+                }
+            }
             BindExpr::GeoDistance(distance) => {
                 for operand in distance.into_operands() {
                     pending.push(operand);
