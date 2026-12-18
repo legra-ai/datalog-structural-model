@@ -230,7 +230,7 @@ fn binding_cases() -> [BindExpr; 125] {
         BindExpr::SemanticSimilarity(expr(), expr()),
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 22] {
+fn filter_cases() -> [BuiltinFilter; 24] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -264,6 +264,14 @@ fn filter_cases() -> [BuiltinFilter; 22] {
         BuiltinFilter::IsInteger(term()),
         BuiltinFilter::IsDecimal(term()),
         BuiltinFilter::Bound(term()),
+        BuiltinFilter::In {
+            value: term(),
+            candidates: vec![term(), term()],
+        },
+        BuiltinFilter::NotIn {
+            value: term(),
+            candidates: vec![term()],
+        },
     ]
 }
 

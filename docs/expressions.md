@@ -204,6 +204,26 @@ The evaluator owns RDF term classification, supported datatype families and
 undefined-result behavior. This structural model neither parses constant
 payloads nor implements these predicates in a reasoner.
 
+## Membership filters
+
+`BuiltinFilter::In { value, candidates }` and `BuiltinFilter::NotIn { value,
+candidates }` represent SPARQL 1.1 [`IN`](https://www.w3.org/TR/sparql11-query/#func-in)
+and [`NOT IN`](https://www.w3.org/TR/sparql11-query/#func-not-in). `In` is true
+when the value equals some candidate, false when every comparison is false, and
+otherwise undefined; an empty list is false. `NotIn` is true when the value
+differs from every candidate, false when some comparison is true, and otherwise
+undefined; an empty list is true. Each requires its own exact `FilterKind::In`
+or `FilterKind::NotIn` capability; `Eq`, `Ne`, `Or` and `Not` support does not
+admit them, and the program digest distinguishes them from an equivalent `Or`
+chain or a negated `In`.
+
+The tested value and every candidate participate in variable safety, nested
+capability discovery and structural limits, both as body filters over terms and
+inside `BindExpr::Boolean` over scalar operands. JSON and Postcard retain
+candidate order and duplicates, and the canonical digest binds them. The
+evaluator owns value equality, comparison order, short-circuiting and
+undefined-result handling; this model does not compare or deduplicate values.
+
 ## Expression definedness
 
 `BuiltinFilter::Bound` observes one operand result. Any defined value produces

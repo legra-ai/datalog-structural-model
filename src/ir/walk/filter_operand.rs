@@ -111,6 +111,13 @@ impl<Operand> BuiltinFilter<Operand> {
             BuiltinFilter::Not(a0) => {
                 pending.push(Operand::filter_frame(a0));
             }
+            BuiltinFilter::In { value, candidates }
+            | BuiltinFilter::NotIn { value, candidates } => {
+                pending.push(value.frame());
+                for candidate in candidates {
+                    pending.push(candidate.frame());
+                }
+            }
         }
     }
 }

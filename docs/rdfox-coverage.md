@@ -26,7 +26,7 @@ certification. Grouped rows (for example the hash functions) count once.
 
 | Represented | Boundary | Not represented | Total | Represented share |
 | ---: | ---: | ---: | ---: | ---: |
-| 76 | 9 | 12 | 97 | 78.4% |
+| 77 | 9 | 11 | 97 | 79.4% |
 <!-- rdfox-summary:end -->
 
 `python3 scripts/test_rdfox_coverage.py` recomputes the summary from the table below and fails
@@ -77,7 +77,7 @@ when they differ.
 | `FILTER(expr)` | Represented | `Literal::Filter`, `BuiltinFilter` (`src/ir/filter.rs`); `tests/filter_expression_normalization.rs` | |
 | Comparisons `= != < <= > >=` | Represented | `BuiltinFilter::Eq`..`Ge`; `tests/operator_coverage.rs` | |
 | Boolean `&&`, `||`, `!` | Represented | `BuiltinFilter::And`/`Or`/`Not`; `tests/boolean_binding.rs` | |
-| `IN` / `NOT IN` | Not represented | none | Expressible only as an `Or` chain; no membership variant. |
+| `IN` / `NOT IN` | Represented | `BuiltinFilter::In`/`NotIn` (`src/ir/filter.rs`); `tests/membership_filter.rs` | SPARQL 1.1 semantics; evaluator owns value equality. |
 | `sameTerm` | Represented | `BuiltinFilter::SameTerm`; `tests/operator_coverage.rs` | |
 | `BOUND` | Represented | `BuiltinFilter::Bound`; `tests/expression_definedness.rs` | |
 | `isIRI` / `isURI`, `isBlank`, `isLiteral` | Represented | `BuiltinFilter::IsIri`/`IsBlank`/`IsLiteral`; `tests/operator_coverage.rs` | `isURI` maps to `IsIri`. |

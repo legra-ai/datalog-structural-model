@@ -37,6 +37,15 @@ impl<Operand> BuiltinFilter<Operand> {
         sink.tag(tag);
         term.write_preimage(sink);
     }
+
+    fn write_membership(tag: u8, value: &Operand, candidates: &[Operand], sink: &mut PreimageSink)
+    where
+        Operand: CanonicalPreimage,
+    {
+        sink.tag(tag);
+        value.write_preimage(sink);
+        Operand::write_sequence(candidates, sink);
+    }
 }
 
 impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
@@ -81,6 +90,10 @@ impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
             Self::Not(a) => {
                 sink.tag(17);
                 a.write_preimage(sink);
+            }
+            Self::In { value, candidates } => Self::write_membership(22, value, candidates, sink),
+            Self::NotIn { value, candidates } => {
+                Self::write_membership(23, value, candidates, sink);
             }
         }
     }
