@@ -9,7 +9,7 @@ use datalog_structural_model::{
 const OWNED_SHAPES: &[&str] = &[
     "aggregate", "head", "filter", "scalar", "boolean", "timezone-value",
     "timezone-target", "geographic", "temporal-year", "temporal-offset",
-    "similarity-left", "similarity-right",
+    "similarity-left", "similarity-right", "membership-value", "membership-candidate",
     "aggregate-input", "aggregate-value", "aggregate-key", "aggregate-percentile",
     "aggregate-tuple-first", "aggregate-tuple-last", "accepted-scalar",
 ];
@@ -87,6 +87,14 @@ fn fixture(shape: &str, depth: usize, sentinel: ConstantSymbol) -> Program {
                     }
                     "similarity-left" => BindExpr::SemanticSimilarity(Box::new(expr), Box::new(BindExpr::Pi)),
                     "similarity-right" => BindExpr::SemanticSimilarity(Box::new(BindExpr::Pi), Box::new(expr)),
+                    "membership-value" => BindExpr::Boolean(Box::new(BuiltinFilter::In {
+                        value: expr,
+                        candidates: vec![BindExpr::Pi],
+                    })),
+                    "membership-candidate" => BindExpr::Boolean(Box::new(BuiltinFilter::NotIn {
+                        value: BindExpr::Pi,
+                        candidates: vec![BindExpr::Pi, expr],
+                    })),
                     "geographic" => BindExpr::GeoDistance(GeographicDistance::new(
                         BindExpr::Pi,
                         BindExpr::Pi,

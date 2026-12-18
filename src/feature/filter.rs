@@ -50,6 +50,10 @@ pub enum FilterKind {
     IsDecimal,
     /// Observe whether an operand produces a defined value.
     Bound,
+    /// Membership of a value among ordered candidates.
+    In,
+    /// Non-membership of a value among ordered candidates.
+    NotIn,
 }
 impl FilterKind {
     /// Every operation in this model revision.
@@ -76,6 +80,8 @@ impl FilterKind {
         Self::IsInteger,
         Self::IsDecimal,
         Self::Bound,
+        Self::In,
+        Self::NotIn,
     ];
 }
 impl<Operand> BuiltinFilter<Operand> {
@@ -105,6 +111,8 @@ impl<Operand> BuiltinFilter<Operand> {
             Self::IsInteger(..) => FilterKind::IsInteger,
             Self::IsDecimal(..) => FilterKind::IsDecimal,
             Self::Bound(..) => FilterKind::Bound,
+            Self::In { .. } => FilterKind::In,
+            Self::NotIn { .. } => FilterKind::NotIn,
         }
     }
 }

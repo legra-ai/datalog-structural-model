@@ -107,6 +107,31 @@ pub enum BuiltinFilter<Operand = Term> {
     /// operational failure: evaluators must propagate operational errors.
     /// This model declares the observation without evaluating its operand.
     Bound(Operand),
+    /// `value IN (c1, ..., cn)` — membership of one resolved value among an
+    /// ordered candidate list, with SPARQL 1.1 `IN` semantics: true when
+    /// `value = ci` holds for some candidate, false when every comparison is
+    /// false, and otherwise undefined. An empty list yields false.
+    ///
+    /// The evaluator owns value equality, comparison order, short-circuiting
+    /// and undefined-result handling. The model retains candidate order and
+    /// duplicates; it neither compares values nor normalizes the list.
+    In {
+        /// The tested value.
+        value: Operand,
+        /// Ordered candidates; may be empty.
+        candidates: Vec<Operand>,
+    },
+    /// `value NOT IN (c1, ..., cn)` — the complement of [`Self::In`] under
+    /// SPARQL 1.1 `NOT IN` semantics: true when `value != ci` holds for every
+    /// candidate, false when some comparison is true, and otherwise undefined.
+    /// An empty list yields true. The evaluator owns the same contracts as
+    /// [`Self::In`].
+    NotIn {
+        /// The tested value.
+        value: Operand,
+        /// Ordered candidates; may be empty.
+        candidates: Vec<Operand>,
+    },
 }
 
 impl BuiltinFilter {
@@ -165,6 +190,12 @@ impl<Operand> BuiltinFilter<Operand> {
                     pending.push(lhs.as_ref());
                 }
                 Self::Not(inner) => pending.push(inner.as_ref()),
+                Self::In { value, candidates } | Self::NotIn { value, candidates } => {
+                    visit(value);
+                    for candidate in candidates {
+                        visit(candidate);
+                    }
+                }
             }
         }
     }
@@ -210,6 +241,12 @@ impl<Operand> BuiltinFilter<Operand> {
                     pending.push(*lhs);
                 }
                 Self::Not(inner) => pending.push(*inner),
+                Self::In { value, candidates } | Self::NotIn { value, candidates } => {
+                    discard(value);
+                    for candidate in candidates {
+                        discard(candidate);
+                    }
+                }
             }
         }
     }
