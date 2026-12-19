@@ -10,9 +10,9 @@ checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "async-fs-io"
-version = "0.2.20"
+version = "0.2.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35531ed670a1bdee0668fb216a872565840e76ddc834d6caf5ba425119ed4e37"
+checksum = "8925762ce1081661b85db6f44b95f2bcbb4f04335245118dded2e9f335fa6c88"
 dependencies = [
  "fs2",
  "tempfile",
@@ -362,9 +362,9 @@ dependencies = [
 
 [[package]]
 name = "rustc-hash"
-version = "2.1.4"
+version = "2.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca420ddf5554e546a707e0ecb8bd311d505ee00b40982a7064b8bdc48aa59336"
+checksum = "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf"
 
 [[package]]
 name = "rustix"
