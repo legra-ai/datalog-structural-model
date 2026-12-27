@@ -135,6 +135,12 @@ pub enum BuiltinFilter<Operand = Term> {
     /// `isTRIPLE(?x)` — true when `?x` resolves to an RDF 1.2 triple term
     /// under the evaluator's RDF term classification.
     IsTriple(Operand),
+    /// `hasLANG(?x)` — true when `?x` resolves to a literal with a language tag,
+    /// also if it has a base direction, and false for every other term.
+    HasLang(Operand),
+    /// `hasLANGDIR(?x)` — true when `?x` resolves to a literal with a base
+    /// direction, and false for every other term.
+    HasLangDir(Operand),
 }
 
 impl BuiltinFilter {
@@ -188,6 +194,8 @@ impl<Operand> BuiltinFilter<Operand> {
                 | Self::IsInteger(t)
                 | Self::IsDecimal(t)
                 | Self::IsTriple(t)
+                | Self::HasLang(t)
+                | Self::HasLangDir(t)
                 | Self::Bound(t) => visit(t),
                 Self::And(lhs, rhs) | Self::Or(lhs, rhs) => {
                     pending.push(rhs.as_ref());
@@ -240,6 +248,8 @@ impl<Operand> BuiltinFilter<Operand> {
                 | Self::IsInteger(t)
                 | Self::IsDecimal(t)
                 | Self::IsTriple(t)
+                | Self::HasLang(t)
+                | Self::HasLangDir(t)
                 | Self::Bound(t) => discard(t),
                 Self::And(lhs, rhs) | Self::Or(lhs, rhs) => {
                     pending.push(*rhs);

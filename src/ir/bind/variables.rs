@@ -113,6 +113,7 @@ impl BindExpr {
                 | Self::CastBoolean(inner)
                 | Self::CastDateTime(inner)
                 | Self::BNode(inner)
+                | Self::LangDir(inner)
                 | Self::Sqrt(inner)
                 | Self::Cbrt(inner)
                 | Self::Log(inner)
@@ -145,6 +146,15 @@ impl BindExpr {
                     pending.push(condition);
                     pending.push(then_branch);
                     pending.push(else_branch);
+                }
+                Self::StrLangDir {
+                    lexical,
+                    language,
+                    direction,
+                } => {
+                    pending.push(lexical);
+                    pending.push(language);
+                    pending.push(direction);
                 }
                 Self::Now
                 | Self::Rand

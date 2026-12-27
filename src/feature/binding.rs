@@ -57,6 +57,8 @@ impl BindExpr {
             Self::Datatype(..) => BindingKind::Datatype,
             Self::StrDt(..) => BindingKind::StrDt,
             Self::StrLang(..) => BindingKind::StrLang,
+            Self::LangDir(..) => BindingKind::LangDir,
+            Self::StrLangDir { .. } => BindingKind::StrLangDir,
             Self::CastBoolean(..) => BindingKind::CastBoolean,
             Self::CastDateTime(..) => BindingKind::CastDateTime,
             Self::IntegerDiv(..) => BindingKind::IntegerDiv,

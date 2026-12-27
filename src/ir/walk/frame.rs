@@ -274,6 +274,7 @@ pub(super) fn walk(first: Frame<'_>, visitor: &mut impl Visitor) {
                         pending.push(Frame::Binding(a0));
                     }
                     BindExpr::Datatype(a0)
+                    | BindExpr::LangDir(a0)
                     | BindExpr::CastBoolean(a0)
                     | BindExpr::CastDateTime(a0)
                     | BindExpr::Pos(a0)
@@ -292,6 +293,15 @@ pub(super) fn walk(first: Frame<'_>, visitor: &mut impl Visitor) {
                     | BindExpr::CastGYearMonth(a0)
                     | BindExpr::CastTime(a0)
                     | BindExpr::CastYearMonthDuration(a0) => pending.push(Frame::Binding(a0)),
+                    BindExpr::StrLangDir {
+                        lexical,
+                        language,
+                        direction,
+                    } => {
+                        pending.push(Frame::Binding(lexical));
+                        pending.push(Frame::Binding(language));
+                        pending.push(Frame::Binding(direction));
+                    }
                     BindExpr::StrDt(left, right)
                     | BindExpr::StrLang(left, right)
                     | BindExpr::IntegerDiv(left, right)

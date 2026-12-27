@@ -26,7 +26,7 @@ certification. Grouped rows (for example the hash functions) count once.
 
 | Represented | Boundary | Not represented | Total | Represented share |
 | ---: | ---: | ---: | ---: | ---: |
-| 78 | 9 | 10 | 97 | 80.4% |
+| 79 | 9 | 9 | 97 | 81.4% |
 <!-- rdfox-summary:end -->
 
 `python3 scripts/test_rdfox_coverage.py` recomputes the summary from the table below and fails
@@ -117,7 +117,7 @@ when they differ.
 | Casts to core XSD types (integer, decimal, double, float, string, boolean, dateTime) | Represented | `BindExpr::CastInteger`..`CastDateTime`; `tests/datatype_cast_targets.rs` | |
 | Casts to temporal/anyURI XSD types | Represented | `BindExpr::CastDate`..`CastYearMonthDuration`, `CastAnyUri`; `tests/datetime_cast.rs` | |
 | Casts to derived integer types (`xsd:int`, `xsd:long`, `xsd:short`, unsigned, ...) | Not represented | none | Only `CastInteger`. |
-| SPARQL 1.2 directional literals (`LANGDIR`, `STRLANGDIR`, `hasLANG`, `hasLANGDIR`) | Not represented | none | |
+| SPARQL 1.2 directional literals (`LANGDIR`, `STRLANGDIR`, `hasLANG`, `hasLANGDIR`) | Represented | `BindExpr::LangDir`/`StrLangDir`, `BuiltinFilter::HasLang`/`HasLangDir`; `tests/directional_literals.rs` | |
 | Geographic distance | Represented | `BindExpr::GeoDistance`, `GeographicDistance`; `tests/geographic_distance.rs` | |
 | Semantic similarity | Represented | `BindExpr::SemanticSimilarity`; `tests/semantic_similarity.rs` | |
 | Equality off (no `owl:sameAs` reasoning) | Represented | `EqualityMode::Default`; `tests/equality_termination.rs` | |

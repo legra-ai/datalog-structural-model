@@ -30,7 +30,7 @@ fn program(literal: Literal) -> Program {
     ])
     .unwrap()
 }
-fn binding_cases() -> [BindExpr; 129] {
+fn binding_cases() -> [BindExpr; 131] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -236,9 +236,15 @@ fn binding_cases() -> [BindExpr; 129] {
         BindExpr::TripleTermFunction(TripleTermFunction::Subject(expr())),
         BindExpr::TripleTermFunction(TripleTermFunction::Predicate(expr())),
         BindExpr::TripleTermFunction(TripleTermFunction::Object(expr())),
+        BindExpr::LangDir(expr()),
+        BindExpr::StrLangDir {
+            lexical: expr(),
+            language: expr(),
+            direction: expr(),
+        },
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 25] {
+fn filter_cases() -> [BuiltinFilter; 27] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -281,6 +287,8 @@ fn filter_cases() -> [BuiltinFilter; 25] {
             candidates: vec![term()],
         },
         BuiltinFilter::IsTriple(term()),
+        BuiltinFilter::HasLang(term()),
+        BuiltinFilter::HasLangDir(term()),
     ]
 }
 

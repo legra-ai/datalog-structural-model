@@ -75,6 +75,15 @@ fn discard_expr(expr: BindExpr) {
                     pending.push(operand);
                 }
             }
+            BindExpr::StrLangDir {
+                lexical,
+                language,
+                direction,
+            } => {
+                pending.push(*lexical);
+                pending.push(*language);
+                pending.push(*direction);
+            }
             BindExpr::Term(term) => {
                 term.discard_rejected();
             }
@@ -131,6 +140,7 @@ fn discard_expr(expr: BindExpr) {
             | BindExpr::Timezone(inner)
             | BindExpr::Tz(inner)
             | BindExpr::Lang(inner)
+            | BindExpr::LangDir(inner)
             | BindExpr::Iri(inner)
             | BindExpr::TermString(inner)
             | BindExpr::IriToUri(inner)

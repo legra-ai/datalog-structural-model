@@ -133,5 +133,7 @@ impl BindingKind {
         Self::Subject,
         Self::Predicate,
         Self::Object,
+        Self::LangDir,
+        Self::StrLangDir,
     ];
 }

@@ -380,4 +380,17 @@ pub enum BindExpr {
     SemanticSimilarity(Box<BindExpr>, Box<BindExpr>),
     /// RDF 1.2 triple-term construction or access; see [`TripleTermFunction`].
     TripleTermFunction(TripleTermFunction),
+    /// `LANGDIR(value)` — the base direction of a literal, or an empty string if
+    /// it has none. An operand that is no literal makes the result undefined.
+    LangDir(Box<BindExpr>),
+    /// `STRLANGDIR(lexical, language, direction)` — construct a literal with a
+    /// language tag and a base direction. The evaluator checks the operands.
+    StrLangDir {
+        /// The lexical form.
+        lexical: Box<BindExpr>,
+        /// The language tag.
+        language: Box<BindExpr>,
+        /// The base direction, `ltr` or `rtl`.
+        direction: Box<BindExpr>,
+    },
 }
