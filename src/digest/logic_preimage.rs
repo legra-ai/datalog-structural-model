@@ -263,6 +263,17 @@ impl CanonicalPreimage for BindExpr {
             Self::Pow(left, right) => Self::write_binary(81, left, right, sink),
             Self::Hypot(left, right) => Self::write_binary(82, left, right, sink),
             Self::SemanticSimilarity(left, right) => Self::write_binary(113, left, right, sink),
+            Self::LangDir(operand) => Self::write_unary(115, operand, sink),
+            Self::StrLangDir {
+                lexical,
+                language,
+                direction,
+            } => {
+                sink.tag(116);
+                lexical.write_preimage(sink);
+                language.write_preimage(sink);
+                direction.write_preimage(sink);
+            }
             Self::Atan2(left, right) => Self::write_binary(83, left, right, sink),
             Self::Years(operand) => Self::write_unary(87, operand, sink),
             Self::Months(operand) => Self::write_unary(88, operand, sink),

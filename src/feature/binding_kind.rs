@@ -263,4 +263,8 @@ pub enum BindingKind {
     Predicate,
     /// RDF 1.2 `OBJECT(triple)` access.
     Object,
+    /// Read the base direction of a literal.
+    LangDir,
+    /// Construct a literal with a language tag and a base direction.
+    StrLangDir,
 }

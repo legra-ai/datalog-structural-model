@@ -217,6 +217,18 @@ its datatype's value space. Both operands participate in safety and termination
 analysis, including when nested under `Datatype` or `Coalesce`. Existing `Lang`,
 `Iri`, or `Datatype` support does not admit these constructors.
 
+`BindExpr::LangDir(value)` and `BindExpr::StrLangDir { lexical, language,
+direction }` represent the SPARQL 1.2 functions
+[`LANGDIR`](https://www.w3.org/TR/sparql12-query/#func-langdir) and
+[`STRLANGDIR`](https://www.w3.org/TR/sparql12-query/#func-strlangdir) for
+literals with a base direction. Each requires its exact `BindingKind`; `Lang`
+and `StrLang` support does not admit them. `LANGDIR` gives an empty string for a
+literal without a base direction and is undefined for other terms. `STRLANGDIR`
+is undefined for a direction other than `ltr` and `rtl` and for an empty
+language tag. The evaluator owns these checks and the literal encoding. Every
+operand participates in safety, structural limits and termination analysis.
+Their digest tags are appended, so existing digests remain unchanged.
+
 ## Numeric term predicates
 
 `BuiltinFilter::IsInteger` selects integer-family literal datatypes, while

@@ -7,7 +7,7 @@ fn expr() -> Box<BindExpr> {
     Box::new(BindExpr::Term(term()))
 }
 // bounded: the fixed authored model catalogue, never relation rows.
-pub fn cases() -> [BindExpr; 129] {
+pub fn cases() -> [BindExpr; 131] {
     [
         BindExpr::Term(term()),
         BindExpr::Add(expr(), expr()),
@@ -213,5 +213,11 @@ pub fn cases() -> [BindExpr; 129] {
         BindExpr::TripleTermFunction(TripleTermFunction::Subject(expr())),
         BindExpr::TripleTermFunction(TripleTermFunction::Predicate(expr())),
         BindExpr::TripleTermFunction(TripleTermFunction::Object(expr())),
+        BindExpr::LangDir(expr()),
+        BindExpr::StrLangDir {
+            lexical: expr(),
+            language: expr(),
+            direction: expr(),
+        },
     ]
 }
