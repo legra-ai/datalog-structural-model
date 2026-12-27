@@ -77,6 +77,8 @@ impl<Operand: CanonicalPreimage> CanonicalPreimage for BuiltinFilter<Operand> {
             Self::IsDecimal(a) => Self::write_unary(20, a, sink),
             Self::Bound(a) => Self::write_unary(21, a, sink),
             Self::IsTriple(a) => Self::write_unary(24, a, sink),
+            Self::HasLang(a) => Self::write_unary(25, a, sink),
+            Self::HasLangDir(a) => Self::write_unary(26, a, sink),
             Self::LangMatches(a, b) => Self::write_pair(14, a, b, sink),
             Self::And(a, b) => {
                 sink.tag(15);

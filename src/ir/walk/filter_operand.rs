@@ -94,6 +94,8 @@ impl<Operand> BuiltinFilter<Operand> {
             | BuiltinFilter::IsInteger(a0)
             | BuiltinFilter::IsDecimal(a0)
             | BuiltinFilter::IsTriple(a0)
+            | BuiltinFilter::HasLang(a0)
+            | BuiltinFilter::HasLangDir(a0)
             | BuiltinFilter::Bound(a0) => {
                 pending.push(a0.frame());
             }

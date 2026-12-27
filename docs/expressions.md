@@ -227,7 +227,15 @@ literal without a base direction and is undefined for other terms. `STRLANGDIR`
 is undefined for a direction other than `ltr` and `rtl` and for an empty
 language tag. The evaluator owns these checks and the literal encoding. Every
 operand participates in safety, structural limits and termination analysis.
-Their digest tags are appended, so existing digests remain unchanged.
+
+`BuiltinFilter::HasLang` and `BuiltinFilter::HasLangDir` represent the
+conditions [`hasLANG`](https://www.w3.org/TR/sparql12-query/#func-haslang) and
+[`hasLANGDIR`](https://www.w3.org/TR/sparql12-query/#func-haslangdir), with
+their exact `FilterKind`. They are false for a term that is no literal, and
+undefined only if their operand is. `isLITERAL` and `DATATYPE` can say the same,
+but only with the operand written twice, so that nested uses would double.
+
+The digest tags of all four are appended, so existing digests remain unchanged.
 
 ## Numeric term predicates
 

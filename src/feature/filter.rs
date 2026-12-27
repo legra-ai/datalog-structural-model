@@ -56,6 +56,10 @@ pub enum FilterKind {
     NotIn,
     /// Test for an RDF 1.2 triple term.
     IsTriple,
+    /// Test for a literal with a language tag.
+    HasLang,
+    /// Test for a literal with a base direction.
+    HasLangDir,
 }
 impl FilterKind {
     /// Every operation in this model revision.
@@ -85,6 +89,8 @@ impl FilterKind {
         Self::In,
         Self::NotIn,
         Self::IsTriple,
+        Self::HasLang,
+        Self::HasLangDir,
     ];
 }
 impl<Operand> BuiltinFilter<Operand> {
@@ -117,6 +123,8 @@ impl<Operand> BuiltinFilter<Operand> {
             Self::In { .. } => FilterKind::In,
             Self::NotIn { .. } => FilterKind::NotIn,
             Self::IsTriple(..) => FilterKind::IsTriple,
+            Self::HasLang(..) => FilterKind::HasLang,
+            Self::HasLangDir(..) => FilterKind::HasLangDir,
         }
     }
 }

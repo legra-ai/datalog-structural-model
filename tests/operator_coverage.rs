@@ -244,7 +244,7 @@ fn binding_cases() -> [BindExpr; 131] {
         },
     ]
 }
-fn filter_cases() -> [BuiltinFilter; 25] {
+fn filter_cases() -> [BuiltinFilter; 27] {
     [
         BuiltinFilter::Eq(term(), term()),
         BuiltinFilter::Ne(term(), term()),
@@ -287,6 +287,8 @@ fn filter_cases() -> [BuiltinFilter; 25] {
             candidates: vec![term()],
         },
         BuiltinFilter::IsTriple(term()),
+        BuiltinFilter::HasLang(term()),
+        BuiltinFilter::HasLangDir(term()),
     ]
 }
 
