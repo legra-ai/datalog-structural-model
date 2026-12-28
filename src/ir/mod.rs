@@ -13,6 +13,7 @@ mod geographic;
 mod ground;
 mod head;
 mod keyed_aggregate;
+mod kind_names;
 mod literal;
 mod program;
 mod rule;
