@@ -1,8 +1,9 @@
-//! Each kind of literal and term has its variant's name, once.
+//! Each kind has its variant's name, once.
 use datalog_structural_model::{
     AggregateBinding, AggregateBody, AggregateComputation, AggregateGrouping, AggregateMode,
     AggregateMultiplicity, Atom, BindExpr, BuiltinFilter, ConstantSymbol, EmptyGroupPolicy,
-    GroundAtom, GroundTerm, Literal, PredicateSymbol, Term, VariableSymbol,
+    GroundAtom, GroundTerm, Literal, PredicateSymbol, Program, ProgramValidationError, Rule,
+    RuleHead, Term, VariableSymbol,
 };
 use std::fmt::Debug;
 
@@ -70,4 +71,52 @@ fn kinds_have_the_names_of_their_variants() {
         }),
     ];
     check(&literals, Literal::KIND_NAMES, Literal::kind_name);
+}
+
+#[test]
+fn the_other_enums_list_their_kinds() {
+    let policies = [EmptyGroupPolicy::Omit, EmptyGroupPolicy::Emit];
+    check(
+        &policies,
+        EmptyGroupPolicy::KIND_NAMES,
+        EmptyGroupPolicy::kind_name,
+    );
+    assert_eq!(AggregateGrouping::KIND_NAMES, ["Global", "Keys"]);
+    let kinds = [
+        "Fold",
+        "Keyed",
+        "Percentile",
+        "CountRows",
+        "CountTuple",
+        "GroupConcat",
+    ];
+    assert_eq!(AggregateComputation::KIND_NAMES, kinds);
+    let kinds = [
+        "Atom",
+        "Conjunction",
+        "Existential",
+        "Disjunction",
+        "Falsum",
+    ];
+    assert_eq!(RuleHead::KIND_NAMES, kinds);
+    assert_eq!(RuleHead::Falsum.kind_name(), "Falsum");
+}
+
+#[test]
+fn a_validation_error_has_the_name_of_its_kind() {
+    let atom = |name: &str| Atom {
+        predicate: PredicateSymbol::new("urn:example:p"),
+        terms: vec![Term::Variable(VariableSymbol::new(name))],
+    };
+    let rule = Rule::positive(atom("x"), vec![atom("y")]);
+    let error = Program { rules: vec![rule] }.validate().unwrap_err();
+    assert_eq!(error.kind_name(), "UnsafeRule");
+    let names = ProgramValidationError::KIND_NAMES;
+    assert_eq!(
+        names
+            .iter()
+            .filter(|name| **name == error.kind_name())
+            .count(),
+        1
+    );
 }

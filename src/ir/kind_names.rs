@@ -1,41 +1,81 @@
-//! Names of the kinds of literals and terms, so that a consumer can notice a new one.
+//! Names of the kinds in an enum, so that a consumer can notice a new one.
 
-use super::{GroundTerm, Literal, Term};
+use super::{
+    AggregateComputation, AggregateGrouping, EmptyGroupPolicy, GroundTerm, Literal,
+    ProgramValidationError, RuleHead, Term,
+};
 
-/// The list and the function come from one table. A variant without a name does not compile.
+/// The list and the function come from one table of variants, which gives the names too. A
+/// variant that is not in it does not compile.
 macro_rules! kind_names {
-    ($type:ident { $($kind:pat => $name:literal),+ $(,)? }) => {
+    ($type:ident { $($kind:ident),+ $(,)? }) => {
         impl $type {
             /// The name of every kind in this model revision, in the order of the variants.
             ///
             /// A consumer that has a fallback for kinds it does not know can compare this
             /// list with its own in a test, and so notice a new kind.
-            pub const KIND_NAMES: &'static [&'static str] = &[$($name),+];
+            pub const KIND_NAMES: &'static [&'static str] = &[$(stringify!($kind)),+];
 
             /// The name of this kind, which is one of [`Self::KIND_NAMES`].
             #[must_use]
             pub const fn kind_name(&self) -> &'static str {
                 match self {
-                    $($kind => $name),+
+                    $(Self::$kind { .. } => stringify!($kind)),+
                 }
             }
         }
     };
 }
 kind_names!(Literal {
-    Self::Positive(_) => "Positive",
-    Self::Negative(_) => "Negative",
-    Self::Filter(_) => "Filter",
-    Self::Bind { .. } => "Bind",
-    Self::Aggregate(_) => "Aggregate",
+    Positive,
+    Negative,
+    Filter,
+    Bind,
+    Aggregate
 });
 kind_names!(Term {
-    Self::Variable(_) => "Variable",
-    Self::Constant(_) => "Constant",
-    Self::TripleTerm(_) => "TripleTerm",
-    Self::Skolem { .. } => "Skolem",
+    Variable,
+    Constant,
+    TripleTerm,
+    Skolem
 });
 kind_names!(GroundTerm {
-    Self::Constant(_) => "Constant",
-    Self::TripleTerm(_) => "TripleTerm",
+    Constant,
+    TripleTerm
+});
+kind_names!(RuleHead {
+    Atom,
+    Conjunction,
+    Existential,
+    Disjunction,
+    Falsum
+});
+kind_names!(AggregateGrouping { Global, Keys });
+kind_names!(EmptyGroupPolicy { Omit, Emit });
+kind_names!(AggregateComputation {
+    Fold,
+    Keyed,
+    Percentile,
+    CountRows,
+    CountTuple,
+    GroupConcat,
+});
+kind_names!(ProgramValidationError {
+    UnsafeRule,
+    UnusedExistentialVariable,
+    ExistentialVariableBoundInBody,
+    UnsafeNegation,
+    UnsafeFilter,
+    UnsafeBind,
+    UnsafeAggregate,
+    NestedAggregateInInnerBody,
+    UnstratifiableCycle,
+    NegationUnderEqualityMode,
+    AggregationUnderEqualityMode,
+    SkolemInBodyAtom,
+    TripleTermNestingExceeded,
+    InvalidSkolemArguments,
+    RuleCountExceeded,
+    BodyLengthExceeded,
+    SkolemDepthExceeded,
 });
