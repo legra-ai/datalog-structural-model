@@ -1,6 +1,6 @@
 //! Census of stable error codes. Every variant is pinned here; renaming a
-//! variant must not change its code, and a new variant fails to compile
-//! until it is added to the census.
+//! variant must not change its code, and a new variant fails the census
+//! until it is added.
 mod support;
 
 use std::collections::BTreeSet;
@@ -11,7 +11,7 @@ use datalog_structural_model::{
 };
 use support::errors::{cycle, every_program_error, termination_violation};
 
-/// Exhaustive on purpose: no wildcard arm.
+/// A variant that is not pinned here fails the census.
 fn pinned_program_code(error: &ProgramValidationError) -> &'static str {
     match error {
         ProgramValidationError::UnsafeRule { .. } => "unsafe-rule",
@@ -35,6 +35,7 @@ fn pinned_program_code(error: &ProgramValidationError) -> &'static str {
         ProgramValidationError::RuleCountExceeded { .. } => "rule-count-exceeded",
         ProgramValidationError::BodyLengthExceeded { .. } => "body-length-exceeded",
         ProgramValidationError::SkolemDepthExceeded { .. } => "skolem-depth-exceeded",
+        other => panic!("{} has no pinned code", other.kind_name()),
     }
 }
 
@@ -66,6 +67,9 @@ fn program_validation_codes_are_pinned_and_unique() {
                 .starts_with(&format!("[{}] ", error.code()))
         );
     }
+    let kinds: BTreeSet<_> = errors.iter().map(|error| error.kind_name()).collect();
+    let all = ProgramValidationError::KIND_NAMES.iter().copied().collect();
+    assert_eq!(kinds, all);
     assert_eq!(seen.len(), 17);
 }
 

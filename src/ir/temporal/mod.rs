@@ -17,6 +17,7 @@ use crate::BindingKind;
 /// evaluating components. Structural order is the declared field order.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum TemporalConstructor {
     /// Construct an `xsd:duration` value from components.
     Duration {

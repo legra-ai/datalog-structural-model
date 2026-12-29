@@ -14,6 +14,7 @@ use crate::DatalogFeature;
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum HeadForm {
     /// Exactly one atom and no existential variable: plain Datalog.
     Atomic,

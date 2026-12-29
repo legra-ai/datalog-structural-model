@@ -24,6 +24,7 @@ use super::symbols::{ConstantSymbol, PredicateSymbol};
     Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
 #[serde(try_from = "super::serde_input::GroundTermInput")]
+#[non_exhaustive]
 pub enum GroundTerm {
     /// Ground constant — the value form of
     /// [`Term::Constant`](super::term::Term::Constant).

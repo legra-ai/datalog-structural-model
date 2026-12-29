@@ -7,6 +7,7 @@ use std::{error::Error, fmt};
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum AggregateMode {
     /// Use a repeatable order under the evaluator's value-ordering contract.
     Stable,
@@ -21,6 +22,7 @@ impl AggregateMode {
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum EmptyGroupPolicy {
     /// No global group and no aggregate result.
     Omit,
@@ -30,6 +32,7 @@ pub enum EmptyGroupPolicy {
 /// Authored grouping, with its empty-input behavior explicit.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum AggregateGrouping {
     /// A single global group, with no grouping variables.
     Global {
@@ -52,6 +55,7 @@ impl AggregateGrouping {
 /// Invalid aggregate configuration, rejected at construction and decoding.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum AggregateContractError {
     /// A grouping-key list was empty.
     EmptyGroupKeys,
@@ -199,6 +203,7 @@ impl From<Percentile> for String {
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum PercentileFunction {
     /// Interpolate between ordered numeric values under the evaluator contract.
     Continuous,
@@ -210,6 +215,7 @@ pub enum PercentileFunction {
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum PercentileAggregator {
     /// Continuous percentile, retaining duplicates.
     ContinuousAll,

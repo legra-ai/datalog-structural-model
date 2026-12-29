@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 /// Operands retain scalar evaluation context inside the aggregate scope.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum AggregateComputation {
     /// Fold one expression over the inner bindings.
     Fold {

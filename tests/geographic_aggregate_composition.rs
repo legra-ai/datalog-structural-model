@@ -232,9 +232,7 @@ fn opaque_payloads_and_undefined_results_are_not_rewritten() {
                 AggregateComputation::CountTuple { inputs, .. } => {
                     assert!(inputs.as_slice().contains(&expected))
                 }
-                AggregateComputation::CountRows { .. } => {
-                    panic!("fixture requires scalar operands")
-                }
+                _ => panic!("fixture requires scalar operands"),
             }
         }
         let failing = expression(name, r#"{"Coalesce":[]}"#);

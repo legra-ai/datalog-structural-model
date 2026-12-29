@@ -40,6 +40,7 @@ pub struct Stratum {
 /// Stratification failure.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum StratificationError {
     /// A cycle of compatible rule dependencies contains negation or aggregation.
     UnstratifiableCycle(UnstratifiableCycle),

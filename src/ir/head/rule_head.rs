@@ -15,6 +15,7 @@ use crate::position::{HeadAtomIndex, HeadAtomPath, HeadDisjunctIndex};
 /// are addressed by [`HeadAtomPath`] in that reading.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum RuleHead {
     /// One atom: plain Datalog.
     Atom(Atom),

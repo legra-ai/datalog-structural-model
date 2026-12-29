@@ -9,6 +9,7 @@ use crate::termination::ArgumentPosition;
 /// rule and, where narrower, the literal and term inside it.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum ProgramValidationError {
     /// Head variables are missing from the positive body, `BIND` outputs, and
     /// aggregate exports, and are not existentially quantified.

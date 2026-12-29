@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum DatalogFeature {
     /// Stratified negation-as-failure.
     StratifiedNegation,

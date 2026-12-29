@@ -60,6 +60,7 @@ impl fmt::Display for ArgumentPosition {
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum InventionKind {
     /// A `SKOLEM(...)` head term mints a value from its arguments.
     Skolem,

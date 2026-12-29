@@ -55,6 +55,20 @@ program in memory because a rule program is a finite description, but the
 facts matched by that program are not part of this crate and must not be
 materialized here.
 
+## New kinds
+
+Patch releases can add new kinds of terms, literals, filters, expressions,
+aggregates, features and errors. All public enums are `#[non_exhaustive]`, so a
+`match` on one of them needs a fallback (`_ =>`), and a new kind does not stop
+your code from compiling. Refuse a kind that you do not know with an error: if
+you skip it, conclusions can be missing without a message.
+
+- `kind_name()` gives a name for that error, for example of a `Term` or a `Literal`.
+- Compare `KIND_NAMES` with a list of your own in a test, and you notice a new
+  kind when you update this crate.
+- `BuiltinFilter::visit_terms` and `BindExpr::visit_terms` also find the terms
+  in a kind of filter or expression that you do not know.
+
 ## Scope
 
 This crate contains rule-program data structures and pure validation only. It

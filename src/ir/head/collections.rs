@@ -12,6 +12,7 @@ use crate::ir::symbols::VariableSymbol;
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum HeadCollectionKind {
     /// A [`HeadConjunction`].
     Conjunction,

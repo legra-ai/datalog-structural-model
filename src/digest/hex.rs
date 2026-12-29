@@ -8,6 +8,7 @@ const ALPHABET: &[u8; 16] = b"0123456789abcdef";
 
 /// Why a digest text could not be parsed.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum DigestParseError {
     /// The text is not exactly 64 characters long.
     Length {
