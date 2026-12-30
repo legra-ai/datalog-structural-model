@@ -31,6 +31,7 @@ use super::symbols::VariableSymbol;
 /// rule dependency graph used by stratification.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum Literal {
     /// Positive literal — the body atom must match a fact.
     Positive(Atom),

@@ -29,6 +29,7 @@
     Clone, Copy, Debug, Default, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize,
 )]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum EqualityMode {
     /// No special equality-reasoning regime. All Datalog
     /// features — including negation and aggregation — are

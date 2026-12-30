@@ -4,6 +4,7 @@ use super::AggregateMultiplicity;
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum KeyedAggregateFunction {
     /// Minimum value among rows with the minimum key.
     MinArgMin,
@@ -26,6 +27,7 @@ pub enum KeyedAggregateFunction {
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum KeyedAggregator {
     /// Minimum value among rows with the minimum key. Input multiplicity: all.
     MinArgMinAll,

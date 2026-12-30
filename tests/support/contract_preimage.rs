@@ -8,6 +8,7 @@ pub fn digest(program: &Program, mode: EqualityMode, limits: ValidationLimits, l
     hasher.update(&[match mode {
         EqualityMode::Default => 0,
         EqualityMode::SameAs => 1,
+        other => panic!("no preimage for the mode {other:?}"),
     }]);
     for limit in [
         limits.triple_term_nesting(),

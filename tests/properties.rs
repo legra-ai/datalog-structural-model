@@ -132,6 +132,7 @@ fn assert_edge_is_real(program: &Program, cycle: &UnstratifiableCycle) {
     match edge.kind {
         StrictDependencyKind::Negation => assert!(literal.is_negative()),
         StrictDependencyKind::Aggregation => assert!(steps.len() > 1),
+        other => panic!("no check for a dependency of the kind {other:?}"),
     }
 }
 

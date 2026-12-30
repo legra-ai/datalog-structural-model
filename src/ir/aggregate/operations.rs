@@ -3,6 +3,7 @@
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum AggregateMultiplicity {
     /// Retain each input value for every matching inner binding.
     All,
@@ -14,6 +15,7 @@ pub enum AggregateMultiplicity {
 #[derive(
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
+#[non_exhaustive]
 pub enum AggregateFunction {
     /// Number of input values.
     Count,
@@ -54,6 +56,7 @@ pub enum AggregateFunction {
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum Aggregator {
     /// Count distinct input values.
     CountDistinct,

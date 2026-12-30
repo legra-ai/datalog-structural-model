@@ -24,6 +24,7 @@ use super::term::Term;
 /// certify that an evaluator implements it.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum BuiltinFilter<Operand = Term> {
     /// `lhs = rhs` — equality of constants.
     Eq(Operand, Operand),

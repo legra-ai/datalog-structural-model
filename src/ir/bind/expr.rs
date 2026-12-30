@@ -13,6 +13,7 @@ use crate::ir::{filter::BuiltinFilter, term::Term, timezone::TimezoneAdjustment}
 /// this model neither discards rule candidates nor selects the evaluator's top-level BIND policy.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum BindExpr {
     /// Identity binding, including variable renaming such as `BIND(?x AS ?y)`.
     Term(Term),

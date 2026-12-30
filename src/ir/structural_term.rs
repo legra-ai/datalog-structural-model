@@ -7,6 +7,7 @@ use std::{error::Error, fmt};
 /// Invalid term structure, independent of variable binding or rule position.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum TermShapeError {
     /// A structured term exceeds the supported nesting depth.
     TripleTermNestingExceeded {

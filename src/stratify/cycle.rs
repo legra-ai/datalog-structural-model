@@ -11,6 +11,7 @@ use crate::position::{LiteralPath, RuleIndex};
     Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum StrictDependencyKind {
     /// The consumer literal is negated.
     Negation,

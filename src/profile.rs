@@ -87,6 +87,7 @@ impl Error for UnsupportedCapabilities {}
 /// An invalid program or an explicitly unsupported language feature.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum ProfileCheckError {
     /// Structural safety, stratification or equality compatibility failed.
     InvalidProgram(ProgramValidationError),

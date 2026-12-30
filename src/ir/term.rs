@@ -36,6 +36,7 @@ use super::symbols::{ConstantSymbol, VariableSymbol};
 /// function, not a wildcard).
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(try_from = "super::serde_input::TermInput")]
+#[non_exhaustive]
 pub enum Term {
     /// Variable term.
     Variable(VariableSymbol),

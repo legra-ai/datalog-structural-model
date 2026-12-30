@@ -10,6 +10,7 @@ use super::literal_path::LiteralPath;
     Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
 )]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum RuleSite {
     /// One atom of the rule head.
     Head(HeadAtomPath),

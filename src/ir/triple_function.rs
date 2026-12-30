@@ -20,6 +20,7 @@ use crate::BindingKind;
 /// value like any other `BIND` result over its operand variables.
 #[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+#[non_exhaustive]
 pub enum TripleTermFunction {
     /// `TRIPLE(subject, predicate, object)` — construct a triple term.
     Triple {
